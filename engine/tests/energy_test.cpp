@@ -25,6 +25,13 @@ int main() {
         }
     }
 
+    EnergyOptions robin_options = options;
+    robin_options.boundaries.west = {BoundaryType::Robin, 0.0, 10.0};
+    const auto robin_temperature = solve_energy(mesh, robin_options, initial);
+    for (double value : robin_temperature) {
+        if (!std::isfinite(value)) return 4;
+    }
+
     SpeciesTransportOptions species;
     species.u.assign(count, 0.0);
     species.v.assign(count, 0.0);

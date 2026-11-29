@@ -37,6 +37,50 @@ double face_diffusivity(const ScalarTransport& transport, int a, int b) {
                   transport.gamma[static_cast<std::size_t>(b)]);
 }
 
+bool fixed_value_boundary(BoundaryType type) {
+    return type == BoundaryType::Dirichlet || type == BoundaryType::Inlet;
+}
+
+bool zero_flux_boundary(BoundaryType type) {
+    return type == BoundaryType::Symmetry || type == BoundaryType::Wall;
+}
+
+void add_boundary_convection(std::map<int, double>& row, double& rhs, int cell,
+                             double mass_flux, double sign,
+                             const BoundarySpec& boundary, double cell_value) {
+    const double outward = sign * mass_flux;
+    if (std::abs(outward) < 1e-30) return;
+    if (fixed_value_boundary(boundary.type)) {
+        if (outward >= 0.0) {
+            add(row, cell, outward);
+        } else {
+            rhs -= outward * boundary.value;
+        }
+    } else {
+        // Outlet / Robin / wall: zero-gradient convective treatment.
+        add(row, cell, outward);
+    }
+    (void)cell_value;
+}
+
+void add_boundary_diffusion(std::map<int, double>& row, double& rhs, int cell,
+                            double conductivity, double area, double half_distance,
+                            const BoundarySpec& boundary) {
+    if (fixed_value_boundary(boundary.type)) {
+        const double conductance = conductivity * area / std::max(half_distance, 1e-30);
+        add(row, cell, conductance);
+        rhs += conductance * boundary.value;
+    } else if (boundary.type == BoundaryType::Neumann || boundary.type == BoundaryType::Outlet) {
+        rhs += boundary.value * area;
+    } else if (boundary.type == BoundaryType::Robin) {
+        const double coefficient = boundary.coefficient * area;
+        add(row, cell, coefficient);
+        rhs += coefficient * boundary.value;
+    } else if (!zero_flux_boundary(boundary.type)) {
+        // Unknown boundary type: retain zero flux.
+    }
+}
+
 }  // namespace
 
 ScalarSystem assemble_scalar_transport(const ScalarTransport& transport, const std::vector<double>& phi) {
@@ -82,21 +126,9 @@ ScalarSystem assemble_scalar_transport(const ScalarTransport& transport, const s
                     diagonal += conductance;
                     add(row, east, -conductance);
                 } else {
-                    const auto& bc = transport.boundaries.east;
-                    const double boundary_value = bc.type == BoundaryType::Dirichlet ? bc.value : value;
-                    if (bc.type == BoundaryType::Dirichlet) {
-                        add(row, p, flux * (flux >= 0.0 ? 1.0 : 0.0));
-                        rhs -= flux * (flux < 0.0 ? boundary_value : 0.0);
-                    } else {
-                        add(row, p, flux);
-                    }
-                    if (bc.type == BoundaryType::Dirichlet) {
-                        const double conductance = transport.gamma[static_cast<std::size_t>(p)] * dy / (dx * 0.5);
-                        diagonal += conductance;
-                        rhs += conductance * boundary_value;
-                    } else if (bc.type == BoundaryType::Neumann) {
-                        rhs += bc.value * dy;
-                    }
+                    add_boundary_convection(row, rhs, p, flux, 1.0, transport.boundaries.east, value);
+                    add_boundary_diffusion(row, rhs, p, transport.gamma[static_cast<std::size_t>(p)],
+                                           dy, dx * 0.5, transport.boundaries.east);
                 }
             }
 
@@ -116,21 +148,9 @@ ScalarSystem assemble_scalar_transport(const ScalarTransport& transport, const s
                     diagonal += conductance;
                     add(row, west, -conductance);
                 } else {
-                    const auto& bc = transport.boundaries.west;
-                    const double boundary_value = bc.type == BoundaryType::Dirichlet ? bc.value : value;
-                    if (bc.type == BoundaryType::Dirichlet) {
-                        add(row, p, -flux * (flux < 0.0 ? 1.0 : 0.0));
-                        rhs += flux * (flux >= 0.0 ? boundary_value : 0.0);
-                    } else {
-                        add(row, p, -flux);
-                    }
-                    if (bc.type == BoundaryType::Dirichlet) {
-                        const double conductance = transport.gamma[static_cast<std::size_t>(p)] * dy / (dx * 0.5);
-                        diagonal += conductance;
-                        rhs += conductance * boundary_value;
-                    } else if (bc.type == BoundaryType::Neumann) {
-                        rhs += bc.value * dy;
-                    }
+                    add_boundary_convection(row, rhs, p, flux, -1.0, transport.boundaries.west, value);
+                    add_boundary_diffusion(row, rhs, p, transport.gamma[static_cast<std::size_t>(p)],
+                                           dy, dx * 0.5, transport.boundaries.west);
                 }
             }
 
@@ -150,21 +170,9 @@ ScalarSystem assemble_scalar_transport(const ScalarTransport& transport, const s
                     diagonal += conductance;
                     add(row, north, -conductance);
                 } else {
-                    const auto& bc = transport.boundaries.north;
-                    const double boundary_value = bc.type == BoundaryType::Dirichlet ? bc.value : value;
-                    if (bc.type == BoundaryType::Dirichlet) {
-                        add(row, p, flux * (flux >= 0.0 ? 1.0 : 0.0));
-                        rhs -= flux * (flux < 0.0 ? boundary_value : 0.0);
-                    } else {
-                        add(row, p, flux);
-                    }
-                    if (bc.type == BoundaryType::Dirichlet) {
-                        const double conductance = transport.gamma[static_cast<std::size_t>(p)] * dx / (dy * 0.5);
-                        diagonal += conductance;
-                        rhs += conductance * boundary_value;
-                    } else if (bc.type == BoundaryType::Neumann) {
-                        rhs += bc.value * dx;
-                    }
+                    add_boundary_convection(row, rhs, p, flux, 1.0, transport.boundaries.north, value);
+                    add_boundary_diffusion(row, rhs, p, transport.gamma[static_cast<std::size_t>(p)],
+                                           dx, dy * 0.5, transport.boundaries.north);
                 }
             }
 
@@ -184,21 +192,9 @@ ScalarSystem assemble_scalar_transport(const ScalarTransport& transport, const s
                     diagonal += conductance;
                     add(row, south, -conductance);
                 } else {
-                    const auto& bc = transport.boundaries.south;
-                    const double boundary_value = bc.type == BoundaryType::Dirichlet ? bc.value : value;
-                    if (bc.type == BoundaryType::Dirichlet) {
-                        add(row, p, -flux * (flux < 0.0 ? 1.0 : 0.0));
-                        rhs += flux * (flux >= 0.0 ? boundary_value : 0.0);
-                    } else {
-                        add(row, p, -flux);
-                    }
-                    if (bc.type == BoundaryType::Dirichlet) {
-                        const double conductance = transport.gamma[static_cast<std::size_t>(p)] * dx / (dy * 0.5);
-                        diagonal += conductance;
-                        rhs += conductance * boundary_value;
-                    } else if (bc.type == BoundaryType::Neumann) {
-                        rhs += bc.value * dx;
-                    }
+                    add_boundary_convection(row, rhs, p, flux, -1.0, transport.boundaries.south, value);
+                    add_boundary_diffusion(row, rhs, p, transport.gamma[static_cast<std::size_t>(p)],
+                                           dx, dy * 0.5, transport.boundaries.south);
                 }
             }
 
