@@ -7,6 +7,8 @@ add_library(cfdforge_algorithms STATIC
     fvm/transient_solver.cpp
     fvm/non_orthogonal.cpp
     multiphase/vof.cpp
+    heat/energy.cpp
+    combustion/species.cpp
     radiation/p1.cpp
     radiation/do.cpp
     radiation/s2s.cpp

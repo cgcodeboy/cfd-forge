@@ -63,3 +63,8 @@ add_executable(cfdforge_transient_test transient_test.cpp)
 target_link_libraries(cfdforge_transient_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_transient_test PRIVATE cxx_std_17)
 add_test(NAME transient COMMAND cfdforge_transient_test)
+
+add_executable(cfdforge_energy_test energy_test.cpp)
+target_link_libraries(cfdforge_energy_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_energy_test PRIVATE cxx_std_17)
+add_test(NAME energy COMMAND cfdforge_energy_test)

@@ -1,0 +1,38 @@
+#include "algorithms/heat/energy.hpp"
+
+#include <stdexcept>
+
+#include "algorithms/fvm/scalar_equation.hpp"
+#include "algorithms/linalg/iterative.hpp"
+
+namespace cfdforge::algorithms {
+
+std::vector<double> solve_energy(const StructuredMesh2D& mesh,
+                                 const EnergyOptions& options,
+                                 const std::vector<double>& initial_temperature) {
+    const std::size_t count = static_cast<std::size_t>(mesh.cell_count());
+    if (options.conductivity.size() != count || options.u.size() != count || options.v.size() != count ||
+        initial_temperature.size() != count) {
+        throw std::invalid_argument("energy field sizes do not match mesh");
+    }
+    ScalarTransport transport;
+    transport.mesh = &mesh;
+    transport.gamma = options.conductivity;
+    transport.u = options.u;
+    transport.v = options.v;
+    transport.density = options.density * options.cp;
+    transport.scheme = ConvectionScheme::Upwind;
+    transport.boundaries = options.boundaries;
+    const ScalarSystem system = assemble_scalar_transport(transport, initial_temperature);
+    linalg::SolverOptions solver_options;
+    solver_options.max_iterations = 5000;
+    solver_options.tolerance = 1e-11;
+    std::vector<double> temperature = initial_temperature;
+    const auto result = linalg::bicgstab(system.matrix, system.rhs, temperature, solver_options);
+    if (!result.converged) {
+        throw std::runtime_error("energy solve did not converge");
+    }
+    return temperature;
+}
+
+}  // namespace cfdforge::algorithms
