@@ -1,35 +1,40 @@
-# cfd-forge
+<div align="center">
+  <img src="assets/logo.svg" width="120" height="120" alt="cfd-forge logo" />
+  <h1>cfd-forge</h1>
+  <p><strong>Cross-industry CFD platform</strong><br/>Open source · Local-first · Microkernel + plugins</p>
+  <p>Browser workbench + local Go control plane + C++/MPI compute engine<br/>Compute and data stay on the user side</p>
+  <p>
+    <img alt="License" src="https://img.shields.io/badge/License-Apache--2.0-F4D33B?style=flat-square&labelColor=141821" />
+    <img alt="Status" src="https://img.shields.io/badge/Status-Design%20%2B%20Prototype-6254E8?style=flat-square&labelColor=141821" />
+    <img alt="Engine" src="https://img.shields.io/badge/Engine-C%2B%2B17%20%2F%20MPI-3157D5?style=flat-square&labelColor=141821" />
+    <img alt="Workbench" src="https://img.shields.io/badge/Workbench-Browser%20%2B%20Go-0F7F47?style=flat-square&labelColor=141821" />
+  </p>
+  <p><a href="README.md">简体中文</a> · <strong>English</strong></p>
+</div>
 
-**Cross-industry CFD platform · open source · local-first · microkernel + plugins**
+---
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-**English** | [简体中文](README.md)
+> **Repository status:** design complete, workbench prototype complete, compute engine not implemented. This repository currently publishes the project description, logo and license; design documents, prototype and engine code will be published separately after cleanup. **There is no runnable CFD solver in this repository yet.**
+
+## 01 · Positioning
 
 cfd-forge brings geometry/meshing, an FVM numerical core, physics models, multiphysics coupling, industry packages, job orchestration, result inspection, verification and diagnostics into one reviewable **L0–L7 architecture**.
 
-The intended product is a **browser workbench + local Go control plane + C++/MPI compute engine**. Compute and data stay on the user's workstation or cluster. It is explicitly **not** a commercial multi-tenant SaaS.
+**What it is**
 
-> **Repository status:** this repository currently publishes only the project description and license. Design documents, the browser workbench prototype and the compute engine are still being reviewed/prepared internally and are not published here yet. **There is no runnable CFD solver in this repository.**
+- An open-source CFD platform skeleton: microkernel numerical engine + physics/industry plugins + partitioned coupling + local workbench.
+- A local-first engineering tool: the browser talks to a Go service on `127.0.0.1`, which launches the C++/MPI engine.
+- A pluggable industry stack: L4 physics models, L5 multiphysics coupling and L6 packages extend through a stable ABI.
+- A verifiable engineering base: V&V, mesh independence, CPU/GPU comparison, diagnostics and release gates.
 
----
+**What it is not**
 
-## What it is
+- Not a commercial SaaS: no multi-tenant cloud offering; Slurm/K8s are adapters for user-owned clusters.
+- Not a microservice split of the solver: the time-step loop is tightly coupled MPI; only control and compute planes are separated into different failure domains.
+- Not an OpenFOAM distribution: OpenFOAM is a reference for concepts and migration, not the product kernel.
+- Not "UI as the product": the workbench is a shell; solving happens in the C++ engine, and full fields never travel over gRPC or the event bus.
 
-- **An open-source CFD platform skeleton**: microkernel numerical engine + physics/industry plugins + partitioned coupling + local workbench.
-- **A local-first engineering tool**: the browser page talks to a Go service on `127.0.0.1`; the Go service launches the C++/MPI engine; cases and results remain on user-side storage.
-- **A pluggable industry stack**: L4 physics models, L5 multiphysics coupling, and L6 packages (external aerodynamics, turbomachinery, mixing, combustion, custom) extend through a stable ABI.
-- **A verifiable engineering base**: V&V, mesh-independence studies, CPU/GPU comparison, diagnostics and release gates are part of the architecture from day one.
-
-## What it is not
-
-- **Not a commercial SaaS**: no multi-tenant cloud offering. Slurm/K8s are only adapters for user-owned clusters.
-- **Not a microservice split of the solver**: the time-step loop is tightly coupled MPI; only the control plane and compute plane are separated into different failure domains.
-- **Not an OpenFOAM distribution**: OpenFOAM is a reference for concepts and migration, not the product kernel.
-- **Not "UI as the product"**: the workbench is a shell; solving happens in the C++ engine, and full fields never travel over gRPC or the event bus.
-
----
-
-## Architecture
+## 02 · Architecture
 
 | Layer | Responsibility |
 | --- | --- |
@@ -43,15 +48,13 @@ The intended product is a **browser workbench + local Go control plane + C++/MPI
 | **L0 Data, materials & I/O** | Field, Material, I/O Fabric, Functional, function data |
 | **Cross-cutting** | Workbench, SDK, Python/CLI/gRPC, V&V, diagnostics, user clusters, official solvers |
 
-Dependency direction: `L7 → L6 → L5 → L4 → L3 → L2 → L1 → L0`. `L3 → L6` and `L1 → L4` are forbidden; plugins depend only on published ABI.
+> Dependency direction: `L7 → L6 → L5 → L4 → L3 → L2 → L1 → L0`. `L3 → L6` and `L1 → L4` are forbidden; plugins depend only on published ABI.
 
----
-
-## Technology stack
+## 03 · Technology stack
 
 | Part | Target technology | Status |
 | --- | --- | --- |
-| Workbench | Browser page (optional Tauri/Electron shell), VTK.js for fields | Interactive prototype done, not published here |
+| Workbench | Browser page (optional Tauri/Electron shell), VTK.js field views | Interactive prototype done, not published here |
 | Local control plane | Go, HTTP/gRPC, localhost-only by default | Designed, not implemented |
 | Compute engine | C++17, MPI-3, OpenMP / CUDA / HIP on nodes | Designed, not implemented |
 | Numerical path | FVM, SoA, PETSc + optional Hypre, ParMETIS/ParHIP-class partitioning | Design fixed |
@@ -60,25 +63,19 @@ Dependency direction: `L7 → L6 → L5 → L4 → L3 → L2 → L1 → L0`. `L3
 | Scripting & APIs | Python 3.10+ (pybind11), CLI, gRPC | Design fixed |
 | Deployment | Local workstation or user-owned Slurm/K8s | No commercial SaaS |
 
----
-
-## Key decisions
+## 04 · Design principles
 
 | Decision | Conclusion |
 | --- | --- |
 | Architecture style | Microkernel engine + plugins (L4/L6) + partitioned coupling (L5) + L7 orchestration |
-| Deployment | Separate control plane and compute plane, independent failure domains |
+| Deployment | Separate control and compute planes, independent failure domains |
 | Linear algebra | PETSc by default, optional Hypre; not all KSPs self-built on day one |
 | I/O | HDF5 for engineering exchange, ADIOS2 for large checkpoints, unified Fabric |
 | Coupling | In-process coupler first, with a preCICE/external-adapter seam reserved |
-| License | Apache-2.0 |
 | Scale gate | 1k-core weak scaling as release gate; 10k cores as certified roadmap target |
-| Delivery | Browser workbench + Go(localhost) + C++ engine; users bring compute |
 | Commercial boundary | No commercial multi-tenant SaaS; Slurm/K8s are community examples |
 
----
-
-## Workbench prototype
+## 05 · Workbench prototype
 
 An interactive browser workbench prototype has been completed to validate information architecture, state semantics and interaction paths. It covers:
 
@@ -89,9 +86,7 @@ An interactive browser workbench prototype has been completed to validate inform
 
 The prototype and design documents are not open-sourced yet; they will be published separately after cleanup. Until then, this repository contains no frontend code or demo page.
 
----
-
-## Status and roadmap
+## 06 · Roadmap
 
 - [x] Framework design: four axes, L0–L7, ADRs
 - [x] Outline design: modules, interfaces, runtime, data structures, error codes
@@ -104,11 +99,9 @@ The prototype and design documents are not open-sourced yet; they will be publis
 - [ ] V&V gates and 1k-core weak-scaling CI
 - [ ] User-side Slurm/K8s adapters
 
-The next priority is the **Go control-plane API + Case schema**, then switching the workbench from mocks to real APIs; only after that comes the C++ FVM/RANS baseline.
+> The next priority is the **Go control-plane API + Case schema**, then switching the workbench from mocks to real APIs; only after that comes the C++ FVM/RANS baseline.
 
----
-
-## Contributing
+## 07 · Contributing
 
 - Open an issue first to align on the problem and design boundary, then send a PR;
 - Plugins and industry packages must not modify public headers under `core/`; depend only on the published SDK ABI;
@@ -117,6 +110,10 @@ The next priority is the **Go control-plane API + Case schema**, then switching 
 
 Issues: <https://github.com/cgcodeboy/cfd-forge/issues>
 
-## License
+## 08 · License
 
 Licensed under the [Apache License 2.0](LICENSE).
+
+<div align="center">
+  <sub>cfd-forge · Apache-2.0 · Built for CFD engineers</sub>
+</div>
