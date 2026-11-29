@@ -78,3 +78,8 @@ add_executable(cfdforge_reactor_test reactor_test.cpp)
 target_link_libraries(cfdforge_reactor_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_reactor_test PRIVATE cxx_std_17)
 add_test(NAME reactor COMMAND cfdforge_reactor_test)
+
+add_executable(cfdforge_radenergy_test radenergy_test.cpp)
+target_link_libraries(cfdforge_radenergy_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_radenergy_test PRIVATE cxx_std_17)
+add_test(NAME radenergy COMMAND cfdforge_radenergy_test)

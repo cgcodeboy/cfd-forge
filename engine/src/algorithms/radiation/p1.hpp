@@ -11,6 +11,9 @@ struct P1Radiation {
     double absorption = 1.0;
     double scattering = 0.0;
     double blackbody_radiance = 1.0;
+    // Optional per-cell blackbody radiance; when non-empty it overrides the
+    // scalar blackbody_radiance.
+    std::vector<double> blackbody;
     BoundarySet boundaries;
 };
 

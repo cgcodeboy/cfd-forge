@@ -9,6 +9,7 @@ add_library(cfdforge_algorithms STATIC
     compressible/euler1d.cpp
     multiphase/vof.cpp
     heat/energy.cpp
+    heat/radiation_energy.cpp
     combustion/species.cpp
     combustion/reactor.cpp
     radiation/p1.cpp

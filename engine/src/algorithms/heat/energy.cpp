@@ -23,6 +23,10 @@ std::vector<double> solve_energy(const StructuredMesh2D& mesh,
     transport.density = options.density * options.cp;
     transport.scheme = ConvectionScheme::Upwind;
     transport.boundaries = options.boundaries;
+    if (!options.source.empty()) {
+        if (options.source.size() != count) throw std::invalid_argument("energy source size does not match mesh");
+        transport.source = options.source;
+    }
     const ScalarSystem system = assemble_scalar_transport(transport, initial_temperature);
     linalg::SolverOptions solver_options;
     solver_options.max_iterations = 5000;

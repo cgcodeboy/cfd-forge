@@ -17,7 +17,13 @@ std::vector<double> solve_p1_radiation(const StructuredMesh2D& mesh, const P1Rad
     transport.u.assign(count, 0.0);
     transport.v.assign(count, 0.0);
     transport.boundaries = radiation.boundaries;
-    transport.source.assign(count, 4.0 * 3.14159265358979323846 * radiation.absorption * radiation.blackbody_radiance);
+    transport.source.assign(count, 0.0);
+    for (std::size_t p = 0; p < count; ++p) {
+        const double blackbody = radiation.blackbody.empty()
+            ? radiation.blackbody_radiance
+            : radiation.blackbody[p];
+        transport.source[p] = 4.0 * 3.14159265358979323846 * radiation.absorption * blackbody;
+    }
     // +kappa G on the left becomes diag -= Sp*V, hence Sp = -kappa.
     transport.source_derivative.assign(count, -radiation.absorption);
 

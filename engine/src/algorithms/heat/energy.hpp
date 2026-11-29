@@ -13,6 +13,7 @@ struct EnergyOptions {
     std::vector<double> conductivity;
     std::vector<double> u;
     std::vector<double> v;
+    std::vector<double> source;  // optional volumetric source
     BoundarySet boundaries;
 };
 
