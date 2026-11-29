@@ -24,6 +24,7 @@ type Config struct {
 
 	EngineBin       string
 	EnginePlugin    string
+	EngineMode      string
 	EngineWorkDir   string
 	EngineTolerance float64
 	EngineNX        int
@@ -39,6 +40,7 @@ func Load() (Config, error) {
 		SeedDemo:        true,
 		EngineBin:       os.Getenv("CFD_ENGINE_BIN"),
 		EnginePlugin:    os.Getenv("CFD_ENGINE_PLUGIN"),
+		EngineMode:      envOr("CFD_ENGINE_MODE", "diffusion"),
 		EngineWorkDir:   envOr("CFD_ENGINE_WORK_DIR", "data/jobs"),
 		EngineTolerance: 1e-6,
 		EngineNX:        40,
@@ -62,6 +64,11 @@ func Load() (Config, error) {
 	case DriverSQLite, DriverMySQL:
 	default:
 		return Config{}, errors.New("CFD_DB_DRIVER must be sqlite or mysql")
+	}
+	switch cfg.EngineMode {
+	case "diffusion", "projection", "simple":
+	default:
+		return Config{}, errors.New("CFD_ENGINE_MODE must be diffusion, projection or simple")
 	}
 	if raw := os.Getenv("CFD_ENGINE_TOL"); raw != "" {
 		tolerance, err := strconv.ParseFloat(raw, 64)

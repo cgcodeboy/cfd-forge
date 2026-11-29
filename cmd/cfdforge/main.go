@@ -71,6 +71,7 @@ func run() error {
 		runner = engine.NewProcessRunner(repos.Jobs, engine.ProcessConfig{
 			Binary:    cfg.EngineBin,
 			Plugin:    cfg.EnginePlugin,
+			Mode:      cfg.EngineMode,
 			WorkDir:   cfg.EngineWorkDir,
 			Tolerance: cfg.EngineTolerance,
 			NX:        cfg.EngineNX,

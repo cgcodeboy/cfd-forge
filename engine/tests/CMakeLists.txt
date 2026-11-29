@@ -53,3 +53,8 @@ add_executable(cfdforge_turbulence_test turbulence_test.cpp)
 target_link_libraries(cfdforge_turbulence_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_turbulence_test PRIVATE cxx_std_17)
 add_test(NAME turbulence COMMAND cfdforge_turbulence_test)
+
+add_executable(cfdforge_sst_test sst_test.cpp)
+target_link_libraries(cfdforge_sst_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_sst_test PRIVATE cxx_std_17)
+add_test(NAME sst COMMAND cfdforge_sst_test)

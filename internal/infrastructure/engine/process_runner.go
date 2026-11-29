@@ -23,6 +23,7 @@ import (
 type ProcessConfig struct {
 	Binary    string
 	Plugin    string
+	Mode      string
 	WorkDir   string
 	Tolerance float64
 	NX        int
@@ -129,6 +130,9 @@ func (r *ProcessRunner) launch(ctx context.Context, j *job.Job) error {
 		"--max-iter", strconv.Itoa(j.MaxIterations),
 		"--tol", strconv.FormatFloat(r.config.Tolerance, 'g', -1, 64),
 		"--output", outputDir,
+	}
+	if r.config.Mode != "" {
+		args = append(args, "--mode", r.config.Mode)
 	}
 	if r.config.Plugin != "" {
 		args = append(args, "--plugin", r.config.Plugin)

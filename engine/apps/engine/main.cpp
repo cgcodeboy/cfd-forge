@@ -1,8 +1,13 @@
 #include <cstdlib>
 #include <exception>
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <string>
 
+#include "algorithms/flow/projection.hpp"
+#include "algorithms/flow/simple.hpp"
 #include "plugin/plugin_loader.hpp"
 #include "solver/diffusion_solver.hpp"
 
@@ -11,6 +16,9 @@ namespace {
 struct Arguments {
     DiffusionCase config;
     std::string plugin_path;
+    std::string mode = "diffusion";
+    double viscosity = 0.01;
+    double dt = 0.001;
 };
 
 void print_usage(std::ostream& out) {
@@ -23,6 +31,9 @@ void print_usage(std::ostream& out) {
         << "  --tol <value>       residual tolerance (default 1e-6)\n"
         << "  --output <dir>      result directory (default ./output)\n"
         << "  --plugin <path>     load a plugin shared library\n"
+        << "  --mode <name>       diffusion | projection | simple (default diffusion)\n"
+        << "  --viscosity <v>     flow viscosity (default 0.01)\n"
+        << "  --dt <value>        flow time step (default 0.001)\n"
         << "  --help              show this help\n";
 }
 
@@ -54,6 +65,12 @@ bool parse_arguments(int argc, char** argv, Arguments& arguments) {
                 arguments.config.output_dir = value;
             } else if (flag == "--plugin" && next_value(argc, argv, i, value)) {
                 arguments.plugin_path = value;
+            } else if (flag == "--mode" && next_value(argc, argv, i, value)) {
+                arguments.mode = value;
+            } else if (flag == "--viscosity" && next_value(argc, argv, i, value)) {
+                arguments.viscosity = std::stod(value);
+            } else if (flag == "--dt" && next_value(argc, argv, i, value)) {
+                arguments.dt = std::stod(value);
             } else if (flag == "--help" || flag == "-h") {
                 print_usage(std::cout);
                 std::exit(0);
@@ -67,6 +84,64 @@ bool parse_arguments(int argc, char** argv, Arguments& arguments) {
         }
     }
     return true;
+}
+
+void write_flow_summary(const std::string& output_dir, const std::string& job_id,
+                        const std::string& mode, int iterations, double residual) {
+    if (output_dir.empty()) return;
+    std::filesystem::create_directories(output_dir);
+    std::ofstream output(std::filesystem::path(output_dir) / "summary.json");
+    output << "{\n"
+           << "  \"job_id\": \"" << job_id << "\",\n"
+           << "  \"mode\": \"" << mode << "\",\n"
+           << "  \"iterations\": " << iterations << ",\n"
+           << "  \"residual\": " << std::scientific << residual << "\n"
+           << "}\n";
+}
+
+int run_flow(const Arguments& arguments) {
+    const auto& config = arguments.config;
+    const cfdforge::algorithms::StructuredMesh2D mesh(config.nx, config.ny);
+    std::cout << std::scientific << std::setprecision(6);
+    std::cout << "case " << (config.job_id.empty() ? "unnamed" : config.job_id)
+              << " mode " << arguments.mode << " grid " << config.nx << "x" << config.ny << '\n';
+
+    if (arguments.mode == "projection") {
+        cfdforge::algorithms::FlowField2D state;
+        state.u.assign(static_cast<std::size_t>(mesh.cell_count()), 0.0);
+        state.v.assign(static_cast<std::size_t>(mesh.cell_count()), 0.0);
+        state.p.assign(static_cast<std::size_t>(mesh.cell_count()), 0.0);
+        cfdforge::algorithms::ProjectionOptions options;
+        options.dt = arguments.dt;
+        options.viscosity = arguments.viscosity;
+        int iterations = 0;
+        double residual = 0.0;
+        for (int iteration = 1; iteration <= config.max_iterations; ++iteration) {
+            state = cfdforge::algorithms::projection_step(mesh, state, options);
+            residual = cfdforge::algorithms::divergence(mesh, state);
+            iterations = iteration;
+            std::cout << "iter " << iteration << " residual " << residual << '\n';
+            if (residual <= config.tolerance) break;
+        }
+        write_flow_summary(config.output_dir, config.job_id, arguments.mode, iterations, residual);
+        std::cout << "done iterations " << iterations << " residual " << residual << '\n';
+        return residual <= config.tolerance ? 0 : 1;
+    }
+
+    cfdforge::algorithms::StaggeredFlow2D state;
+    state.u.assign(static_cast<std::size_t>((mesh.nx + 1) * mesh.ny), 0.0);
+    state.v.assign(static_cast<std::size_t>(mesh.nx * (mesh.ny + 1)), 0.0);
+    state.p.assign(static_cast<std::size_t>(mesh.cell_count()), 0.0);
+    cfdforge::algorithms::SimpleOptions options;
+    options.viscosity = arguments.viscosity;
+    options.max_iterations = config.max_iterations;
+    options.tolerance = config.tolerance;
+    const auto result = cfdforge::algorithms::solve_simple(mesh, state, options);
+    std::cout << "iter " << result.iterations << " residual " << result.continuity << '\n';
+    write_flow_summary(config.output_dir, config.job_id, arguments.mode, result.iterations,
+                       result.continuity);
+    std::cout << "done iterations " << result.iterations << " residual " << result.continuity << '\n';
+    return result.converged ? 0 : 1;
 }
 
 }  // namespace
@@ -90,14 +165,21 @@ int main(int argc, char** argv) {
     }
 
     try {
-        DiffusionSolver solver(arguments.config, loader.Get());
-        const DiffusionResult result = solver.Run(std::cout);
-        if (result.residual > arguments.config.tolerance) {
-            std::cerr << "not_converged iterations " << result.iterations
-                      << " residual " << result.residual << '\n';
-            return 1;
+        if (arguments.mode == "diffusion") {
+            DiffusionSolver solver(arguments.config, loader.Get());
+            const DiffusionResult result = solver.Run(std::cout);
+            if (result.residual > arguments.config.tolerance) {
+                std::cerr << "not_converged iterations " << result.iterations
+                          << " residual " << result.residual << '\n';
+                return 1;
+            }
+            return 0;
         }
-        return 0;
+        if (arguments.mode == "projection" || arguments.mode == "simple") {
+            return run_flow(arguments);
+        }
+        std::cerr << "unknown mode: " << arguments.mode << '\n';
+        return 2;
     } catch (const std::exception& error) {
         std::cerr << "engine_error " << error.what() << '\n';
         return 2;
