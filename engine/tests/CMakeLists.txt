@@ -1,0 +1,5 @@
+add_executable(cfdforge_solver_test diffusion_solver_test.cpp)
+target_link_libraries(cfdforge_solver_test PRIVATE cfdforge_numeric)
+target_compile_features(cfdforge_solver_test PRIVATE cxx_std_17)
+
+add_test(NAME diffusion_solver COMMAND cfdforge_solver_test)

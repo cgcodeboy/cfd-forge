@@ -1,0 +1,15 @@
+services:
+  cfdforge:
+    build:
+      context: ../..
+      dockerfile: deploy/local/Dockerfile
+    ports:
+      - "8787:8787"
+    environment:
+      CFD_ADDR: 0.0.0.0:8787
+      CFD_DB_DRIVER: sqlite
+      CFD_DB_DSN: file:/data/cfd-forge.db?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)
+    volumes:
+      - cfdforge-data:/data
+volumes:
+  cfdforge-data:

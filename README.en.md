@@ -14,7 +14,7 @@
 
 ---
 
-> **Repository status:** design complete, workbench prototype complete, compute engine not implemented. This repository currently publishes the project description, logo and license; design documents, prototype and engine code will be published separately after cleanup. **There is no runnable CFD solver in this repository yet.**
+> **Repository status:** the initial release includes a Go control plane, browser workbench, SQLite/MySQL repositories, a C++17 2D steady diffusion FVM kernel, a plugin ABI with a sample plugin, and a Python/CLI client. It is not a complete CFD solver; RANS, multiphysics and the full L0–L7 scope remain on the roadmap.
 
 ## 01 · Positioning
 
@@ -54,13 +54,13 @@ cfd-forge brings geometry/meshing, an FVM numerical core, physics models, multip
 
 | Part | Target technology | Status |
 | --- | --- | --- |
-| Workbench | Browser page (optional Tauri/Electron shell), VTK.js field views | Interactive prototype done, not published here |
-| Local control plane | Go, HTTP/gRPC, localhost-only by default | Designed, not implemented |
-| Compute engine | C++17, MPI-3, OpenMP / CUDA / HIP on nodes | Designed, not implemented |
+| Workbench | Browser page (optional Tauri/Electron shell), VTK.js field views | Initial workbench embedded in `web/` |
+| Local control plane | Go, HTTP/gRPC, localhost-only by default | Initial REST API implemented; gRPC not implemented |
+| Compute engine | C++17, MPI-3, OpenMP / CUDA / HIP on nodes | Initial 2D steady diffusion FVM; RANS/MPI/GPU not implemented |
 | Numerical path | FVM, SoA, PETSc + optional Hypre, ParMETIS/ParHIP-class partitioning | Design fixed |
 | I/O | HDF5 for engineering exchange, ADIOS2 for large checkpoints, through Fabric | Design fixed |
-| Plugins | C++ `.so` / `.dll`, manifest + ABI + signature, `.cfpkg` packaging | Design fixed |
-| Scripting & APIs | Python 3.10+ (pybind11), CLI, gRPC | Design fixed |
+| Plugins | C++ `.so` / `.dll`, manifest + ABI + signature, `.cfpkg` packaging | Metadata/enable state, C ABI and sample plugin; full signing/packaging pending |
+| Scripting & APIs | Python 3.10+ (pybind11), CLI, gRPC | REST, Python client and CLI implemented; gRPC not implemented |
 | Deployment | Local workstation or user-owned Slurm/K8s | No commercial SaaS |
 
 ## 04 · Design principles
@@ -75,33 +75,137 @@ cfd-forge brings geometry/meshing, an FVM numerical core, physics models, multip
 | Scale gate | 1k-core weak scaling as release gate; 10k cores as certified roadmap target |
 | Commercial boundary | No commercial multi-tenant SaaS; Slurm/K8s are community examples |
 
-## 05 · Workbench prototype
+## 05 · Workbench
 
-An interactive browser workbench prototype has been completed to validate information architecture, state semantics and interaction paths. It covers:
+A lightweight browser workbench is embedded in `web/`; open `http://127.0.0.1:8787/` after starting the control plane. It covers:
 
-- model tree and geometry / mesh / physics / boundary / solver setup;
-- job submission, pause/resume, cancel and checkpoint restart;
-- parametric campaigns, residual and probe monitoring;
-- field results and export, plugin management, SDK, V&V, diagnostics, tenant isolation.
+- project overview, simulation list, create/delete simulation;
+- job submission, pause/resume/cancel/restart, live residual and logs;
+- parameter-sweep creation and expansion;
+- plugin listing and enable/disable;
+- tenant switching through `X-Tenant-ID`.
 
-The prototype and design documents are not open-sourced yet; they will be published separately after cleanup. Until then, this repository contains no frontend code or demo page.
+The earlier high-fidelity prototype remains local in `prototypes/` and is not committed; `web/` is the implementation backed by the real API.
 
-## 06 · Roadmap
+## 06 · Initial version
+
+The initial slice includes:
+
+- Go REST control plane: Simulation / Job / ParameterSweep / Plugin
+- Browser workbench in `web/`, backed by the same REST API
+- SQLite by default, with MySQL repositories behind the same interfaces (automated tests currently cover SQLite)
+- C++17 2D steady diffusion FVM kernel with a plugin heat source
+- External engine process integration through `CFD_ENGINE_BIN`, with pause/resume/cancel
+- Simulated runner fallback when no C++ toolchain/binary is configured
+- Python client and CLI, request IDs, tenant scoping, CORS and a stable error envelope
+
+### Run
+
+Go 1.22+:
+
+```bash
+go run ./cmd/cfdforge
+```
+
+It listens on `127.0.0.1:8787` by default and stores SQLite data in `data/cfd-forge.db`.
+
+```bash
+curl http://127.0.0.1:8787/healthz
+curl http://127.0.0.1:8787/api/v1/simulations
+```
+
+Open `http://127.0.0.1:8787/` for the browser workbench, or use the CLI:
+
+```bash
+python3 sdk/cli/cfdforge.py health
+python3 sdk/cli/cfdforge.py simulations
+```
+
+### Configuration
+
+| Variable | Default / meaning |
+| --- | --- |
+| `CFD_ADDR` | `127.0.0.1:8787` |
+| `CFD_DB_DRIVER` | `sqlite` or `mysql` |
+| `CFD_DB_DSN` | SQLite defaults to `file:data/cfd-forge.db?...`; MySQL requires an explicit DSN |
+| `CFD_SEED_DEMO` | `true`: seed 3 simulations and 5 plugins into an empty database |
+| `CFD_ENGINE_BIN` | C++ engine executable; empty selects the simulated runner |
+| `CFD_ENGINE_PLUGIN` | Optional plugin shared-library path |
+| `CFD_ENGINE_WORK_DIR` | Engine output root, default `data/jobs` |
+| `CFD_ENGINE_NX` / `CFD_ENGINE_NY` | Engine grid, default `40` |
+| `CFD_ENGINE_TOL` | Engine residual tolerance, default `1e-6` |
+
+MySQL example:
+
+```bash
+CFD_DB_DRIVER=mysql \
+CFD_DB_DSN='user:pass@tcp(127.0.0.1:3306)/cfd_forge?charset=utf8mb4' \
+go run ./cmd/cfdforge
+```
+
+### Main endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/healthz` | Health check |
+| `GET/POST` | `/api/v1/simulations` | List / create simulations |
+| `GET/DELETE` | `/api/v1/simulations/{id}` | Read / delete (blocked by active jobs) |
+| `POST` | `/api/v1/simulations/{id}/jobs` | Submit a job |
+| `GET` | `/api/v1/jobs` | List jobs; supports `simulation_id`, `status`, `limit` |
+| `GET` | `/api/v1/jobs/{id}` | Job details |
+| `POST` | `/api/v1/jobs/{id}/pause` | Pause |
+| `POST` | `/api/v1/jobs/{id}/resume` | Resume |
+| `POST` | `/api/v1/jobs/{id}/cancel` | Cancel |
+| `POST` | `/api/v1/jobs/{id}/restart` | Recreate a terminal job |
+| `GET/POST` | `/api/v1/plugins` | List / register plugins |
+| `POST` | `/api/v1/plugins/{id}/enable` | Enable |
+| `POST` | `/api/v1/plugins/{id}/disable` | Disable |
+| `GET/POST` | `/api/v1/parameter-sweeps` | List / create sweeps |
+| `POST` | `/api/v1/parameter-sweeps/{id}/run` | Expand design points into jobs |
+
+### Build and connect the C++ engine
+
+```bash
+cmake -S engine -B build/engine -DCMAKE_BUILD_TYPE=Release
+cmake --build build/engine -j
+ctest --test-dir build/engine --output-on-failure
+
+cmake -S plugins -B build/plugins -DCMAKE_BUILD_TYPE=Release
+cmake --build build/plugins -j
+```
+
+```bash
+CFD_ENGINE_BIN=build/engine/apps/engine/cfdforge_engine \
+CFD_ENGINE_PLUGIN=build/plugins/lib/heat_source.so \
+CFD_ENGINE_WORK_DIR=build/jobs \
+go run ./cmd/cfdforge
+```
+
+Without `CFD_ENGINE_BIN`, the simulated runner is used. With it, each job launches a real engine process; the controller parses stdout for iterations/residual and uses signals for pause/resume/cancel. Plugin suffixes vary by platform (`.so`, `.dylib`, `.dll`).
+
+> The current C++ kernel is a 2D steady diffusion FVM used to connect the control plane, process lifecycle, plugin ABI and outputs. Full RANS, MPI and multiphysics remain on the roadmap. Requests default to tenant `t-aero`; override with `X-Tenant-ID`.
+
+## 07 · Roadmap
 
 - [x] Framework design: four axes, L0–L7, ADRs
 - [x] Outline design: modules, interfaces, runtime, data structures, error codes
 - [x] Detailed design: CF-L3 numerical engine contracts and test plan
-- [x] Interactive workbench prototype (internal)
-- [ ] Go local control plane: Case/Job/Campaign/Plugin/Monitor APIs
+- [x] Interactive workbench (`web/`)
+- [x] Initial Go control plane: Simulation/Job/ParameterSweep/Plugin REST API
+- [x] SQLite / MySQL repositories and migrations
+- [x] C++17 2D steady diffusion FVM + plugin ABI/sample plugin
+- [x] External engine process integration (pause/resume/cancel)
+- [x] Python client / CLI
+- [ ] Real RANS/FVM, MPI partitioning and checkpoint restart
 - [ ] C++ engine: FVM + RANS baseline + MPI partitioning
 - [ ] I/O Fabric: HDF5 / ADIOS2 backends
 - [ ] Plugin SDK and contract tests
 - [ ] V&V gates and 1k-core weak-scaling CI
 - [ ] User-side Slurm/K8s adapters
 
-> The next priority is the **Go control-plane API + Case schema**, then switching the workbench from mocks to real APIs; only after that comes the C++ FVM/RANS baseline.
+> Next: evolve the 2D diffusion kernel into the RANS/FVM baseline, add MPI partitioning, checkpoint restart and full Case schema validation; then add plugin signing/packaging, gRPC and V&V gates.
 
-## 07 · Contributing
+## 08 · Contributing
 
 - Open an issue first to align on the problem and design boundary, then send a PR;
 - Plugins and industry packages must not modify public headers under `core/`; depend only on the published SDK ABI;
@@ -110,7 +214,7 @@ The prototype and design documents are not open-sourced yet; they will be publis
 
 Issues: <https://github.com/cgcodeboy/cfd-forge/issues>
 
-## 08 · License
+## 09 · License
 
 Licensed under the [Apache License 2.0](LICENSE).
 

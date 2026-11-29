@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cfd-forge-control-plane
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cfd-forge
+  template:
+    metadata:
+      labels:
+        app: cfd-forge
+    spec:
+      containers:
+        - name: cfdforge
+          image: cfd-forge/control-plane:0.1.0
+          ports:
+            - containerPort: 8787
+          env:
+            - name: CFD_ADDR
+              value: 0.0.0.0:8787
+            - name: CFD_DB_DRIVER
+              value: sqlite
+            - name: CFD_DB_DSN
+              value: file:/data/cfd-forge.db?_pragma=busy_timeout(5000)
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}

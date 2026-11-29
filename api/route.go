@@ -1,0 +1,44 @@
+package api
+
+import (
+	"net/http"
+
+	"github.com/cgcodeboy/cfd-forge/api/handlers"
+)
+
+func registerRoutes(mux *http.ServeMux, deps Dependencies) {
+	simulations := handlers.NewSimulationHandler(deps.Simulations)
+	jobs := handlers.NewJobHandler(deps.Jobs)
+	plugins := handlers.NewPluginHandler(deps.Plugins)
+	sweeps := handlers.NewParameterSweepHandler(deps.Sweeps)
+
+	mux.HandleFunc("GET /healthz", handlers.Health)
+
+	mux.HandleFunc("GET /api/v1/simulations", simulations.List)
+	mux.HandleFunc("POST /api/v1/simulations", simulations.Create)
+	mux.HandleFunc("GET /api/v1/simulations/{id}", simulations.Get)
+	mux.HandleFunc("DELETE /api/v1/simulations/{id}", simulations.Delete)
+	mux.HandleFunc("POST /api/v1/simulations/{id}/jobs", jobs.Submit)
+
+	mux.HandleFunc("GET /api/v1/jobs", jobs.List)
+	mux.HandleFunc("GET /api/v1/jobs/{id}", jobs.Get)
+	mux.HandleFunc("POST /api/v1/jobs/{id}/pause", jobs.Pause)
+	mux.HandleFunc("POST /api/v1/jobs/{id}/resume", jobs.Resume)
+	mux.HandleFunc("POST /api/v1/jobs/{id}/cancel", jobs.Cancel)
+	mux.HandleFunc("POST /api/v1/jobs/{id}/restart", jobs.Restart)
+
+	mux.HandleFunc("GET /api/v1/plugins", plugins.List)
+	mux.HandleFunc("POST /api/v1/plugins", plugins.Install)
+	mux.HandleFunc("POST /api/v1/plugins/{id}/enable", plugins.Enable)
+	mux.HandleFunc("POST /api/v1/plugins/{id}/disable", plugins.Disable)
+	mux.HandleFunc("DELETE /api/v1/plugins/{id}", plugins.Uninstall)
+
+	mux.HandleFunc("GET /api/v1/parameter-sweeps", sweeps.List)
+	mux.HandleFunc("POST /api/v1/parameter-sweeps", sweeps.Create)
+	mux.HandleFunc("GET /api/v1/parameter-sweeps/{id}", sweeps.Get)
+	mux.HandleFunc("POST /api/v1/parameter-sweeps/{id}/run", sweeps.Run)
+
+	if deps.Web != nil {
+		mux.Handle("/", deps.Web)
+	}
+}

@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  cpp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S engine -B build/engine -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build/engine -j
+      - run: ctest --test-dir build/engine --output-on-failure
+      - run: cmake -S plugins -B build/plugins -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build/plugins -j

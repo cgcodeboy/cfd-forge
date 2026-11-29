@@ -1,0 +1,7 @@
+id: cfd.heat.source
+name: Volumetric heat source
+version: 0.1.0
+category: physics
+abi: "1.2"
+entry: cfdforge_plugin_entry
+description: Sample volumetric heat source for the initial diffusion kernel

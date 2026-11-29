@@ -1,0 +1,112 @@
+// Package simulation defines the versioned simulation definition aggregate.
+// A Simulation is the reproducible input set (mesh, physics, boundaries and
+// solver controls); a Job is one execution of it.
+package simulation
+
+import (
+	"context"
+	"errors"
+	"strings"
+	"time"
+
+	"github.com/cgcodeboy/cfd-forge/internal/domain/identity"
+)
+
+// Status describes the configuration lifecycle of a simulation.
+type Status string
+
+const (
+	StatusDraft Status = "DRAFT"
+	StatusReady Status = "READY"
+	StatusError Status = "ERROR"
+)
+
+var (
+	ErrNotFound       = errors.New("simulation not found")
+	ErrNameRequired   = errors.New("simulation name is required")
+	ErrPackRequired   = errors.New("simulation package is required")
+	ErrInvalidCores   = errors.New("simulation cores must be positive")
+	ErrInvalidBackend = errors.New("simulation backend must be CPU or GPU")
+	ErrActiveJobs     = errors.New("simulation has active jobs")
+)
+
+// Simulation is the aggregate root for one reproducible simulation case.
+type Simulation struct {
+	ID        string
+	TenantID  string
+	Name      string
+	Pack      string
+	Mesh      string
+	Cores     int
+	Backend   string
+	Status    Status
+	Version   int
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+// New creates a draft simulation. The caller persists it through a
+// Repository.
+func New(tenantID, name, pack, mesh string, cores int, backend string) (*Simulation, error) {
+	now := time.Now().UTC()
+	s := &Simulation{
+		ID:        identity.New("sim"),
+		TenantID:  tenantID,
+		Name:      strings.TrimSpace(name),
+		Pack:      strings.TrimSpace(pack),
+		Mesh:      strings.TrimSpace(mesh),
+		Cores:     cores,
+		Backend:   strings.ToUpper(strings.TrimSpace(backend)),
+		Status:    StatusDraft,
+		Version:   1,
+		CreatedAt: now,
+		UpdatedAt: now,
+	}
+	if err := s.Validate(); err != nil {
+		return nil, err
+	}
+	return s, nil
+}
+
+// Validate checks invariants that must hold before persistence.
+func (s *Simulation) Validate() error {
+	switch {
+	case strings.TrimSpace(s.Name) == "":
+		return ErrNameRequired
+	case strings.TrimSpace(s.Pack) == "":
+		return ErrPackRequired
+	case s.Cores <= 0:
+		return ErrInvalidCores
+	case s.Backend != "CPU" && s.Backend != "GPU":
+		return ErrInvalidBackend
+	}
+	return nil
+}
+
+// CanDelete refuses deletion while jobs are still active.
+func (s *Simulation) CanDelete(activeJobs int) error {
+	if activeJobs > 0 {
+		return ErrActiveJobs
+	}
+	return nil
+}
+
+// MarkReady moves a validated draft to the ready state.
+func (s *Simulation) MarkReady() {
+	s.Status = StatusReady
+	s.UpdatedAt = time.Now().UTC()
+}
+
+// MarkError records that the simulation configuration cannot be submitted.
+func (s *Simulation) MarkError() {
+	s.Status = StatusError
+	s.UpdatedAt = time.Now().UTC()
+}
+
+// Repository is the persistence port for Simulation.
+type Repository interface {
+	Create(ctx context.Context, s *Simulation) error
+	GetByID(ctx context.Context, tenantID, id string) (*Simulation, error)
+	List(ctx context.Context, tenantID string) ([]*Simulation, error)
+	Delete(ctx context.Context, tenantID, id string) error
+}

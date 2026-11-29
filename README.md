@@ -14,7 +14,7 @@
 
 ---
 
-> **仓库状态**：设计完成、工作台原型完成、计算引擎尚未实现。本仓库当前发布项目说明、图标与许可证；设计文档、原型与引擎代码将在整理后单独发布。**当前没有可运行的 CFD 求解器。**
+> **仓库状态**：初版已实现 Go 控制面、浏览器工作台、SQLite/MySQL 仓储、C++17 二维稳态扩散 FVM 内核、插件 ABI 与示例插件、Python/CLI 客户端。它不是完整 CFD 求解器；RANS、多物理与完整 L0–L7 仍在路线图中。
 
 ## 01 · 项目定位
 
@@ -54,13 +54,13 @@ cfd-forge 将几何/网格、FVM 数值核、物理模型、多物理耦合、�
 
 | 部分 | 目标技术 | 当前状态 |
 | --- | --- | --- |
-| 工作台 | 浏览器页面（可包 Tauri/Electron），VTK.js 场显示 | 交互原型完成，未随仓库发布 |
-| 本机控制面 | Go，HTTP/gRPC，默认只监听 localhost | 设计已定，未实现 |
-| 计算引擎 | C++17，MPI-3，节点内 OpenMP / CUDA / HIP | 设计已定，未实现 |
+| 工作台 | 浏览器页面（可包 Tauri/Electron），VTK.js 场显示 | 初版工作台已内置在 `web/` |
+| 本机控制面 | Go，HTTP/gRPC，默认只监听 localhost | 初版 REST API 已实现；gRPC 未实现 |
+| 计算引擎 | C++17，MPI-3，节点内 OpenMP / CUDA / HIP | 初版二维稳态扩散 FVM 已实现；RANS/MPI/GPU 未实现 |
 | 数值路径 | FVM、SoA、PETSc + 可选 Hypre、ParMETIS/ParHIP 类分区 | 设计已定 |
 | I/O | HDF5 工程交换、ADIOS2 大规模检查点，统一经 Fabric | 设计已定 |
-| 插件 | C++ `.so` / `.dll`，manifest + ABI + 签名，`.cfpkg` 打包 | 设计已定 |
-| 脚本与 API | Python 3.10+（pybind11）、CLI、gRPC | 设计已定 |
+| 插件 | C++ `.so` / `.dll`，manifest + ABI + 签名，`.cfpkg` 打包 | 元数据/启停 + C ABI + 示例插件；完整签名/打包未实现 |
+| 脚本与 API | Python 3.10+（pybind11）、CLI、gRPC | REST + Python 客户端 + CLI 已实现；gRPC 未实现 |
 | 部署 | 本机工作站，或用户自建 Slurm/K8s | 不做商业 SaaS |
 
 ## 04 · 设计原则
@@ -75,33 +75,137 @@ cfd-forge 将几何/网格、FVM 数值核、物理模型、多物理耦合、�
 | 扩展门禁 | 千核弱扩展为发布门禁，万核为认证套件目标 |
 | 商业边界 | 不做商业 SaaS 多租户；Slurm/K8s 仅社区示例 |
 
-## 05 · 工作台原型
+## 05 · 工作台
 
-已完成一个可交互的浏览器工作台原型，用于验证信息架构、状态语义与交互路径，覆盖：
+`web/` 内置一个轻量浏览器工作台，启动控制面后打开 `http://127.0.0.1:8787/` 即可使用。当前覆盖：
 
-- 模型树与几何 / 网格 / 物理 / 边界 / 求解设置；
-- 作业提交、暂停/继续、取消、检查点重启；
-- 参数扫描、残差与探针监视；
-- 结果云图与导出、插件管理、SDK、V&V、诊断、租户隔离。
+- 工程概览、模拟列表、新建/删除 Simulation；
+- 作业提交、暂停/继续/取消/重启、实时残差与日志；
+- 参数扫描创建与展开；
+- 插件列表与启停；
+- 租户 `X-Tenant-ID` 切换。
 
-原型与设计文档暂未开源，整理后会单独发布；在此之前，本仓库不包含前端代码或演示页面。
+早期高保真原型仍保留在本地 `prototypes/`，不进入版本库；`web/` 是连接真实 API 的实现。
 
-## 06 · 路线图
+## 06 · 初版运行
+
+初版包含：
+
+- Go REST 控制面：Simulation / Job / ParameterSweep / Plugin
+- 浏览器工作台：`web/`，直接调用同一套 REST API
+- SQLite 默认存储，MySQL 仓储共用同一套接口（当前自动化测试覆盖 SQLite）
+- C++17 二维稳态扩散 FVM 内核 + 插件体热源
+- 外部引擎进程接入：`CFD_ENGINE_BIN`，支持暂停/继续/取消
+- 未设置引擎时使用模拟 runner，便于无 C++ 工具链时体验
+- Python 客户端与 CLI、请求 ID、租户隔离、CORS、统一错误信封
+
+### 启动
+
+需要 Go 1.22+：
+
+```bash
+go run ./cmd/cfdforge
+```
+
+默认监听 `127.0.0.1:8787`，SQLite 数据落在 `data/cfd-forge.db`。
+
+```bash
+curl http://127.0.0.1:8787/healthz
+curl http://127.0.0.1:8787/api/v1/simulations
+```
+
+浏览器打开 `http://127.0.0.1:8787/` 使用工作台；CLI 使用：
+
+```bash
+python3 sdk/cli/cfdforge.py health
+python3 sdk/cli/cfdforge.py simulations
+```
+
+### 配置
+
+| 环境变量 | 默认值 / 说明 |
+| --- | --- |
+| `CFD_ADDR` | `127.0.0.1:8787` |
+| `CFD_DB_DRIVER` | `sqlite` 或 `mysql` |
+| `CFD_DB_DSN` | SQLite 默认 `file:data/cfd-forge.db?...`；MySQL 需显式提供 |
+| `CFD_SEED_DEMO` | `true`：空库时写入 3 个示例 Simulation 与 5 个插件 |
+| `CFD_ENGINE_BIN` | C++ 引擎可执行文件；为空时使用模拟 runner |
+| `CFD_ENGINE_PLUGIN` | 可选插件动态库路径 |
+| `CFD_ENGINE_WORK_DIR` | 引擎输出根目录，默认 `data/jobs` |
+| `CFD_ENGINE_NX` / `CFD_ENGINE_NY` | 引擎网格，默认 `40` |
+| `CFD_ENGINE_TOL` | 引擎残差容差，默认 `1e-6` |
+
+MySQL 示例：
+
+```bash
+CFD_DB_DRIVER=mysql \
+CFD_DB_DSN='user:pass@tcp(127.0.0.1:3306)/cfd_forge?charset=utf8mb4' \
+go run ./cmd/cfdforge
+```
+
+### 主要接口
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| `GET` | `/healthz` | 健康检查 |
+| `GET/POST` | `/api/v1/simulations` | 列表 / 新建 Simulation |
+| `GET/DELETE` | `/api/v1/simulations/{id}` | 查询 / 删除（有活动 Job 时拒绝） |
+| `POST` | `/api/v1/simulations/{id}/jobs` | 提交 Job |
+| `GET` | `/api/v1/jobs` | 作业列表，支持 `simulation_id`、`status`、`limit` |
+| `GET` | `/api/v1/jobs/{id}` | 作业详情 |
+| `POST` | `/api/v1/jobs/{id}/pause` | 暂停 |
+| `POST` | `/api/v1/jobs/{id}/resume` | 继续 |
+| `POST` | `/api/v1/jobs/{id}/cancel` | 取消 |
+| `POST` | `/api/v1/jobs/{id}/restart` | 从终态 Job 重建 |
+| `GET/POST` | `/api/v1/plugins` | 插件列表 / 注册 |
+| `POST` | `/api/v1/plugins/{id}/enable` | 启用 |
+| `POST` | `/api/v1/plugins/{id}/disable` | 禁用 |
+| `GET/POST` | `/api/v1/parameter-sweeps` | 扫描列表 / 新建 |
+| `POST` | `/api/v1/parameter-sweeps/{id}/run` | 展开设计点为 Job |
+
+### 构建并接入 C++ 引擎
+
+```bash
+cmake -S engine -B build/engine -DCMAKE_BUILD_TYPE=Release
+cmake --build build/engine -j
+ctest --test-dir build/engine --output-on-failure
+
+cmake -S plugins -B build/plugins -DCMAKE_BUILD_TYPE=Release
+cmake --build build/plugins -j
+```
+
+```bash
+CFD_ENGINE_BIN=build/engine/apps/engine/cfdforge_engine \
+CFD_ENGINE_PLUGIN=build/plugins/lib/heat_source.so \
+CFD_ENGINE_WORK_DIR=build/jobs \
+go run ./cmd/cfdforge
+```
+
+未设置 `CFD_ENGINE_BIN` 时使用模拟 runner；设置后每个 Job 会启动真实引擎进程，控制器解析 stdout 更新迭代与残差，并通过信号支持暂停/继续/取消。插件扩展名按平台可能是 `.so`、`.dylib` 或 `.dll`。
+
+> 当前 C++ 内核是二维稳态扩散 FVM，用于打通控制面、进程、插件和结果链路；完整 RANS、MPI 与多物理仍在路线图中。所有接口默认使用租户 `t-aero`，可用 `X-Tenant-ID` 覆盖。
+
+## 07 · 路线图
 
 - [x] 框架设计：四轴、L0–L7、ADR
 - [x] 概要设计：模块、接口、运行、数据结构、错误码
 - [x] 详细设计：CF-L3 数值引擎契约与测试计划
-- [x] 交互式工作台原型（内部）
-- [ ] Go 本机控制面：Case/Job/Campaign/Plugin/Monitor API
+- [x] 交互式工作台（`web/`）
+- [x] Go 本机控制面初版：Simulation/Job/ParameterSweep/Plugin REST API
+- [x] SQLite / MySQL 仓储与迁移
+- [x] C++17 二维稳态扩散 FVM + 插件 ABI/示例插件
+- [x] 外部引擎进程接入（暂停/继续/取消）
+- [x] Python 客户端 / CLI
+- [ ] 真实 RANS/FVM、MPI 分区与检查点重启
 - [ ] C++ 引擎：FVM + RANS 基线 + MPI 分区
 - [ ] I/O Fabric：HDF5 / ADIOS2 双后端
 - [ ] 插件 SDK 与合同测试
 - [ ] V&V 门禁与千核弱扩展 CI
 - [ ] 用户侧 Slurm/K8s 适配器
 
-> 下一步优先做 **Go 控制面 API + Case schema**，再让工作台从 mock 切到真实接口；随后才是 C++ FVM/RANS 基线。
+> 下一步：把二维扩散核扩展为 RANS/FVM 基线，接 MPI 分区、检查点重启与完整 Case schema；随后补插件签名/打包、gRPC 与 V&V 门禁。
 
-## 07 · 参与贡献
+## 08 · 参与贡献
 
 - 先开 Issue 对齐问题与设计边界，再提 PR；
 - 插件与行业包不得修改 `core/` 公共头文件，只依赖 SDK 公布的 ABI；
@@ -110,7 +214,7 @@ cfd-forge 将几何/网格、FVM 数值核、物理模型、多物理耦合、�
 
 Issue：<https://github.com/cgcodeboy/cfd-forge/issues>
 
-## 08 · 许可证
+## 09 · 许可证
 
 本项目采用 [Apache License 2.0](LICENSE)。
 

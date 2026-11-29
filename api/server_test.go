@@ -1,0 +1,131 @@
+package api_test
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"testing"
+
+	"github.com/cgcodeboy/cfd-forge/api"
+	jobapp "github.com/cgcodeboy/cfd-forge/internal/application/job"
+	sweepapp "github.com/cgcodeboy/cfd-forge/internal/application/parametersweep"
+	pluginapp "github.com/cgcodeboy/cfd-forge/internal/application/plugin"
+	simapp "github.com/cgcodeboy/cfd-forge/internal/application/simulation"
+	"github.com/cgcodeboy/cfd-forge/internal/infrastructure/database"
+	"github.com/cgcodeboy/cfd-forge/internal/infrastructure/database/sqlite"
+)
+
+func TestSimulationAndJobHTTPFlow(t *testing.T) {
+	ctx := context.Background()
+	db, err := sqlite.Open("file:" + filepath.Join(t.TempDir(), "api.db") + "?_pragma=busy_timeout(5000)")
+	if err != nil {
+		t.Fatalf("open sqlite: %v", err)
+	}
+	defer db.Close()
+	if err := database.Migrate(ctx, db, "sqlite"); err != nil {
+		t.Fatalf("migrate: %v", err)
+	}
+	repos := database.NewRepositories(db)
+	if err := database.SeedDemo(ctx, repos); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	uow := database.NewUnitOfWork(db)
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	server := api.New("127.0.0.1:0", api.Dependencies{
+		Simulations: simapp.New(repos, uow),
+		Jobs:        jobapp.New(repos, uow),
+		Sweeps:      sweepapp.New(repos, uow),
+		Plugins:     pluginapp.New(repos, uow),
+	}, logger)
+	handler := server.Handler()
+
+	health := doRequest(t, handler, http.MethodGet, "/healthz", nil)
+	if health.Code != http.StatusOK {
+		t.Fatalf("health status = %d", health.Code)
+	}
+
+	created := doRequest(t, handler, http.MethodPost, "/api/v1/simulations", map[string]any{
+		"name": "api_test", "pack": "外流气动", "mesh": "0.1M hex", "cores": 8, "backend": "CPU",
+	})
+	if created.Code != http.StatusCreated {
+		t.Fatalf("create simulation status = %d body=%s", created.Code, created.Body.String())
+	}
+	var sim struct {
+		ID string `json:"id"`
+	}
+	decodeBody(t, created, &sim)
+
+	submitted := doRequest(t, handler, http.MethodPost, "/api/v1/simulations/"+sim.ID+"/jobs", map[string]any{
+		"max_iterations": 12,
+	})
+	if submitted.Code != http.StatusCreated {
+		t.Fatalf("submit job status = %d body=%s", submitted.Code, submitted.Body.String())
+	}
+	var createdJob struct {
+		ID     string `json:"id"`
+		Status string `json:"status"`
+	}
+	decodeBody(t, submitted, &createdJob)
+	if createdJob.Status != "QUEUED" {
+		t.Fatalf("submitted job status = %s", createdJob.Status)
+	}
+
+	blocked := doRequest(t, handler, http.MethodDelete, "/api/v1/simulations/"+sim.ID, nil)
+	if blocked.Code != http.StatusConflict {
+		t.Fatalf("delete active simulation status = %d body=%s", blocked.Code, blocked.Body.String())
+	}
+
+	cancelled := doRequest(t, handler, http.MethodPost, "/api/v1/jobs/"+createdJob.ID+"/cancel", nil)
+	if cancelled.Code != http.StatusOK {
+		t.Fatalf("cancel job status = %d body=%s", cancelled.Code, cancelled.Body.String())
+	}
+
+	deleted := doRequest(t, handler, http.MethodDelete, "/api/v1/simulations/"+sim.ID, nil)
+	if deleted.Code != http.StatusNoContent {
+		t.Fatalf("delete simulation status = %d body=%s", deleted.Code, deleted.Body.String())
+	}
+
+	installed := doRequest(t, handler, http.MethodPost, "/api/v1/plugins", map[string]any{
+		"id": "L4-API", "name": "API test", "version": "0.1.0", "layer": "L4", "abi": "1.2", "signed": true,
+	})
+	if installed.Code != http.StatusCreated {
+		t.Fatalf("install plugin status = %d body=%s", installed.Code, installed.Body.String())
+	}
+	duplicate := doRequest(t, handler, http.MethodPost, "/api/v1/plugins", map[string]any{
+		"id": "L4-API", "name": "API test", "version": "0.1.0", "layer": "L4", "abi": "1.2", "signed": true,
+	})
+	if duplicate.Code != http.StatusConflict {
+		t.Fatalf("duplicate plugin status = %d body=%s", duplicate.Code, duplicate.Body.String())
+	}
+}
+
+func doRequest(t *testing.T, handler http.Handler, method, path string, body any) *httptest.ResponseRecorder {
+	t.Helper()
+	var reader io.Reader
+	if body != nil {
+		encoded, err := json.Marshal(body)
+		if err != nil {
+			t.Fatalf("encode body: %v", err)
+		}
+		reader = bytes.NewReader(encoded)
+	}
+	req := httptest.NewRequest(method, path, reader)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	return rec
+}
+
+func decodeBody(t *testing.T, rec *httptest.ResponseRecorder, target any) {
+	t.Helper()
+	if err := json.NewDecoder(rec.Body).Decode(target); err != nil {
+		t.Fatalf("decode response: %v", err)
+	}
+}
