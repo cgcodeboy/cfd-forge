@@ -43,3 +43,13 @@ add_executable(cfdforge_amg_test amg_test.cpp)
 target_link_libraries(cfdforge_amg_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_amg_test PRIVATE cxx_std_17)
 add_test(NAME amg COMMAND cfdforge_amg_test)
+
+add_executable(cfdforge_simple_test simple_test.cpp)
+target_link_libraries(cfdforge_simple_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_simple_test PRIVATE cxx_std_17)
+add_test(NAME simple COMMAND cfdforge_simple_test)
+
+add_executable(cfdforge_turbulence_test turbulence_test.cpp)
+target_link_libraries(cfdforge_turbulence_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_turbulence_test PRIVATE cxx_std_17)
+add_test(NAME turbulence COMMAND cfdforge_turbulence_test)

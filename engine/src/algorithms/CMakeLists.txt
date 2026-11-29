@@ -13,6 +13,8 @@ add_library(cfdforge_algorithms STATIC
     coupling/mapping.cpp
     optimization/doe.cpp
     flow/projection.cpp
+    flow/simple.cpp
+    turbulence/k_epsilon.cpp
     linalg/multigrid.cpp
     linalg/amg.cpp
     parallel/partition.cpp
