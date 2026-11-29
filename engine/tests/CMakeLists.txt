@@ -93,3 +93,8 @@ add_executable(cfdforge_reacting_test reacting_test.cpp)
 target_link_libraries(cfdforge_reacting_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_reacting_test PRIVATE cxx_std_17)
 add_test(NAME reacting COMMAND cfdforge_reacting_test)
+
+add_executable(cfdforge_transition_transport_test transition_transport_test.cpp)
+target_link_libraries(cfdforge_transition_transport_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_transition_transport_test PRIVATE cxx_std_17)
+add_test(NAME transition_transport COMMAND cfdforge_transition_transport_test)

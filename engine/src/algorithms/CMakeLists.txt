@@ -26,6 +26,7 @@ add_library(cfdforge_algorithms STATIC
     turbulence/k_epsilon.cpp
     turbulence/sst.cpp
     turbulence/transition.cpp
+    turbulence/transition_transport.cpp
     linalg/multigrid.cpp
     linalg/amg.cpp
     parallel/partition.cpp
