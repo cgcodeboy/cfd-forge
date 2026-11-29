@@ -16,3 +16,12 @@ Donor nearest_donor(const StructuredMesh2D& mesh, const std::vector<double>& act
                     double x, double y);
 
 }  // namespace cfdforge::algorithms
+
+namespace cfdforge::algorithms {
+
+double overset_interpolate(const StructuredMesh2D& mesh,
+                           const std::vector<double>& field,
+                           const std::vector<double>& active,
+                           double x, double y);
+
+}  // namespace cfdforge::algorithms

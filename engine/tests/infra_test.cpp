@@ -6,6 +6,7 @@
 #include "algorithms/io/checkpoint.hpp"
 #include "algorithms/mesh/quality.hpp"
 #include "algorithms/multiphase/euler_euler.hpp"
+#include "algorithms/fvm/non_orthogonal.hpp"
 #include "algorithms/mesh/amr.hpp"
 #include "algorithms/mesh/overset.hpp"
 #include "algorithms/parallel/partition.hpp"
@@ -27,6 +28,14 @@ int main() {
     if (halo.left != 1.0 || halo.right != 3.0) return 20;
     const auto marked = mark_refinement({0.1, 0.5, 1.0}, 0.4);
     if (marked.size() != 2) return 21;
+    const FaceGeometry orthogonal{1.0, 1.0, 0.0, 0.1};
+    if (std::abs(non_orthogonal_diffusive_flux(1.0, orthogonal, 0.0, 1.0, 10.0, 0.0) - 10.0) > 1e-12) return 23;
+    const auto fine = bilinear_prolongate({0.0, 0.0, 0.0, 0.0}, 2, 2, 3, 3);
+    if (fine.size() != 9 || std::abs(fine[4]) > 1e-12) return 24;
+    const auto overset_value = overset_interpolate(mesh, std::vector<double>(static_cast<std::size_t>(mesh.cell_count()), 2.0),
+                                                    std::vector<double>(static_cast<std::size_t>(mesh.cell_count()), 1.0), 0.05, 0.05);
+    if (std::abs(overset_value - 2.0) > 1e-12) return 25;
+
     const auto donor = nearest_donor(mesh, std::vector<double>(static_cast<std::size_t>(mesh.cell_count()), 1.0), 0.05, 0.05);
     if (donor.index < 0) return 22;
 

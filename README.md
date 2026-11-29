@@ -129,7 +129,7 @@ python3 sdk/cli/cfdforge.py simulations
 | `CFD_SEED_DEMO` | `true`：空库时写入 3 个示例 Simulation 与 5 个插件 |
 | `CFD_ENGINE_BIN` | C++ 引擎可执行文件；为空时使用模拟 runner |
 | `CFD_ENGINE_PLUGIN` | 可选插件动态库路径 |
-| `CFD_ENGINE_MODE` | `diffusion` / `projection` / `simple`，默认 `diffusion` |
+| `CFD_ENGINE_MODE` | `diffusion` / `projection` / `simple` / `k-epsilon` / `sst`，默认 `diffusion` |
 | `CFD_ENGINE_WORK_DIR` | 引擎输出根目录，默认 `data/jobs` |
 | `CFD_ENGINE_NX` / `CFD_ENGINE_NY` | 引擎网格，默认 `40` |
 | `CFD_ENGINE_TOL` | 引擎残差容差，默认 `1e-6` |

@@ -13,3 +13,35 @@ std::vector<int> mark_refinement(const std::vector<double>& indicator, double th
 }
 
 }  // namespace cfdforge::algorithms
+
+namespace cfdforge::algorithms {
+
+std::vector<double> bilinear_prolongate(const std::vector<double>& coarse,
+                                        int coarse_nx, int coarse_ny,
+                                        int fine_nx, int fine_ny) {
+    if (coarse_nx < 2 || coarse_ny < 2 || fine_nx < 2 || fine_ny < 2) return {};
+    if (coarse.size() != static_cast<std::size_t>(coarse_nx * coarse_ny)) return {};
+    std::vector<double> fine(static_cast<std::size_t>(fine_nx * fine_ny), 0.0);
+    for (int j = 0; j < fine_ny; ++j) {
+        const double gy = static_cast<double>(j) * static_cast<double>(coarse_ny - 1) /
+                          static_cast<double>(fine_ny - 1);
+        const int j0 = std::min(static_cast<int>(gy), coarse_ny - 2);
+        const double ty = gy - j0;
+        for (int i = 0; i < fine_nx; ++i) {
+            const double gx = static_cast<double>(i) * static_cast<double>(coarse_nx - 1) /
+                              static_cast<double>(fine_nx - 1);
+            const int i0 = std::min(static_cast<int>(gx), coarse_nx - 2);
+            const double tx = gx - i0;
+            const double v00 = coarse[static_cast<std::size_t>(j0 * coarse_nx + i0)];
+            const double v10 = coarse[static_cast<std::size_t>(j0 * coarse_nx + i0 + 1)];
+            const double v01 = coarse[static_cast<std::size_t>((j0 + 1) * coarse_nx + i0)];
+            const double v11 = coarse[static_cast<std::size_t>((j0 + 1) * coarse_nx + i0 + 1)];
+            fine[static_cast<std::size_t>(j * fine_nx + i)] =
+                (1.0 - tx) * (1.0 - ty) * v00 + tx * (1.0 - ty) * v10 +
+                (1.0 - tx) * ty * v01 + tx * ty * v11;
+        }
+    }
+    return fine;
+}
+
+}  // namespace cfdforge::algorithms

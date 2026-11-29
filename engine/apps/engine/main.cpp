@@ -8,6 +8,8 @@
 
 #include "algorithms/flow/projection.hpp"
 #include "algorithms/flow/simple.hpp"
+#include "algorithms/turbulence/k_epsilon.hpp"
+#include "algorithms/turbulence/sst.hpp"
 #include "plugin/plugin_loader.hpp"
 #include "solver/diffusion_solver.hpp"
 
@@ -31,7 +33,7 @@ void print_usage(std::ostream& out) {
         << "  --tol <value>       residual tolerance (default 1e-6)\n"
         << "  --output <dir>      result directory (default ./output)\n"
         << "  --plugin <path>     load a plugin shared library\n"
-        << "  --mode <name>       diffusion | projection | simple (default diffusion)\n"
+        << "  --mode <name>       diffusion | projection | simple | k-epsilon | sst (default diffusion)\n"
         << "  --viscosity <v>     flow viscosity (default 0.01)\n"
         << "  --dt <value>        flow time step (default 0.001)\n"
         << "  --help              show this help\n";
@@ -144,6 +146,44 @@ int run_flow(const Arguments& arguments) {
     return result.converged ? 0 : 1;
 }
 
+int run_turbulence(const Arguments& arguments) {
+    const auto& config = arguments.config;
+    const cfdforge::algorithms::StructuredMesh2D mesh(config.nx, config.ny);
+    const std::size_t count = static_cast<std::size_t>(mesh.cell_count());
+    std::vector<double> u(count, 0.0), v(count, 0.0);
+    for (int j = 0; j < mesh.ny; ++j) {
+        for (int i = 0; i < mesh.nx; ++i) {
+            u[static_cast<std::size_t>(mesh.index(i, j))] = mesh.y_center(j);
+        }
+    }
+    std::vector<double> k(count, 1.0);
+    std::vector<double> omega(count, 10.0);
+    std::vector<double> epsilon(count, 1.0);
+    std::cout << std::scientific << std::setprecision(6);
+    std::cout << "case " << (config.job_id.empty() ? "unnamed" : config.job_id)
+              << " mode " << arguments.mode << " grid " << config.nx << "x" << config.ny << '\n';
+    if (arguments.mode == "k-epsilon") {
+        cfdforge::algorithms::KEpsilonOptions options;
+        options.molecular_viscosity = arguments.viscosity;
+        options.max_iterations = config.max_iterations;
+        const auto result = cfdforge::algorithms::solve_k_epsilon(mesh, u, v, k, epsilon, options);
+        std::cout << "iter " << result.iterations << " residual " << result.residual << '\n';
+        write_flow_summary(config.output_dir, config.job_id, arguments.mode, result.iterations,
+                           result.residual);
+        std::cout << "done iterations " << result.iterations << " residual " << result.residual << '\n';
+        return result.residual <= config.tolerance ? 0 : 1;
+    }
+    cfdforge::algorithms::SSTOptions options;
+    options.molecular_viscosity = arguments.viscosity;
+    options.max_iterations = config.max_iterations;
+    const auto result = cfdforge::algorithms::solve_sst(mesh, u, v, k, omega, options);
+    std::cout << "iter " << result.iterations << " residual " << result.residual << '\n';
+    write_flow_summary(config.output_dir, config.job_id, arguments.mode, result.iterations,
+                       result.residual);
+    std::cout << "done iterations " << result.iterations << " residual " << result.residual << '\n';
+    return result.residual <= config.tolerance ? 0 : 1;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -177,6 +217,9 @@ int main(int argc, char** argv) {
         }
         if (arguments.mode == "projection" || arguments.mode == "simple") {
             return run_flow(arguments);
+        }
+        if (arguments.mode == "k-epsilon" || arguments.mode == "sst") {
+            return run_turbulence(arguments);
         }
         std::cerr << "unknown mode: " << arguments.mode << '\n';
         return 2;

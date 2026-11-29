@@ -8,3 +8,11 @@ namespace cfdforge::algorithms {
 std::vector<int> mark_refinement(const std::vector<double>& indicator, double threshold);
 
 }  // namespace cfdforge::algorithms
+
+namespace cfdforge::algorithms {
+
+std::vector<double> bilinear_prolongate(const std::vector<double>& coarse,
+                                        int coarse_nx, int coarse_ny,
+                                        int fine_nx, int fine_ny);
+
+}  // namespace cfdforge::algorithms

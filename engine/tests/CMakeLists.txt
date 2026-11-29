@@ -58,3 +58,8 @@ add_executable(cfdforge_sst_test sst_test.cpp)
 target_link_libraries(cfdforge_sst_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_sst_test PRIVATE cxx_std_17)
 add_test(NAME sst COMMAND cfdforge_sst_test)
+
+add_executable(cfdforge_transient_test transient_test.cpp)
+target_link_libraries(cfdforge_transient_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_transient_test PRIVATE cxx_std_17)
+add_test(NAME transient COMMAND cfdforge_transient_test)

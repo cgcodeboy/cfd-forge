@@ -4,6 +4,8 @@ add_library(cfdforge_algorithms STATIC
     fvm/convection.cpp
     fvm/gradient.cpp
     fvm/scalar_equation.cpp
+    fvm/transient_solver.cpp
+    fvm/non_orthogonal.cpp
     multiphase/vof.cpp
     radiation/p1.cpp
     radiation/do.cpp

@@ -66,9 +66,9 @@ func Load() (Config, error) {
 		return Config{}, errors.New("CFD_DB_DRIVER must be sqlite or mysql")
 	}
 	switch cfg.EngineMode {
-	case "diffusion", "projection", "simple":
+	case "diffusion", "projection", "simple", "k-epsilon", "sst":
 	default:
-		return Config{}, errors.New("CFD_ENGINE_MODE must be diffusion, projection or simple")
+		return Config{}, errors.New("CFD_ENGINE_MODE must be diffusion, projection, simple, k-epsilon or sst")
 	}
 	if raw := os.Getenv("CFD_ENGINE_TOL"); raw != "" {
 		tolerance, err := strconv.ParseFloat(raw, 64)
