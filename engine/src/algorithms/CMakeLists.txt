@@ -1,0 +1,30 @@
+add_library(cfdforge_algorithms STATIC
+    linalg/csr.cpp
+    linalg/iterative.cpp
+    fvm/convection.cpp
+    fvm/gradient.cpp
+    fvm/scalar_equation.cpp
+    multiphase/vof.cpp
+    radiation/p1.cpp
+    radiation/do.cpp
+    radiation/s2s.cpp
+    mesh/overset.cpp
+    mesh/amr.cpp
+    coupling/mapping.cpp
+    optimization/doe.cpp
+    flow/projection.cpp
+    linalg/multigrid.cpp
+    linalg/amg.cpp
+    parallel/partition.cpp
+    io/checkpoint.cpp
+    verification/vv.cpp
+    multiphase/euler_euler.cpp
+    coupling/fsi.cpp
+)
+
+target_include_directories(cfdforge_algorithms PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
+target_compile_features(cfdforge_algorithms PUBLIC cxx_std_17)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    target_compile_options(cfdforge_algorithms PRIVATE -Wall -Wextra -Wpedantic)
+endif()

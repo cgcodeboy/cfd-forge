@@ -3,3 +3,43 @@ target_link_libraries(cfdforge_solver_test PRIVATE cfdforge_numeric)
 target_compile_features(cfdforge_solver_test PRIVATE cxx_std_17)
 
 add_test(NAME diffusion_solver COMMAND cfdforge_solver_test)
+
+add_executable(cfdforge_algorithms_test algorithms_test.cpp)
+target_link_libraries(cfdforge_algorithms_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_algorithms_test PRIVATE cxx_std_17)
+add_test(NAME algorithms COMMAND cfdforge_algorithms_test)
+
+add_executable(cfdforge_fvm_test fvm_test.cpp)
+target_link_libraries(cfdforge_fvm_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_fvm_test PRIVATE cxx_std_17)
+add_test(NAME fvm COMMAND cfdforge_fvm_test)
+
+add_executable(cfdforge_physics_test physics_test.cpp)
+target_link_libraries(cfdforge_physics_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_physics_test PRIVATE cxx_std_17)
+add_test(NAME physics COMMAND cfdforge_physics_test)
+
+add_executable(cfdforge_coupling_test coupling_test.cpp)
+target_link_libraries(cfdforge_coupling_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_coupling_test PRIVATE cxx_std_17)
+add_test(NAME coupling COMMAND cfdforge_coupling_test)
+
+add_executable(cfdforge_flow_test flow_test.cpp)
+target_link_libraries(cfdforge_flow_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_flow_test PRIVATE cxx_std_17)
+add_test(NAME flow COMMAND cfdforge_flow_test)
+
+add_executable(cfdforge_infra_test infra_test.cpp)
+target_link_libraries(cfdforge_infra_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_infra_test PRIVATE cxx_std_17)
+add_test(NAME infra COMMAND cfdforge_infra_test)
+
+add_executable(cfdforge_multigrid_test multigrid_test.cpp)
+target_link_libraries(cfdforge_multigrid_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_multigrid_test PRIVATE cxx_std_17)
+add_test(NAME multigrid COMMAND cfdforge_multigrid_test)
+
+add_executable(cfdforge_amg_test amg_test.cpp)
+target_link_libraries(cfdforge_amg_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_amg_test PRIVATE cxx_std_17)
+add_test(NAME amg COMMAND cfdforge_amg_test)
