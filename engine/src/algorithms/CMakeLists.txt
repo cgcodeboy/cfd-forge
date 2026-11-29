@@ -8,6 +8,7 @@ add_library(cfdforge_algorithms STATIC
     fvm/non_orthogonal.cpp
     compressible/euler1d.cpp
     multiphase/vof.cpp
+    multiphase/two_fluid.cpp
     heat/energy.cpp
     heat/radiation_energy.cpp
     combustion/species.cpp

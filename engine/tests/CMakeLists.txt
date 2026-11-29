@@ -98,3 +98,8 @@ add_executable(cfdforge_transition_transport_test transition_transport_test.cpp)
 target_link_libraries(cfdforge_transition_transport_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_transition_transport_test PRIVATE cxx_std_17)
 add_test(NAME transition_transport COMMAND cfdforge_transition_transport_test)
+
+add_executable(cfdforge_twofluid_test twofluid_test.cpp)
+target_link_libraries(cfdforge_twofluid_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_twofluid_test PRIVATE cxx_std_17)
+add_test(NAME twofluid COMMAND cfdforge_twofluid_test)
