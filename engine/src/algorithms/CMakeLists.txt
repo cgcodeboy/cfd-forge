@@ -12,6 +12,7 @@ add_library(cfdforge_algorithms STATIC
     heat/radiation_energy.cpp
     combustion/species.cpp
     combustion/reactor.cpp
+    combustion/reacting.cpp
     radiation/p1.cpp
     radiation/do.cpp
     radiation/s2s.cpp
