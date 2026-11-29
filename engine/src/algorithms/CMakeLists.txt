@@ -10,6 +10,7 @@ add_library(cfdforge_algorithms STATIC
     multiphase/vof.cpp
     heat/energy.cpp
     combustion/species.cpp
+    combustion/reactor.cpp
     radiation/p1.cpp
     radiation/do.cpp
     radiation/s2s.cpp

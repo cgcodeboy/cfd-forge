@@ -30,6 +30,9 @@ int main() {
     const auto consumed = consume_fuel({1.0, 1.0, 0.0}, 0.1, 1.0);
     if (consumed.fuel < 0.0 || consumed.fuel > 1.0) return 13;
     if (schiller_naumann_cd(100.0) <= 0.0) return 14;
+    if (evaporation_rate(1.0, 0.1, 0.2, 0.0) <= 0.0) return 29;
+    if (breakup_time(1e-4, 1000.0, 1.0, 0.07, 10.0) <= 0.0) return 30;
+
     const auto particle = advance_particle({0.0, 0.0, 0.0, 0.0, 1e-4, 1000.0}, 1.0, 0.0, 1.0, 1e-3, 1e-4);
     if (particle.u <= 0.0) return 15;
 

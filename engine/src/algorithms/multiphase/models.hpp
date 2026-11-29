@@ -81,4 +81,22 @@ inline double mixture_density(double alpha, double rho_dispersed, double rho_con
     return alpha * rho_dispersed + (1.0 - alpha) * rho_continuous;
 }
 
+// Droplet evaporation mass flow: m_dot = h_m A (Y_surface - Y_infinity).
+inline double evaporation_rate(double area, double mass_transfer_coefficient,
+                               double surface_vapor_mass_fraction,
+                               double ambient_vapor_mass_fraction) {
+    return mass_transfer_coefficient * area *
+           (surface_vapor_mass_fraction - ambient_vapor_mass_fraction);
+}
+
+// Kelvin-Helmholtz/Rayleigh-Taylor breakup time scale (reference form).
+inline double breakup_time(double diameter, double density_dispersed, double density_continuous,
+                           double surface_tension, double slip_velocity) {
+    const double weber = density_continuous * slip_velocity * slip_velocity * diameter /
+                         std::max(surface_tension, 1e-30);
+    if (weber <= 0.0) return 1e30;
+    return 0.5 * diameter / std::max(slip_velocity, 1e-30) *
+           std::sqrt(std::max(density_dispersed / std::max(density_continuous, 1e-30), 1e-12));
+}
+
 }  // namespace cfdforge::algorithms
