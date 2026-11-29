@@ -83,3 +83,8 @@ add_executable(cfdforge_radenergy_test radenergy_test.cpp)
 target_link_libraries(cfdforge_radenergy_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_radenergy_test PRIVATE cxx_std_17)
 add_test(NAME radenergy COMMAND cfdforge_radenergy_test)
+
+add_executable(cfdforge_transition_test transition_test.cpp)
+target_link_libraries(cfdforge_transition_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_transition_test PRIVATE cxx_std_17)
+add_test(NAME transition COMMAND cfdforge_transition_test)
