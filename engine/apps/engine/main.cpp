@@ -7,7 +7,9 @@
 #include <iostream>
 #include <string>
 
+#include "algorithms/combustion/reacting.hpp"
 #include "algorithms/compressible/euler1d.hpp"
+#include "algorithms/heat/energy.hpp"
 #include "algorithms/flow/projection.hpp"
 #include "algorithms/flow/simple.hpp"
 #include "algorithms/turbulence/k_epsilon.hpp"
@@ -39,7 +41,7 @@ void print_usage(std::ostream& out) {
         << "  --tol <value>       residual tolerance (default 1e-6)\n"
         << "  --output <dir>      result directory (default ./output)\n"
         << "  --plugin <path>     load a plugin shared library\n"
-        << "  --mode <name>       diffusion | projection | simple | k-epsilon | sst (default diffusion)\n"
+        << "  --mode <name>       diffusion | projection | simple | k-epsilon | sst | euler | energy | reacting\n"
         << "  --viscosity <v>     flow viscosity (default 0.01)\n"
         << "  --dt <value>        flow time step (default 0.001)\n"
         << "  --end-time <value>  compressible end time (default 0.2)\n"
@@ -155,6 +157,66 @@ int run_flow(const Arguments& arguments) {
     return result.converged ? 0 : 1;
 }
 
+int run_energy(const Arguments& arguments) {
+    const auto& config = arguments.config;
+    const cfdforge::algorithms::StructuredMesh2D mesh(config.nx, config.ny);
+    const std::size_t count = static_cast<std::size_t>(mesh.cell_count());
+    cfdforge::algorithms::EnergyOptions options;
+    options.conductivity.assign(count, 1.0);
+    options.u.assign(count, 0.0);
+    options.v.assign(count, 0.0);
+    options.boundaries.west = {cfdforge::algorithms::BoundaryType::Dirichlet, 0.0};
+    options.boundaries.east = {cfdforge::algorithms::BoundaryType::Dirichlet, 1.0};
+    std::vector<double> initial(count, 0.0);
+    const auto temperature = cfdforge::algorithms::solve_energy(mesh, options, initial);
+    double residual = 0.0;
+    for (int j = 0; j < mesh.ny; ++j) {
+        for (int i = 0; i < mesh.nx; ++i) {
+            residual = std::max(residual, std::abs(
+                temperature[static_cast<std::size_t>(mesh.index(i, j))] - mesh.x_center(i)));
+        }
+    }
+    std::cout << std::scientific << std::setprecision(6);
+    std::cout << "case " << (config.job_id.empty() ? "unnamed" : config.job_id)
+              << " mode energy grid " << config.nx << "x" << config.ny << '\n';
+    std::cout << "iter 1 residual " << residual << '\n';
+    write_flow_summary(config.output_dir, config.job_id, "energy", 1, residual);
+    std::cout << "done iterations 1 residual " << residual << '\n';
+    return residual <= config.tolerance ? 0 : 1;
+}
+
+int run_reacting(const Arguments& arguments) {
+    const auto& config = arguments.config;
+    const cfdforge::algorithms::StructuredMesh2D mesh(config.nx, config.ny);
+    const std::size_t count = static_cast<std::size_t>(mesh.cell_count());
+    cfdforge::algorithms::ReactingOptions options;
+    options.species.u.assign(count, 0.0);
+    options.species.v.assign(count, 0.0);
+    options.species.boundaries.west = {cfdforge::algorithms::BoundaryType::Dirichlet, 0.1};
+    options.energy.conductivity.assign(count, 0.1);
+    options.energy.u.assign(count, 0.0);
+    options.energy.v.assign(count, 0.0);
+    options.energy.boundaries.west = {cfdforge::algorithms::BoundaryType::Dirichlet, 1000.0};
+    options.energy.boundaries.east = {cfdforge::algorithms::BoundaryType::Dirichlet, 1000.0};
+    options.energy.boundaries.south = {cfdforge::algorithms::BoundaryType::Dirichlet, 1000.0};
+    options.energy.boundaries.north = {cfdforge::algorithms::BoundaryType::Dirichlet, 1000.0};
+    options.iterations = 3;
+    std::vector<double> fuel(count, 0.1);
+    std::vector<double> temperature(count, 1000.0);
+    const auto result = cfdforge::algorithms::solve_reacting(mesh, options, fuel, temperature);
+    double residual = 0.0;
+    for (std::size_t p = 0; p < count; ++p) {
+        residual = std::max(residual, std::abs(result.fuel[p] - fuel[p]));
+    }
+    std::cout << std::scientific << std::setprecision(6);
+    std::cout << "case " << (config.job_id.empty() ? "unnamed" : config.job_id)
+              << " mode reacting grid " << config.nx << "x" << config.ny << '\n';
+    std::cout << "iter 3 residual " << residual << '\n';
+    write_flow_summary(config.output_dir, config.job_id, "reacting", 3, residual);
+    std::cout << "done iterations 3 residual " << residual << '\n';
+    return 0;
+}
+
 int run_compressible(const Arguments& arguments) {
     const auto& config = arguments.config;
     const int n = std::max(config.nx, 8);
@@ -261,6 +323,12 @@ int main(int argc, char** argv) {
         }
         if (arguments.mode == "euler") {
             return run_compressible(arguments);
+        }
+        if (arguments.mode == "energy") {
+            return run_energy(arguments);
+        }
+        if (arguments.mode == "reacting") {
+            return run_reacting(arguments);
         }
         std::cerr << "unknown mode: " << arguments.mode << '\n';
         return 2;
