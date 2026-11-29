@@ -82,23 +82,28 @@ std::vector<double> rbf_interpolate(const std::vector<Point2D>& source_points,
     if (n == 0 || source_values.size() != source_points.size()) {
         throw std::invalid_argument("invalid RBF source");
     }
-    std::vector<double> matrix(static_cast<std::size_t>(n * n), 0.0);
+    const int size = n + 1;
+    std::vector<double> matrix(static_cast<std::size_t>(size * size), 0.0);
+    std::vector<double> rhs(static_cast<std::size_t>(size), 0.0);
     for (int row = 0; row < n; ++row) {
         for (int col = 0; col < n; ++col) {
             const double r2 = distance_squared(source_points[static_cast<std::size_t>(row)],
                                                source_points[static_cast<std::size_t>(col)]);
-            matrix[static_cast<std::size_t>(row * n + col)] = std::exp(-epsilon * epsilon * r2);
+            matrix[static_cast<std::size_t>(row * size + col)] = std::exp(-epsilon * epsilon * r2);
         }
-        matrix[static_cast<std::size_t>(row * n + row)] += 1e-12;
+        matrix[static_cast<std::size_t>(row * size + row)] += 1e-12;
+        matrix[static_cast<std::size_t>(row * size + n)] = 1.0;
+        matrix[static_cast<std::size_t>(n * size + row)] = 1.0;
+        rhs[static_cast<std::size_t>(row)] = source_values[static_cast<std::size_t>(row)];
     }
-    const std::vector<double> weights = solve_dense(matrix, source_values, n);
+    const std::vector<double> coefficients = solve_dense(matrix, rhs, size);
     std::vector<double> result;
     result.reserve(target_points.size());
     for (const Point2D& target : target_points) {
-        double value = 0.0;
+        double value = coefficients[static_cast<std::size_t>(n)];
         for (int i = 0; i < n; ++i) {
             const double r2 = distance_squared(source_points[static_cast<std::size_t>(i)], target);
-            value += weights[static_cast<std::size_t>(i)] * std::exp(-epsilon * epsilon * r2);
+            value += coefficients[static_cast<std::size_t>(i)] * std::exp(-epsilon * epsilon * r2);
         }
         result.push_back(value);
     }

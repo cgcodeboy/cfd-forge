@@ -21,6 +21,7 @@ add_library(cfdforge_algorithms STATIC
     mesh/motion.cpp
     mesh/amr.cpp
     coupling/mapping.cpp
+    coupling/external.cpp
     optimization/doe.cpp
     flow/projection.cpp
     flow/simple.cpp
