@@ -69,13 +69,14 @@ func run() error {
 	var runner engine.Runner
 	if cfg.EngineBin != "" {
 		runner = engine.NewProcessRunner(repos.Jobs, engine.ProcessConfig{
-			Binary:    cfg.EngineBin,
-			Plugin:    cfg.EnginePlugin,
-			Mode:      cfg.EngineMode,
-			WorkDir:   cfg.EngineWorkDir,
-			Tolerance: cfg.EngineTolerance,
-			NX:        cfg.EngineNX,
-			NY:        cfg.EngineNY,
+			Binary:      cfg.EngineBin,
+			Plugin:      cfg.EnginePlugin,
+			ModelPlugin: cfg.EngineModelPlugin,
+			Mode:        cfg.EngineMode,
+			WorkDir:     cfg.EngineWorkDir,
+			Tolerance:   cfg.EngineTolerance,
+			NX:          cfg.EngineNX,
+			NY:          cfg.EngineNY,
 		}, logger)
 		logger.Info("engine runner enabled", "binary", cfg.EngineBin, "plugin", cfg.EnginePlugin)
 	} else {

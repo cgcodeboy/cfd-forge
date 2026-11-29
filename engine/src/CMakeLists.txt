@@ -3,6 +3,7 @@ add_subdirectory(algorithms)
 add_library(cfdforge_numeric STATIC
     solver/diffusion_solver.cpp
     plugin/plugin_loader.cpp
+    plugin/model_loader.cpp
 )
 
 target_include_directories(cfdforge_numeric

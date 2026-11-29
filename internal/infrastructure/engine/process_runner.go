@@ -21,13 +21,14 @@ import (
 
 // ProcessConfig configures the external engine runner.
 type ProcessConfig struct {
-	Binary    string
-	Plugin    string
-	Mode      string
-	WorkDir   string
-	Tolerance float64
-	NX        int
-	NY        int
+	Binary      string
+	Plugin      string
+	ModelPlugin string
+	Mode        string
+	WorkDir     string
+	Tolerance   float64
+	NX          int
+	NY          int
 }
 
 // ProcessRunner launches the C++ engine for each job and streams its stdout
@@ -136,6 +137,9 @@ func (r *ProcessRunner) launch(ctx context.Context, j *job.Job) error {
 	}
 	if r.config.Plugin != "" {
 		args = append(args, "--plugin", r.config.Plugin)
+	}
+	if r.config.ModelPlugin != "" {
+		args = append(args, "--model-plugin", r.config.ModelPlugin)
 	}
 
 	cmd := exec.Command(r.config.Binary, args...)

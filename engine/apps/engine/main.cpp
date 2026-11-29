@@ -14,6 +14,7 @@
 #include "algorithms/flow/simple.hpp"
 #include "algorithms/turbulence/k_epsilon.hpp"
 #include "algorithms/turbulence/sst.hpp"
+#include "plugin/model_loader.hpp"
 #include "plugin/plugin_loader.hpp"
 #include "solver/diffusion_solver.hpp"
 
@@ -25,6 +26,7 @@ using cfdforge::algorithms::Euler1DState;
 struct Arguments {
     DiffusionCase config;
     std::string plugin_path;
+    std::string model_plugin_path;
     std::string mode = "diffusion";
     double viscosity = 0.01;
     double dt = 0.001;
@@ -40,7 +42,8 @@ void print_usage(std::ostream& out) {
         << "  --max-iter <n>      maximum outer iterations (default 500)\n"
         << "  --tol <value>       residual tolerance (default 1e-6)\n"
         << "  --output <dir>      result directory (default ./output)\n"
-        << "  --plugin <path>     load a plugin shared library\n"
+        << "  --plugin <path>     load a source-term plugin\n"
+        << "  --model-plugin <path> load a physical model plugin\n"
         << "  --mode <name>       diffusion | projection | simple | k-epsilon | sst | euler | energy | reacting\n"
         << "  --viscosity <v>     flow viscosity (default 0.01)\n"
         << "  --dt <value>        flow time step (default 0.001)\n"
@@ -76,6 +79,8 @@ bool parse_arguments(int argc, char** argv, Arguments& arguments) {
                 arguments.config.output_dir = value;
             } else if (flag == "--plugin" && next_value(argc, argv, i, value)) {
                 arguments.plugin_path = value;
+            } else if (flag == "--model-plugin" && next_value(argc, argv, i, value)) {
+                arguments.model_plugin_path = value;
             } else if (flag == "--mode" && next_value(argc, argv, i, value)) {
                 arguments.mode = value;
             } else if (flag == "--viscosity" && next_value(argc, argv, i, value)) {
@@ -302,6 +307,16 @@ int main(int argc, char** argv) {
             return 2;
         }
         std::cout << "plugin_loaded " << loader.Get()->id << ' ' << loader.Get()->version << '\n';
+    }
+    ModelLoader model_loader;
+    if (!arguments.model_plugin_path.empty()) {
+        std::string error;
+        if (!model_loader.Load(arguments.model_plugin_path, error)) {
+            std::cerr << "model_plugin_error " << error << '\n';
+            return 2;
+        }
+        std::cout << "model_loaded " << model_loader.Get()->id << ' '
+                  << model_loader.Get()->version << '\n';
     }
 
     try {

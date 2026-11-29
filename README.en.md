@@ -128,7 +128,8 @@ python3 sdk/cli/cfdforge.py simulations
 | `CFD_DB_DSN` | SQLite defaults to `file:data/cfd-forge.db?...`; MySQL requires an explicit DSN |
 | `CFD_SEED_DEMO` | `true`: seed 3 simulations and 5 plugins into an empty database |
 | `CFD_ENGINE_BIN` | C++ engine executable; empty selects the simulated runner |
-| `CFD_ENGINE_PLUGIN` | Optional plugin shared-library path |
+| `CFD_ENGINE_PLUGIN` | Optional source-term plugin path |
+| `CFD_ENGINE_MODEL_PLUGIN` | Optional physical-model plugin path |
 | `CFD_ENGINE_MODE` | `diffusion`, `projection`, `simple`, `k-epsilon`, `sst`, `euler`, `energy` or `reacting`; default `diffusion` |
 | `CFD_ENGINE_WORK_DIR` | Engine output root, default `data/jobs` |
 | `CFD_ENGINE_NX` / `CFD_ENGINE_NY` | Engine grid, default `40` |

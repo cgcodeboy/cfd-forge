@@ -128,7 +128,8 @@ python3 sdk/cli/cfdforge.py simulations
 | `CFD_DB_DSN` | SQLite 默认 `file:data/cfd-forge.db?...`；MySQL 需显式提供 |
 | `CFD_SEED_DEMO` | `true`：空库时写入 3 个示例 Simulation 与 5 个插件 |
 | `CFD_ENGINE_BIN` | C++ 引擎可执行文件；为空时使用模拟 runner |
-| `CFD_ENGINE_PLUGIN` | 可选插件动态库路径 |
+| `CFD_ENGINE_PLUGIN` | 可选源项插件动态库路径 |
+| `CFD_ENGINE_MODEL_PLUGIN` | 可选物理模型插件动态库路径 |
 | `CFD_ENGINE_MODE` | `diffusion` / `projection` / `simple` / `k-epsilon` / `sst` / `euler` / `energy` / `reacting`，默认 `diffusion` |
 | `CFD_ENGINE_WORK_DIR` | 引擎输出根目录，默认 `data/jobs` |
 | `CFD_ENGINE_NX` / `CFD_ENGINE_NY` | 引擎网格，默认 `40` |

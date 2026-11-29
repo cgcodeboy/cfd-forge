@@ -1,0 +1,7 @@
+id: cfd.power_law
+name: Power-law transport model
+version: 0.1.0
+category: material
+abi: "1.2"
+entry: cfdforge_model_entry
+description: Reference non-Newtonian viscosity and thermal conductivity

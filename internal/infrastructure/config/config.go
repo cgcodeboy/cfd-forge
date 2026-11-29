@@ -22,29 +22,31 @@ type Config struct {
 	DBDSN    string
 	SeedDemo bool
 
-	EngineBin       string
-	EnginePlugin    string
-	EngineMode      string
-	EngineWorkDir   string
-	EngineTolerance float64
-	EngineNX        int
-	EngineNY        int
+	EngineBin         string
+	EnginePlugin      string
+	EngineModelPlugin string
+	EngineMode        string
+	EngineWorkDir     string
+	EngineTolerance   float64
+	EngineNX          int
+	EngineNY          int
 }
 
 // Load reads configuration from the environment and validates it.
 func Load() (Config, error) {
 	cfg := Config{
-		Addr:            envOr("CFD_ADDR", defaultAddr),
-		DBDriver:        envOr("CFD_DB_DRIVER", DriverSQLite),
-		DBDSN:           os.Getenv("CFD_DB_DSN"),
-		SeedDemo:        true,
-		EngineBin:       os.Getenv("CFD_ENGINE_BIN"),
-		EnginePlugin:    os.Getenv("CFD_ENGINE_PLUGIN"),
-		EngineMode:      envOr("CFD_ENGINE_MODE", "diffusion"),
-		EngineWorkDir:   envOr("CFD_ENGINE_WORK_DIR", "data/jobs"),
-		EngineTolerance: 1e-6,
-		EngineNX:        40,
-		EngineNY:        40,
+		Addr:              envOr("CFD_ADDR", defaultAddr),
+		DBDriver:          envOr("CFD_DB_DRIVER", DriverSQLite),
+		DBDSN:             os.Getenv("CFD_DB_DSN"),
+		SeedDemo:          true,
+		EngineBin:         os.Getenv("CFD_ENGINE_BIN"),
+		EnginePlugin:      os.Getenv("CFD_ENGINE_PLUGIN"),
+		EngineModelPlugin: os.Getenv("CFD_ENGINE_MODEL_PLUGIN"),
+		EngineMode:        envOr("CFD_ENGINE_MODE", "diffusion"),
+		EngineWorkDir:     envOr("CFD_ENGINE_WORK_DIR", "data/jobs"),
+		EngineTolerance:   1e-6,
+		EngineNX:          40,
+		EngineNY:          40,
 	}
 	if cfg.DBDSN == "" {
 		if cfg.DBDriver == DriverSQLite {
