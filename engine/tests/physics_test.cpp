@@ -52,6 +52,8 @@ int main() {
     }
     const auto sources = k_epsilon_sources(1.0, 1.0, 1.0, 0.5);
     if (sources.k_production < 0.0 || sources.epsilon_destruction < 0.0) return 22;
+    const auto sst_src = sst_sources(1.0, 1e-5, 1.0, 10.0, 5.0, 0.01, 0.0);
+    if (sst_src.k_production < 0.0 || sst_src.omega_destruction < 0.0) return 27;
     if (des_length_scale(0.61, 0.01, 1.0, 1.0) <= 0.0) return 23;
     if (flamelet_lookup({0.0, 0.5, 1.0}, {0.0, 2.0, 0.0}, 0.25) < 0.9) return 24;
     if (parallel_plate_view_factor(1.0, 1.0, 1.0) < 0.0 || parallel_plate_view_factor(1.0, 1.0, 1.0) > 1.0) return 25;

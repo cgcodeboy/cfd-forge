@@ -27,6 +27,14 @@ int main() {
         if (max_divergence > 1e-6) return 2;
     }
 
+    // PISO-family: two pressure corrections per outer step.
+    ProjectionOptions piso = options;
+    piso.pressure_corrections = 2;
+    for (int step = 0; step < 5; ++step) {
+        state = projection_step(mesh, state, piso);
+        if (divergence(mesh, state) > 1e-6) return 5;
+    }
+
     double maximum_u = 0.0;
     for (double value : state.u) {
         if (!std::isfinite(value)) return 3;

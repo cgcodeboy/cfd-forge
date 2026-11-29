@@ -92,8 +92,6 @@ inline double van_driest_damping(double y_plus, double a_plus = 26.0) {
     return 1.0 - std::exp(-y_plus / a_plus);
 }
 
-}  // namespace cfdforge::algorithms
-
 struct TwoEquationSources {
     double k_production = 0.0;
     double k_destruction = 0.0;
@@ -122,3 +120,35 @@ inline double des_length_scale(double c_des, double delta, double k, double epsi
 inline double wall_shear_stress(double rho, double u_tau, double u_plus) {
     return rho * u_tau * u_tau * std::max(u_plus, 1e-12);
 }
+
+struct SSTSources {
+    double k_production = 0.0;
+    double k_destruction = 0.0;
+    double omega_production = 0.0;
+    double omega_destruction = 0.0;
+    double cross_diffusion = 0.0;
+};
+
+// k and omega source terms with the standard SST blending constants. The
+// cross-diffusion term is linearised through the supplied scalar.
+inline SSTSources sst_sources(double rho, double mu, double k, double omega,
+                              double strain, double wall_distance,
+                              double cross_diffusion_scalar,
+                              double a1 = 0.31, double beta_star = 0.09) {
+    const auto diagnostics = sst_diagnostics(rho, mu, k, omega, strain, wall_distance,
+                                              1e-10, a1, beta_star);
+    const double f1 = diagnostics.f1;
+    const double beta = f1 * 0.075 + (1.0 - f1) * 0.0828;
+    const double gamma = f1 * (5.0 / 9.0) + (1.0 - f1) * 0.44;
+    const double sigma_omega2 = 0.856;
+    const double k_production = std::min(diagnostics.production,
+                                         10.0 * beta_star * rho * k * omega);
+    const double k_destruction = beta_star * rho * k * omega;
+    const double omega_production = gamma * rho * strain * strain;
+    const double omega_destruction = beta * rho * omega * omega;
+    const double cross = (1.0 - f1) * 2.0 * rho * sigma_omega2 / std::max(omega, 1e-16) *
+                         cross_diffusion_scalar;
+    return {k_production, k_destruction, omega_production, omega_destruction, cross};
+}
+
+}  // namespace cfdforge::algorithms

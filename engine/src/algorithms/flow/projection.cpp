@@ -191,15 +191,14 @@ FlowField2D projection_step(const StructuredMesh2D& mesh,
         }
     }
 
-    // Pressure Poisson: -laplacian(p) = -div(u*)/dt, Neumann on walls.
+    // Pressure-correction Poisson operator: -laplacian(p') = -div(u*)/dt,
+    // Neumann on walls, with cell 0 pinned.
     std::vector<linalg::Triplet> triplets;
-    linalg::Vector rhs(count, 0.0);
     for (int j = 0; j < mesh.ny; ++j) {
         for (int i = 0; i < mesh.nx; ++i) {
             const int p = mesh.index(i, j);
             if (p == 0) {
                 triplets.emplace_back(p, p, 1.0);
-                rhs[0] = 0.0;
                 continue;
             }
             double diagonal = 0.0;
@@ -220,11 +219,8 @@ FlowField2D projection_step(const StructuredMesh2D& mesh,
                 triplets.emplace_back(p, mesh.index(i, j + 1), -1.0 / (dy * dy));
             }
             triplets.emplace_back(p, p, diagonal);
-            rhs[static_cast<std::size_t>(p)] = -divergence_at(mesh, next, i, j) / dt;
         }
     }
-    // Enforce p(0)=0 by removing column 0 from all other rows; keeping the row
-    // identity alone would make the matrix non-symmetric and invalid for CG.
     std::vector<linalg::Triplet> pinned;
     pinned.reserve(triplets.size());
     for (const auto& triplet : triplets) {
@@ -235,43 +231,56 @@ FlowField2D projection_step(const StructuredMesh2D& mesh,
         pinned.push_back(triplet);
     }
     const linalg::CsrMatrix pressure_matrix = linalg::from_triplets(mesh.cell_count(), mesh.cell_count(), pinned);
-    linalg::Vector pressure(count, 0.0);
     linalg::SolverOptions pressure_options;
     pressure_options.max_iterations = options.pressure_iterations;
     pressure_options.tolerance = options.pressure_tolerance;
-    const auto pressure_result = linalg::conjugate_gradient(pressure_matrix, rhs, pressure, pressure_options);
-    if (!pressure_result.converged) {
-        throw std::runtime_error("pressure projection did not converge");
-    }
-    next.p = pressure;
 
-    // Correct each face exactly once with the pressure gradient. Divergence is
-    // evaluated from these face values, so the 5-point pressure Laplacian and
-    // the projection step are consistent.
-    std::vector<double> corrected_u = next.u_face;
-    std::vector<double> corrected_v = next.v_face;
-    for (int j = 0; j < mesh.ny; ++j) {
-        for (int i = 0; i <= mesh.nx; ++i) {
-            const std::size_t index = static_cast<std::size_t>(j * (mesh.nx + 1) + i);
-            if (i == 0 || i == mesh.nx) {
-                corrected_u[index] = 0.0;
-            } else {
-                corrected_u[index] -= dt * (p_at(mesh, next, i, j) - p_at(mesh, next, i - 1, j)) / dx;
+    const int corrections = std::max(1, options.pressure_corrections);
+    for (int correction = 0; correction < corrections; ++correction) {
+        linalg::Vector rhs(count, 0.0);
+        for (int j = 0; j < mesh.ny; ++j) {
+            for (int i = 0; i < mesh.nx; ++i) {
+                const int p = mesh.index(i, j);
+                rhs[static_cast<std::size_t>(p)] = p == 0 ? 0.0 : -divergence_at(mesh, next, i, j) / dt;
             }
         }
-    }
-    for (int j = 0; j <= mesh.ny; ++j) {
-        for (int i = 0; i < mesh.nx; ++i) {
-            const std::size_t index = static_cast<std::size_t>(j * mesh.nx + i);
-            if (j == 0 || j == mesh.ny) {
-                corrected_v[index] = 0.0;
-            } else {
-                corrected_v[index] -= dt * (p_at(mesh, next, i, j) - p_at(mesh, next, i, j - 1)) / dy;
+        linalg::Vector pressure(count, 0.0);
+        const auto pressure_result = linalg::conjugate_gradient(pressure_matrix, rhs, pressure, pressure_options);
+        if (!pressure_result.converged) {
+            throw std::runtime_error("pressure correction did not converge");
+        }
+        for (int p = 0; p < mesh.cell_count(); ++p) {
+            next.p[static_cast<std::size_t>(p)] += pressure[static_cast<std::size_t>(p)];
+        }
+
+        std::vector<double> corrected_u = next.u_face;
+        std::vector<double> corrected_v = next.v_face;
+        for (int j = 0; j < mesh.ny; ++j) {
+            for (int i = 0; i <= mesh.nx; ++i) {
+                const std::size_t index = static_cast<std::size_t>(j * (mesh.nx + 1) + i);
+                if (i == 0 || i == mesh.nx) {
+                    corrected_u[index] = 0.0;
+                } else {
+                    corrected_u[index] -= dt * (pressure[static_cast<std::size_t>(mesh.index(i, j))] -
+                                                pressure[static_cast<std::size_t>(mesh.index(i - 1, j))]) / dx;
+                }
             }
         }
+        for (int j = 0; j <= mesh.ny; ++j) {
+            for (int i = 0; i < mesh.nx; ++i) {
+                const std::size_t index = static_cast<std::size_t>(j * mesh.nx + i);
+                if (j == 0 || j == mesh.ny) {
+                    corrected_v[index] = 0.0;
+                } else {
+                    corrected_v[index] -= dt * (pressure[static_cast<std::size_t>(mesh.index(i, j))] -
+                                                pressure[static_cast<std::size_t>(mesh.index(i, j - 1))]) / dy;
+                }
+            }
+        }
+        next.u_face = std::move(corrected_u);
+        next.v_face = std::move(corrected_v);
     }
-    next.u_face = std::move(corrected_u);
-    next.v_face = std::move(corrected_v);
+
     for (int j = 0; j < mesh.ny; ++j) {
         for (int i = 0; i < mesh.nx; ++i) {
             const int p = mesh.index(i, j);

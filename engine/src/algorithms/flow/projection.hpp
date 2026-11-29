@@ -22,6 +22,7 @@ struct ProjectionOptions {
     double lid_velocity = 1.0;
     int pressure_iterations = 2000;
     double pressure_tolerance = 1e-10;
+    int pressure_corrections = 1;  // 1 = projection/SIMPLE-family, 2 = PISO-family
 };
 
 // One fractional-step pressure-projection update of the incompressible
