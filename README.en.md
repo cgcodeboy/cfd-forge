@@ -2,19 +2,17 @@
   <img src="assets/logo.svg" width="120" height="120" alt="cfd-forge logo" />
   <h1>cfd-forge</h1>
   <p><strong>Cross-industry CFD platform</strong><br/>Open source · Local-first · Microkernel + plugins</p>
-  <p>Browser workbench + local Go control plane + C++/MPI compute engine<br/>Compute and data stay on the user side</p>
+  <p>Browser workbench + local Go control plane + C++ compute engine<br/>Compute and data stay on the user side</p>
   <p>
     <img alt="License" src="https://img.shields.io/badge/License-Apache--2.0-F4D33B?style=flat-square&labelColor=141821" />
-    <img alt="Status" src="https://img.shields.io/badge/Status-Design%20%2B%20Prototype-6254E8?style=flat-square&labelColor=141821" />
-    <img alt="Engine" src="https://img.shields.io/badge/Engine-C%2B%2B17%20%2F%20MPI-3157D5?style=flat-square&labelColor=141821" />
+    <img alt="Status" src="https://img.shields.io/badge/Status-Initial%20Release-6254E8?style=flat-square&labelColor=141821" />
+    <img alt="Engine" src="https://img.shields.io/badge/Engine-C%2B%2B17%20FVM-3157D5?style=flat-square&labelColor=141821" />
     <img alt="Workbench" src="https://img.shields.io/badge/Workbench-Browser%20%2B%20Go-0F7F47?style=flat-square&labelColor=141821" />
   </p>
   <p><a href="README.md">简体中文</a> · <strong>English</strong></p>
 </div>
 
 ---
-
-> **Repository status:** the initial release includes a Go control plane, browser workbench, SQLite/MySQL repositories, a C++17 2D steady diffusion FVM kernel, a plugin ABI with a sample plugin, and a Python/CLI client. It is not a complete CFD solver; RANS, multiphysics and the full L0–L7 scope remain on the roadmap.
 
 ## 01 · Positioning
 
@@ -23,7 +21,7 @@ cfd-forge brings geometry/meshing, an FVM numerical core, physics models, multip
 **What it is**
 
 - An open-source CFD platform skeleton: microkernel numerical engine + physics/industry plugins + partitioned coupling + local workbench.
-- A local-first engineering tool: the browser talks to a Go service on `127.0.0.1`, which launches the C++/MPI engine.
+- A local-first engineering tool: the browser talks to a Go service on `127.0.0.1`, which launches the C++ engine.
 - A pluggable industry stack: L4 physics models, L5 multiphysics coupling and L6 packages extend through a stable ABI.
 - A verifiable engineering base: V&V, mesh independence, CPU/GPU comparison, diagnostics and release gates.
 

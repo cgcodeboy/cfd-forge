@@ -2,19 +2,17 @@
   <img src="assets/logo.svg" width="120" height="120" alt="cfd-forge logo" />
   <h1>cfd-forge</h1>
   <p><strong>跨行业 CFD 仿真平台</strong><br/>开源 · 本地优先 · 微核 + 插件</p>
-  <p>浏览器工作台 + Go 本机控制面 + C++/MPI 计算引擎<br/>算力与数据留在用户侧</p>
+  <p>浏览器工作台 + Go 本机控制面 + C++ 计算引擎<br/>算力与数据留在用户侧</p>
   <p>
     <img alt="License" src="https://img.shields.io/badge/License-Apache--2.0-F4D33B?style=flat-square&labelColor=141821" />
-    <img alt="Status" src="https://img.shields.io/badge/Status-Design%20%2B%20Prototype-6254E8?style=flat-square&labelColor=141821" />
-    <img alt="Engine" src="https://img.shields.io/badge/Engine-C%2B%2B17%20%2F%20MPI-3157D5?style=flat-square&labelColor=141821" />
+    <img alt="Status" src="https://img.shields.io/badge/Status-Initial%20Release-6254E8?style=flat-square&labelColor=141821" />
+    <img alt="Engine" src="https://img.shields.io/badge/Engine-C%2B%2B17%20FVM-3157D5?style=flat-square&labelColor=141821" />
     <img alt="Workbench" src="https://img.shields.io/badge/Workbench-Browser%20%2B%20Go-0F7F47?style=flat-square&labelColor=141821" />
   </p>
   <p><a href="README.en.md">English</a> · <strong>简体中文</strong></p>
 </div>
 
 ---
-
-> **仓库状态**：初版已实现 Go 控制面、浏览器工作台、SQLite/MySQL 仓储、C++17 二维稳态扩散 FVM 内核、插件 ABI 与示例插件、Python/CLI 客户端。它不是完整 CFD 求解器；RANS、多物理与完整 L0–L7 仍在路线图中。
 
 ## 01 · 项目定位
 
@@ -23,7 +21,7 @@ cfd-forge 将几何/网格、FVM 数值核、物理模型、多物理耦合、�
 **它是什么**
 
 - 一个开源 CFD 平台骨架：微核数值引擎 + 物理/行业插件 + 分区耦合框架 + 本地工作台。
-- 一个本地优先的工程工具：浏览器连本机 `127.0.0.1` 上的 Go 服务，Go 服务拉起 C++/MPI 引擎。
+- 一个本地优先的工程工具：浏览器连本机 `127.0.0.1` 上的 Go 服务，Go 服务拉起 C++ 引擎。
 - 一套可插拔的行业方案：L4 物理模型、L5 多物理耦合、L6 行业包通过稳定 ABI 扩展。
 - 一套可验证的研发底座：V&V、网格无关性、CPU/GPU 对照、诊断可观测与发布门禁。
 
