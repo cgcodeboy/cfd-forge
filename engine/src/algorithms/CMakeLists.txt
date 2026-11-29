@@ -6,6 +6,7 @@ add_library(cfdforge_algorithms STATIC
     fvm/scalar_equation.cpp
     fvm/transient_solver.cpp
     fvm/non_orthogonal.cpp
+    compressible/euler1d.cpp
     multiphase/vof.cpp
     heat/energy.cpp
     combustion/species.cpp

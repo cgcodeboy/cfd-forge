@@ -68,3 +68,8 @@ add_executable(cfdforge_energy_test energy_test.cpp)
 target_link_libraries(cfdforge_energy_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_energy_test PRIVATE cxx_std_17)
 add_test(NAME energy COMMAND cfdforge_energy_test)
+
+add_executable(cfdforge_euler_test euler_test.cpp)
+target_link_libraries(cfdforge_euler_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_euler_test PRIVATE cxx_std_17)
+add_test(NAME euler COMMAND cfdforge_euler_test)

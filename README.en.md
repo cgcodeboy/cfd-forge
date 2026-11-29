@@ -129,7 +129,7 @@ python3 sdk/cli/cfdforge.py simulations
 | `CFD_SEED_DEMO` | `true`: seed 3 simulations and 5 plugins into an empty database |
 | `CFD_ENGINE_BIN` | C++ engine executable; empty selects the simulated runner |
 | `CFD_ENGINE_PLUGIN` | Optional plugin shared-library path |
-| `CFD_ENGINE_MODE` | `diffusion`, `projection`, `simple`, `k-epsilon` or `sst`; default `diffusion` |
+| `CFD_ENGINE_MODE` | `diffusion`, `projection`, `simple`, `k-epsilon`, `sst` or `euler`; default `diffusion` |
 | `CFD_ENGINE_WORK_DIR` | Engine output root, default `data/jobs` |
 | `CFD_ENGINE_NX` / `CFD_ENGINE_NY` | Engine grid, default `40` |
 | `CFD_ENGINE_TOL` | Engine residual tolerance, default `1e-6` |

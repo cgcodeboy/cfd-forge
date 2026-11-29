@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
@@ -6,6 +7,7 @@
 #include <iostream>
 #include <string>
 
+#include "algorithms/compressible/euler1d.hpp"
 #include "algorithms/flow/projection.hpp"
 #include "algorithms/flow/simple.hpp"
 #include "algorithms/turbulence/k_epsilon.hpp"
@@ -15,12 +17,16 @@
 
 namespace {
 
+using cfdforge::algorithms::Euler1DOptions;
+using cfdforge::algorithms::Euler1DState;
+
 struct Arguments {
     DiffusionCase config;
     std::string plugin_path;
     std::string mode = "diffusion";
     double viscosity = 0.01;
     double dt = 0.001;
+    double end_time = 0.2;
 };
 
 void print_usage(std::ostream& out) {
@@ -36,6 +42,7 @@ void print_usage(std::ostream& out) {
         << "  --mode <name>       diffusion | projection | simple | k-epsilon | sst (default diffusion)\n"
         << "  --viscosity <v>     flow viscosity (default 0.01)\n"
         << "  --dt <value>        flow time step (default 0.001)\n"
+        << "  --end-time <value>  compressible end time (default 0.2)\n"
         << "  --help              show this help\n";
 }
 
@@ -73,6 +80,8 @@ bool parse_arguments(int argc, char** argv, Arguments& arguments) {
                 arguments.viscosity = std::stod(value);
             } else if (flag == "--dt" && next_value(argc, argv, i, value)) {
                 arguments.dt = std::stod(value);
+            } else if (flag == "--end-time" && next_value(argc, argv, i, value)) {
+                arguments.end_time = std::stod(value);
             } else if (flag == "--help" || flag == "-h") {
                 print_usage(std::cout);
                 std::exit(0);
@@ -144,6 +153,35 @@ int run_flow(const Arguments& arguments) {
                        result.continuity);
     std::cout << "done iterations " << result.iterations << " residual " << result.continuity << '\n';
     return result.converged ? 0 : 1;
+}
+
+int run_compressible(const Arguments& arguments) {
+    const auto& config = arguments.config;
+    const int n = std::max(config.nx, 8);
+    Euler1DState state;
+    state.gamma = 1.4;
+    state.density.assign(static_cast<std::size_t>(n), 1.0);
+    state.momentum.assign(static_cast<std::size_t>(n), 0.0);
+    state.energy.assign(static_cast<std::size_t>(n), 1.0 / 0.4);
+    for (int i = n / 2; i < n; ++i) {
+        state.density[static_cast<std::size_t>(i)] = 0.125;
+        state.energy[static_cast<std::size_t>(i)] = 0.1 / 0.4;
+    }
+    Euler1DOptions options;
+    options.dx = 1.0 / static_cast<double>(n);
+    options.cfl = 0.4;
+    options.end_time = arguments.end_time;
+    options.max_steps = 10000;
+    options.muscl = true;
+    const auto result = advance_euler1d(state, options);
+    const double residual = result.completed ? 0.0 : 1.0;
+    std::cout << std::scientific << std::setprecision(6);
+    std::cout << "case " << (config.job_id.empty() ? "unnamed" : config.job_id)
+              << " mode euler grid " << n << "x1" << '\n';
+    std::cout << "iter " << result.steps << " residual " << residual << '\n';
+    write_flow_summary(config.output_dir, config.job_id, "euler", result.steps, residual);
+    std::cout << "done iterations " << result.steps << " residual " << residual << '\n';
+    return result.completed ? 0 : 1;
 }
 
 int run_turbulence(const Arguments& arguments) {
@@ -220,6 +258,9 @@ int main(int argc, char** argv) {
         }
         if (arguments.mode == "k-epsilon" || arguments.mode == "sst") {
             return run_turbulence(arguments);
+        }
+        if (arguments.mode == "euler") {
+            return run_compressible(arguments);
         }
         std::cerr << "unknown mode: " << arguments.mode << '\n';
         return 2;
