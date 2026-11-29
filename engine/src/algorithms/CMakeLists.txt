@@ -13,6 +13,7 @@ add_library(cfdforge_algorithms STATIC
     radiation/do.cpp
     radiation/s2s.cpp
     mesh/overset.cpp
+    mesh/motion.cpp
     mesh/amr.cpp
     coupling/mapping.cpp
     optimization/doe.cpp

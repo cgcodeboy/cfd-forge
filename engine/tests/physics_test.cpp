@@ -37,6 +37,13 @@ int main() {
     const std::vector<double> alpha(static_cast<std::size_t>(mesh.cell_count()), 0.3);
     const auto advected = vof_advect(mesh, alpha, std::vector<double>(alpha.size(), 0.0),
                                      std::vector<double>(alpha.size(), 0.0), 0.01);
+    std::vector<double> step(alpha.size(), 0.0);
+    for (int j = 0; j < mesh.ny; ++j) {
+        for (int i = mesh.nx / 2; i < mesh.nx; ++i) step[static_cast<std::size_t>(mesh.index(i, j))] = 1.0;
+    }
+    const auto compressed = vof_advect(mesh, step, std::vector<double>(step.size(), 1.0),
+                                       std::vector<double>(step.size(), 0.0), 0.005, {1.0});
+    for (double value : compressed) if (value < 0.0 || value > 1.0) return 28;
     for (double value : advected) {
         if (value < 0.0 || value > 1.0) return 16;
         if (std::abs(value - 0.3) > 1e-12) return 17;

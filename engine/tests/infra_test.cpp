@@ -8,6 +8,7 @@
 #include "algorithms/multiphase/euler_euler.hpp"
 #include "algorithms/fvm/non_orthogonal.hpp"
 #include "algorithms/mesh/amr.hpp"
+#include "algorithms/mesh/motion.hpp"
 #include "algorithms/mesh/overset.hpp"
 #include "algorithms/parallel/partition.hpp"
 #include "algorithms/verification/vv.hpp"
@@ -30,6 +31,12 @@ int main() {
     if (marked.size() != 2) return 21;
     const FaceGeometry orthogonal{1.0, 1.0, 0.0, 0.1};
     if (std::abs(non_orthogonal_diffusive_flux(1.0, orthogonal, 0.0, 1.0, 10.0, 0.0) - 10.0) > 1e-12) return 23;
+    const auto restricted = restrict_average({1.0, 1.0, 1.0, 1.0}, 2, 2, 1, 1);
+    if (restricted.size() != 1 || std::abs(restricted[0] - 1.0) > 1e-12) return 26;
+    const auto sixdof = integrate_six_dof({}, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.1);
+    if (std::abs(sixdof.x - 0.01) > 1e-12 || std::abs(sixdof.yaw - 0.01) > 1e-12) return 27;
+    if (immersed_boundary_force(0.0, 1.0, 2.0, 0.1) <= 0.0) return 28;
+
     const auto fine = bilinear_prolongate({0.0, 0.0, 0.0, 0.0}, 2, 2, 3, 3);
     if (fine.size() != 9 || std::abs(fine[4]) > 1e-12) return 24;
     const auto overset_value = overset_interpolate(mesh, std::vector<double>(static_cast<std::size_t>(mesh.cell_count()), 2.0),

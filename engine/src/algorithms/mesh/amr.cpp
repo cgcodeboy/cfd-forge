@@ -45,3 +45,32 @@ std::vector<double> bilinear_prolongate(const std::vector<double>& coarse,
 }
 
 }  // namespace cfdforge::algorithms
+
+namespace cfdforge::algorithms {
+
+std::vector<double> restrict_average(const std::vector<double>& fine,
+                                     int fine_nx, int fine_ny,
+                                     int coarse_nx, int coarse_ny) {
+    if (fine.size() != static_cast<std::size_t>(fine_nx * fine_ny)) return {};
+    std::vector<double> coarse(static_cast<std::size_t>(coarse_nx * coarse_ny), 0.0);
+    for (int j = 0; j < coarse_ny; ++j) {
+        for (int i = 0; i < coarse_nx; ++i) {
+            double sum = 0.0;
+            int count = 0;
+            for (int dj = 0; dj < 2; ++dj) {
+                for (int di = 0; di < 2; ++di) {
+                    const int fi = 2 * i + di;
+                    const int fj = 2 * j + dj;
+                    if (fi >= fine_nx || fj >= fine_ny) continue;
+                    sum += fine[static_cast<std::size_t>(fj * fine_nx + fi)];
+                    ++count;
+                }
+            }
+            coarse[static_cast<std::size_t>(j * coarse_nx + i)] =
+                count == 0 ? 0.0 : sum / static_cast<double>(count);
+        }
+    }
+    return coarse;
+}
+
+}  // namespace cfdforge::algorithms
