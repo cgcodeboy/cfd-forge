@@ -117,7 +117,7 @@ void write_flow_summary(const std::string& output_dir, const std::string& job_id
            << "}\n";
 }
 
-int run_flow(const Arguments& arguments) {
+int run_flow(const Arguments& arguments, const cfdforge_model_v1* model) {
     const auto& config = arguments.config;
     const cfdforge::algorithms::StructuredMesh2D mesh(config.nx, config.ny);
     std::cout << std::scientific << std::setprecision(6);
@@ -132,6 +132,9 @@ int run_flow(const Arguments& arguments) {
         cfdforge::algorithms::ProjectionOptions options;
         options.dt = arguments.dt;
         options.viscosity = arguments.viscosity;
+        if (model != nullptr && model->effective_viscosity != nullptr) {
+            options.viscosity = std::max(1e-12, model->effective_viscosity(1.0, arguments.viscosity, 1.0, 1.0, 1.0));
+        }
         int iterations = 0;
         double residual = 0.0;
         for (int iteration = 1; iteration <= config.max_iterations; ++iteration) {
@@ -152,6 +155,9 @@ int run_flow(const Arguments& arguments) {
     state.p.assign(static_cast<std::size_t>(mesh.cell_count()), 0.0);
     cfdforge::algorithms::SimpleOptions options;
     options.viscosity = arguments.viscosity;
+    if (model != nullptr && model->effective_viscosity != nullptr) {
+        options.viscosity = std::max(1e-12, model->effective_viscosity(1.0, arguments.viscosity, 1.0, 1.0, 1.0));
+    }
     options.max_iterations = config.max_iterations;
     options.tolerance = config.tolerance;
     const auto result = cfdforge::algorithms::solve_simple(mesh, state, options);
@@ -341,7 +347,7 @@ int main(int argc, char** argv) {
             return 0;
         }
         if (arguments.mode == "projection" || arguments.mode == "simple") {
-            return run_flow(arguments);
+            return run_flow(arguments, model_loader.Get());
         }
         if (arguments.mode == "k-epsilon" || arguments.mode == "sst") {
             return run_turbulence(arguments);
