@@ -162,12 +162,17 @@ int run_flow(const Arguments& arguments) {
     return result.converged ? 0 : 1;
 }
 
-int run_energy(const Arguments& arguments) {
+int run_energy(const Arguments& arguments, const cfdforge_model_v1* model) {
     const auto& config = arguments.config;
     const cfdforge::algorithms::StructuredMesh2D mesh(config.nx, config.ny);
     const std::size_t count = static_cast<std::size_t>(mesh.cell_count());
     cfdforge::algorithms::EnergyOptions options;
     options.conductivity.assign(count, 1.0);
+    if (model != nullptr && model->thermal_conductivity != nullptr) {
+        for (std::size_t p = 0; p < count; ++p) {
+            options.conductivity[p] = std::max(1e-12, model->thermal_conductivity(300.0));
+        }
+    }
     options.u.assign(count, 0.0);
     options.v.assign(count, 0.0);
     options.boundaries.west = {cfdforge::algorithms::BoundaryType::Dirichlet, 0.0};
@@ -190,7 +195,7 @@ int run_energy(const Arguments& arguments) {
     return residual <= config.tolerance ? 0 : 1;
 }
 
-int run_reacting(const Arguments& arguments) {
+int run_reacting(const Arguments& arguments, const cfdforge_model_v1* model) {
     const auto& config = arguments.config;
     const cfdforge::algorithms::StructuredMesh2D mesh(config.nx, config.ny);
     const std::size_t count = static_cast<std::size_t>(mesh.cell_count());
@@ -199,6 +204,11 @@ int run_reacting(const Arguments& arguments) {
     options.species.v.assign(count, 0.0);
     options.species.boundaries.west = {cfdforge::algorithms::BoundaryType::Dirichlet, 0.1};
     options.energy.conductivity.assign(count, 0.1);
+    if (model != nullptr && model->thermal_conductivity != nullptr) {
+        for (std::size_t p = 0; p < count; ++p) {
+            options.energy.conductivity[p] = std::max(1e-12, model->thermal_conductivity(1000.0));
+        }
+    }
     options.energy.u.assign(count, 0.0);
     options.energy.v.assign(count, 0.0);
     options.energy.boundaries.west = {cfdforge::algorithms::BoundaryType::Dirichlet, 1000.0};
@@ -340,10 +350,10 @@ int main(int argc, char** argv) {
             return run_compressible(arguments);
         }
         if (arguments.mode == "energy") {
-            return run_energy(arguments);
+            return run_energy(arguments, model_loader.Get());
         }
         if (arguments.mode == "reacting") {
-            return run_reacting(arguments);
+            return run_reacting(arguments, model_loader.Get());
         }
         std::cerr << "unknown mode: " << arguments.mode << '\n';
         return 2;
