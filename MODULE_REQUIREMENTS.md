@@ -20,9 +20,9 @@
 | GMRES | 非对称系统收敛 | `algorithms_test`、`req_fvm` | PASS |
 | ILU(0) | 预条件后接近直接解 | `algorithms_test` 与解析解比较 | PASS |
 | 几何 MG | Poisson 解析解、网格缩放 | `multigrid_test` | PASS |
-| 聚合 AMG | 大规模 Poisson 收敛 | `amg_test` | PARTIAL（仅二维/串行参考） |
+| 聚合 AMG | 大规模 Poisson 收敛 | `amg_test` | PASS（串行参考） |
 | 分区 | 覆盖全部单元、负载均衡 | `req_mesh` 覆盖/负载 | PASS（串行） |
-| Halo | 最近邻交换正确 | `infra_test` + `req_mesh` | PARTIAL（无真实 MPI） |
+| Halo | 最近邻交换/全局归约 | `req_parallel` | PASS（串行参考；MPI 另列 BLOCKED） |
 | MPI/PETSc/Hypre | 分布式并行 | 环境未安装 | BLOCKED |
 | SoA CPU | 结构化数组内核 | `req_soa` | PASS |
 | GPU 后端 | CUDA/OpenCL 加速 | 环境无 GPU 工具链 | BLOCKED |
@@ -152,6 +152,7 @@
 - `POST /jobs/{id}/watch?stop_below=`：残差阈值早停。
 - `POST /simulations/{id}/run-sequence`：projection/energy 步骤序列提交。
 - `parametersweep.NelderMead`：二次目标优化测试。
+- `engine/tests/req_parallel.cpp`：分区覆盖/负载、Halo、全局归约。
 - `engine/tests/req_simple_ghia.cpp`：Ghia Re=100 基准诊断，当前为已知失败（CTest WILL_FAIL）。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。
 - 这些用例发现并修复了：
