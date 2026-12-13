@@ -32,6 +32,7 @@ add_library(cfdforge_algorithms STATIC
     boundary/registry.cpp
     mesh/region.cpp
     mesh/block_mesh.cpp
+    mesh/refine.cpp
     turbulence/k_epsilon.cpp
     turbulence/sst.cpp
     turbulence/transition.cpp

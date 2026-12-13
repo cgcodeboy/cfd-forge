@@ -138,3 +138,8 @@ add_executable(cfdforge_blockmesh_test blockmesh_test.cpp)
 target_link_libraries(cfdforge_blockmesh_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_blockmesh_test PRIVATE cxx_std_17)
 add_test(NAME blockmesh COMMAND cfdforge_blockmesh_test)
+
+add_executable(cfdforge_refine_test refine_test.cpp)
+target_link_libraries(cfdforge_refine_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_refine_test PRIVATE cxx_std_17)
+add_test(NAME refine COMMAND cfdforge_refine_test)
