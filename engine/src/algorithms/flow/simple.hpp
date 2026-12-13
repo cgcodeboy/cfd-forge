@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <vector>
 
 #include "algorithms/mesh/structured_mesh.hpp"
@@ -23,6 +24,8 @@ struct SimpleOptions {
     int max_iterations = 500;
     double tolerance = 1e-6;
     double force_x = 0.0;
+    std::string restart_path;
+    std::string checkpoint_path;
 };
 
 struct SimpleResult {

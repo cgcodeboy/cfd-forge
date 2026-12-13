@@ -167,6 +167,10 @@ int run_flow(const Arguments& arguments, const cfdforge_model_v1* model) {
     }
     options.max_iterations = config.max_iterations;
     options.tolerance = config.tolerance;
+    options.restart_path = config.restart_path;
+    if (!config.output_dir.empty()) {
+        options.checkpoint_path = (std::filesystem::path(config.output_dir) / "checkpoint.bin").string();
+    }
     const auto result = cfdforge::algorithms::solve_simple(mesh, state, options);
     std::cout << "iter " << result.iterations << " residual " << result.continuity << '\n';
     write_flow_summary(config.output_dir, config.job_id, arguments.mode, result.iterations,

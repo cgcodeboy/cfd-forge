@@ -1,5 +1,7 @@
 #include "algorithms/flow/simple.hpp"
 
+#include "algorithms/io/checkpoint.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -231,6 +233,20 @@ SimpleResult solve_simple(const StructuredMesh2D& mesh,
         throw std::invalid_argument("staggered field sizes do not match mesh");
     }
     SimpleResult result;
+    if (!options.restart_path.empty()) {
+        std::vector<FieldSnapshot> snapshots;
+        if (!read_checkpoint(options.restart_path, snapshots) || snapshots.size() != 3) {
+            throw std::runtime_error("cannot read SIMPLE checkpoint: " + options.restart_path);
+        }
+        if (snapshots[0].values.size() != u_count ||
+            snapshots[1].values.size() != v_count ||
+            snapshots[2].values.size() != p_count) {
+            throw std::runtime_error("SIMPLE checkpoint dimensions do not match mesh");
+        }
+        state.u = snapshots[0].values;
+        state.v = snapshots[1].values;
+        state.p = snapshots[2].values;
+    }
     linalg::SolverOptions linear_options;
     linear_options.max_iterations = 1000;
     linear_options.tolerance = 1e-8;
@@ -353,7 +369,17 @@ SimpleResult solve_simple(const StructuredMesh2D& mesh,
         result.continuity = continuity_residual(mesh, state);
         if (result.continuity <= options.tolerance) {
             result.converged = true;
-            return result;
+            break;
+        }
+    }
+    if (!options.checkpoint_path.empty()) {
+        std::vector<FieldSnapshot> snapshots = {
+            {"u", mesh.nx + 1, mesh.ny, state.u},
+            {"v", mesh.nx, mesh.ny + 1, state.v},
+            {"p", mesh.nx, mesh.ny, state.p},
+        };
+        if (!write_checkpoint(options.checkpoint_path, snapshots)) {
+            throw std::runtime_error("cannot write SIMPLE checkpoint: " + options.checkpoint_path);
         }
     }
     return result;
