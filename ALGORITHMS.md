@@ -7,7 +7,7 @@
 - ⬜ 未实现
 - ⛔ 依赖当前环境不可用的第三方库
 
-本文件是工程状态，不是工业认证声明。所有 ✅ 项均为参考实现，尚未完成网格无关性、实验数据或工业 Case 验证。
+本文件是工程状态，不是工业认证声明。所有 ✅ 项均为参考实现，尚未完成网格无关性、实验数据或工业 Case 验证。测试组织与覆盖范围见 `TESTING.md`。
 
 ## L1 线性代数与并行
 
@@ -162,7 +162,7 @@
 
 ## 测试基线
 
-当前 CTest 共 32 个测试，覆盖：
+当前 CTest 共 41 个测试，覆盖：
 
 - 线性求解器/ILU0/MG/AMG
 - FVM 梯度/限制器/对流/边界/瞬态
@@ -174,3 +174,5 @@
 - PSR/EDC 反应
 - 耦合/外部耦合/DOE/V&V/checkpoint
 - 6DOF/AMR/Overset
+- 源项/模型插件动态加载
+- 引擎 CLI 模式（diffusion/simple/projection/k-epsilon/sst/euler/energy/reacting）

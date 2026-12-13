@@ -158,3 +158,34 @@ add_executable(cfdforge_unstructured_fvm_test unstructured_fvm_test.cpp)
 target_link_libraries(cfdforge_unstructured_fvm_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_unstructured_fvm_test PRIVATE cxx_std_17)
 add_test(NAME unstructured_fvm COMMAND cfdforge_unstructured_fvm_test)
+
+add_library(cfdforge_test_source_plugin MODULE plugin_source_fixture.cpp)
+target_include_directories(cfdforge_test_source_plugin PRIVATE "${CFDFORGE_SDK_INCLUDE_DIR}")
+set_target_properties(cfdforge_test_source_plugin PROPERTIES PREFIX "" OUTPUT_NAME "test_source_plugin")
+add_library(cfdforge_test_model_plugin MODULE plugin_model_fixture.cpp)
+target_include_directories(cfdforge_test_model_plugin PRIVATE "${CFDFORGE_SDK_INCLUDE_DIR}")
+set_target_properties(cfdforge_test_model_plugin PROPERTIES PREFIX "" OUTPUT_NAME "test_model_plugin")
+
+add_executable(cfdforge_plugin_loader_test plugin_loader_test.cpp)
+target_link_libraries(cfdforge_plugin_loader_test PRIVATE cfdforge_numeric)
+target_compile_features(cfdforge_plugin_loader_test PRIVATE cxx_std_17)
+add_test(NAME plugin_loader COMMAND cfdforge_plugin_loader_test
+    $<TARGET_FILE:cfdforge_test_source_plugin> $<TARGET_FILE:cfdforge_test_model_plugin>)
+
+add_test(NAME engine_energy_mode COMMAND $<TARGET_FILE:cfdforge_engine>
+    --mode energy --nx 8 --ny 8 --tol 1e-6 --output ${CMAKE_CURRENT_BINARY_DIR}/engine-energy)
+add_test(NAME engine_euler_mode COMMAND $<TARGET_FILE:cfdforge_engine>
+    --mode euler --nx 40 --end-time 0.1 --output ${CMAKE_CURRENT_BINARY_DIR}/engine-euler)
+add_test(NAME engine_projection_mode COMMAND $<TARGET_FILE:cfdforge_engine>
+    --mode projection --nx 8 --ny 8 --max-iter 20 --tol 1e-5 --output ${CMAKE_CURRENT_BINARY_DIR}/engine-projection)
+
+add_test(NAME engine_diffusion_mode COMMAND $<TARGET_FILE:cfdforge_engine>
+    --mode diffusion --nx 8 --ny 8 --max-iter 300 --tol 1e-5 --output ${CMAKE_CURRENT_BINARY_DIR}/engine-diffusion)
+add_test(NAME engine_simple_mode COMMAND $<TARGET_FILE:cfdforge_engine>
+    --mode simple --nx 8 --ny 8 --max-iter 300 --output ${CMAKE_CURRENT_BINARY_DIR}/engine-simple)
+add_test(NAME engine_kepsilon_mode COMMAND $<TARGET_FILE:cfdforge_engine>
+    --mode k-epsilon --nx 8 --ny 8 --max-iter 5 --output ${CMAKE_CURRENT_BINARY_DIR}/engine-kepsilon)
+add_test(NAME engine_sst_mode COMMAND $<TARGET_FILE:cfdforge_engine>
+    --mode sst --nx 8 --ny 8 --max-iter 5 --output ${CMAKE_CURRENT_BINARY_DIR}/engine-sst)
+add_test(NAME engine_reacting_mode COMMAND $<TARGET_FILE:cfdforge_engine>
+    --mode reacting --nx 8 --ny 8 --max-iter 5 --output ${CMAKE_CURRENT_BINARY_DIR}/engine-reacting)

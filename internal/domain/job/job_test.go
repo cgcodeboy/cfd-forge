@@ -82,3 +82,59 @@ func TestJobDefaultsAndValidation(t *testing.T) {
 		t.Fatalf("New error = %v, want ErrInvalidIterations", err)
 	}
 }
+
+func TestJobDefaultsAndRecordIteration(t *testing.T) {
+	j, err := New("t", "sim", "wing", 0, 0, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if j.MaxIterations != 60 || j.Tolerance != 1e-6 || j.Mode != "diffusion" {
+		t.Fatalf("unexpected defaults: %+v", j)
+	}
+	if _, err := New("t", "sim", "wing", 1, 2, "diffusion"); !errors.Is(err, ErrInvalidTolerance) {
+		t.Fatalf("expected tolerance error, got %v", err)
+	}
+	if err := j.MarkStaging(time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if err := j.MarkRunning(time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if err := j.RecordIteration(time.Now(), 600, 1e-4, "engine line"); err != nil {
+		t.Fatal(err)
+	}
+	if j.Iterations != 60 || j.Progress != 100 || j.Residual != 1e-4 {
+		t.Fatalf("unexpected record: %+v", j)
+	}
+	if err := j.RecordIteration(time.Now(), -1, 1, ""); !errors.Is(err, ErrInvalidIterations) {
+		t.Fatalf("expected iteration error, got %v", err)
+	}
+	if err := j.Finish(time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if !j.CanRestart() || j.Status != StatusSucceeded {
+		t.Fatalf("unexpected finished job: %+v", j)
+	}
+	if err := j.Fail(time.Now(), "after success"); !errors.Is(err, ErrInvalidTransition) {
+		t.Fatalf("expected terminal fail error, got %v", err)
+	}
+}
+
+func TestJobFailAndLogTruncation(t *testing.T) {
+	j, _ := New("t", "sim", "wing", 1, 1e-6, "diffusion")
+	for i := 0; i < 120; i++ {
+		j.AppendLog(time.Now(), "line")
+	}
+	if len(j.Logs) != 100 {
+		t.Fatalf("logs = %d", len(j.Logs))
+	}
+	if err := j.Fail(time.Now(), "boom"); err != nil {
+		t.Fatal(err)
+	}
+	if j.Status != StatusFailed || j.Message != "boom" || j.FinishedAt.IsZero() {
+		t.Fatalf("unexpected failed job: %+v", j)
+	}
+	if err := j.Cancel(time.Now()); !errors.Is(err, ErrInvalidTransition) {
+		t.Fatalf("cancel failed job = %v", err)
+	}
+}
