@@ -43,6 +43,31 @@ TriangleKey triangle_key(const Triangle& triangle, double tolerance) {
 
 }  // namespace
 
+int weld_triangle_vertices(std::vector<Triangle>& triangles, double tolerance) {
+    const double scale = 1.0 / std::max(tolerance, 1e-12);
+    std::map<VertexKey, Vec3> canonical;
+    int changed = 0;
+    for (auto& triangle : triangles) {
+        Vec3* points[3] = {&triangle.a, &triangle.b, &triangle.c};
+        for (Vec3* point : points) {
+            const VertexKey key = quantize(*point, tolerance);
+            const auto inserted = canonical.emplace(key, *point);
+            if (inserted.second) {
+                *point = inserted.first->second;
+            } else {
+                if (std::abs(inserted.first->second.x - point->x) > 1e-30 ||
+                    std::abs(inserted.first->second.y - point->y) > 1e-30 ||
+                    std::abs(inserted.first->second.z - point->z) > 1e-30) {
+                    ++changed;
+                }
+                *point = inserted.first->second;
+            }
+        }
+    }
+    (void)scale;
+    return changed;
+}
+
 RepairReport repair_triangle_soup(std::vector<Triangle>& triangles, double area_tolerance) {
     RepairReport report;
     std::map<TriangleKey, int> seen;

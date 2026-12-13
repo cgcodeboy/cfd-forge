@@ -27,4 +27,7 @@ struct RepairReport {
 RepairReport repair_triangle_soup(std::vector<Triangle>& triangles,
                                   double area_tolerance = 1e-12);
 
+// Welds near-duplicate vertices within a triangle soup.
+int weld_triangle_vertices(std::vector<Triangle>& triangles, double tolerance = 1e-9);
+
 }  // namespace cfdforge::algorithms

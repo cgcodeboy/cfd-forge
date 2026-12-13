@@ -38,7 +38,7 @@
 | AMR | 标记、误差指示、延拓、限制、2:1 | `req_amr`、`req_motion` | PASS（参考） |
 | Overset | 最近 donor、线性插值、hole cutting、组件移动/重叠合 | `req_mesh`、`req_chimera` | PASS（参考） |
 | 非正交 | 斜网格扩散修正 | `fvm_test` x/y deferred；无任意非正交 | PARTIAL |
-| CAD/边界层 | 三角面片修复/平板边界层生成 | `req_cad` | PARTIAL（无 B-Rep/复杂几何） |
+| CAD/边界层 | 三角面片去退化/去重/顶点焊接/平板边界层 | `req_cad` | PARTIAL（无 B-Rep/复杂几何） |
 | 完整 Chimera | 背景+组件叠合、hole cutting | `req_chimera` | PARTIAL（无瞬态多体生命周期） |
 
 ## L3 数值内核
@@ -129,7 +129,7 @@
 - `engine/tests/req_soa.cpp`：SoA CPU 内核。
 - `engine/tests/req_chemistry.cpp`：多步 Arrhenius 机理/0D 批次反应。
 - `engine/tests/req_partitioned.cpp`：分区 CHT 界面迭代/FSI 弹簧-质量。
-- `engine/tests/req_cad.cpp`：三角面片去退化/去重、平板边界层生成。
+- `engine/tests/req_cad.cpp`：三角面片去退化/去重/顶点焊接、平板边界层生成。
 - `engine/tests/req_chimera.cpp`：背景+组件叠合、hole cutting 回退、组件移动/重叠合。
 - `engine/tests/req_multiphase.cpp`：1D 双流体静置/曳力/压缩压力投影。
 - `engine/tests/req_motion.cpp`：6DOF 力/力矩积分、IBM 罚力、AMR 2:1 平衡。

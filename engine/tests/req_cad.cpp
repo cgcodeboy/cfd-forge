@@ -15,6 +15,14 @@ int main() {
     if (report.removed_duplicate != 1) return 2;
     if (report.remaining != 1 || triangles.size() != 1) return 3;
 
+    std::vector<Triangle> unwelded = {
+        {{0, 0, 0}, {1, 0, 0}, {0, 1, 0}},
+        {{0.0000000001, 0, 0}, {1, 0, 0}, {1, 1, 0}},
+    };
+    const int welded = weld_triangle_vertices(unwelded, 1e-8);
+    if (welded <= 0) return 8;
+    if (std::abs(unwelded[1].a.x - unwelded[0].a.x) > 1e-12) return 9;
+
     const auto layer = generate_flat_plate_layer(1.0, 0.2, 4, 8, 0.001, 1.2);
     if (layer.nx != 4 || layer.ny != 8) return 4;
     if (layer.y.size() != 9 || layer.x.size() != 5) return 5;
