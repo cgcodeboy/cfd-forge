@@ -7,6 +7,8 @@ struct FaceGeometry {
     double normal_x = 1.0;
     double normal_y = 0.0;
     double distance = 1.0;
+    double direction_x = 1.0;  // unit vector from P to N
+    double direction_y = 0.0;
 };
 
 // Orthogonal plus deferred non-orthogonal diffusive flux:

@@ -37,7 +37,7 @@
 | 浸没边界 | 罚力方向/无滑移趋势 | `infra_test` | PARTIAL |
 | AMR | 标记、误差指示、延拓、限制、2:1 | `req_amr`、`req_motion` | PASS（参考） |
 | Overset | 最近 donor、线性插值、hole cutting、组件移动/重叠合 | `req_mesh`、`req_chimera` | PASS（参考） |
-| 非正交 | 斜网格扩散修正 | `fvm_test` x/y deferred；无任意非正交 | PARTIAL |
+| 非正交 | 任意面法向扩散修正 | `req_nonorth` 任意法向；装配仍 x/y skew | PARTIAL |
 | CAD/边界层 | 三角面片去退化/去重/顶点焊接/平板边界层 | `req_cad` | PARTIAL（无 B-Rep/复杂几何） |
 | 完整 Chimera | 背景+组件叠合、hole cutting | `req_chimera` | PARTIAL（无瞬态多体生命周期） |
 
@@ -153,6 +153,7 @@
 - `POST /simulations/{id}/run-sequence`：projection/energy 步骤序列提交。
 - `parametersweep.NelderMead`：二次目标优化测试。
 - `engine/tests/req_parallel.cpp`：分区覆盖/负载、Halo、全局归约。
+- `engine/tests/req_nonorth.cpp`：任意面法向非正交扩散通量。
 - `engine/tests/req_simple_ghia.cpp`：Ghia Re=100 基准诊断，当前为已知失败（CTest WILL_FAIL）。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。
 - 这些用例发现并修复了：

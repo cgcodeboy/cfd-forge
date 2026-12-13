@@ -390,3 +390,8 @@ add_executable(cfdforge_req_parallel_test req_parallel.cpp)
 target_link_libraries(cfdforge_req_parallel_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_req_parallel_test PRIVATE cxx_std_17)
 add_test(NAME req_parallel COMMAND cfdforge_req_parallel_test)
+
+add_executable(cfdforge_req_nonorth_test req_nonorth.cpp)
+target_link_libraries(cfdforge_req_nonorth_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_nonorth_test PRIVATE cxx_std_17)
+add_test(NAME req_nonorth COMMAND cfdforge_req_nonorth_test)
