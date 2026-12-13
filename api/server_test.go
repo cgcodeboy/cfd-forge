@@ -78,19 +78,21 @@ func TestSimulationAndJobHTTPFlow(t *testing.T) {
 		t.Fatalf("case was not persisted: %+v", sim.Case)
 	}
 
-	submitted := doRequest(t, handler, http.MethodPost, "/api/v1/simulations/"+sim.ID+"/jobs", map[string]any{
-		"max_iterations": 12,
-	})
+	submitted := doRequest(t, handler, http.MethodPost, "/api/v1/simulations/"+sim.ID+"/jobs", map[string]any{})
 	if submitted.Code != http.StatusCreated {
 		t.Fatalf("submit job status = %d body=%s", submitted.Code, submitted.Body.String())
 	}
 	var createdJob struct {
-		ID     string `json:"id"`
-		Status string `json:"status"`
+		ID            string `json:"id"`
+		Status        string `json:"status"`
+		MaxIterations int    `json:"max_iterations"`
 	}
 	decodeBody(t, submitted, &createdJob)
 	if createdJob.Status != "QUEUED" {
 		t.Fatalf("submitted job status = %s", createdJob.Status)
+	}
+	if createdJob.MaxIterations != 120 {
+		t.Fatalf("job did not inherit case max_iterations: %d", createdJob.MaxIterations)
 	}
 
 	blocked := doRequest(t, handler, http.MethodDelete, "/api/v1/simulations/"+sim.ID, nil)

@@ -20,7 +20,11 @@ func (s *Service) Submit(ctx context.Context, tenantID, simulationID string, inp
 		if err != nil {
 			return err
 		}
-		j, err := domainjob.New(tenantID, sim.ID, sim.Name, input.MaxIterations)
+		maxIterations := input.MaxIterations
+		if maxIterations <= 0 && sim.Case.Solver.MaxIterations > 0 {
+			maxIterations = sim.Case.Solver.MaxIterations
+		}
+		j, err := domainjob.New(tenantID, sim.ID, sim.Name, maxIterations)
 		if err != nil {
 			return err
 		}
