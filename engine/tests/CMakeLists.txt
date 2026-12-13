@@ -123,3 +123,8 @@ add_executable(cfdforge_equation_test equation_test.cpp)
 target_link_libraries(cfdforge_equation_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_equation_test PRIVATE cxx_std_17)
 add_test(NAME equation COMMAND cfdforge_equation_test)
+
+add_executable(cfdforge_boundary_test boundary_test.cpp)
+target_link_libraries(cfdforge_boundary_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_boundary_test PRIVATE cxx_std_17)
+add_test(NAME boundary COMMAND cfdforge_boundary_test)
