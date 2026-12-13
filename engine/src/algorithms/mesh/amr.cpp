@@ -16,6 +16,34 @@ std::vector<int> mark_refinement(const std::vector<double>& indicator, double th
 
 namespace cfdforge::algorithms {
 
+std::vector<int> balance_refinement(std::vector<int> levels, int nx, int ny) {
+    if (nx < 2 || ny < 2 || levels.size() != static_cast<std::size_t>(nx * ny)) return {};
+    bool changed = true;
+    int guard = 0;
+    while (changed && guard++ < 100) {
+        changed = false;
+        for (int j = 0; j < ny; ++j) {
+            for (int i = 0; i < nx; ++i) {
+                const int index = j * nx + i;
+                const int level = levels[static_cast<std::size_t>(index)];
+                const int di[4] = {1, -1, 0, 0};
+                const int dj[4] = {0, 0, 1, -1};
+                for (int neighbor = 0; neighbor < 4; ++neighbor) {
+                    const int ni = i + di[neighbor];
+                    const int nj = j + dj[neighbor];
+                    if (ni < 0 || ni >= nx || nj < 0 || nj >= ny) continue;
+                    const int neighbor_index = nj * nx + ni;
+                    if (level > levels[static_cast<std::size_t>(neighbor_index)] + 1) {
+                        levels[static_cast<std::size_t>(neighbor_index)] = level - 1;
+                        changed = true;
+                    }
+                }
+            }
+        }
+    }
+    return levels;
+}
+
 std::vector<double> bilinear_prolongate(const std::vector<double>& coarse,
                                         int coarse_nx, int coarse_ny,
                                         int fine_nx, int fine_ny) {

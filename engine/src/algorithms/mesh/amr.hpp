@@ -7,6 +7,9 @@ namespace cfdforge::algorithms {
 // Cell-based refinement marker from a scalar error indicator.
 std::vector<int> mark_refinement(const std::vector<double>& indicator, double threshold);
 
+// Enforces a 2:1 refinement-level jump limit on a structured grid.
+std::vector<int> balance_refinement(std::vector<int> levels, int nx, int ny);
+
 }  // namespace cfdforge::algorithms
 
 namespace cfdforge::algorithms {

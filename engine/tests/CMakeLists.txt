@@ -281,3 +281,8 @@ add_executable(cfdforge_req_multiphase_test req_multiphase.cpp)
 target_link_libraries(cfdforge_req_multiphase_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_req_multiphase_test PRIVATE cxx_std_17)
 add_test(NAME req_multiphase COMMAND cfdforge_req_multiphase_test)
+
+add_executable(cfdforge_req_motion_test req_motion.cpp)
+target_link_libraries(cfdforge_req_motion_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_motion_test PRIVATE cxx_std_17)
+add_test(NAME req_motion COMMAND cfdforge_req_motion_test)
