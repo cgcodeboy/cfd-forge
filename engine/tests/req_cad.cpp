@@ -1,0 +1,26 @@
+#include <cmath>
+#include <vector>
+
+#include "algorithms/mesh/boundary_layer.hpp"
+#include "algorithms/mesh/cad_repair.hpp"
+
+using namespace cfdforge::algorithms;
+
+int main() {
+    Triangle valid{{0, 0, 0}, {1, 0, 0}, {0, 1, 0}};
+    Triangle degenerate{{0, 0, 0}, {0.5, 0.5, 0}, {1, 1, 0}};
+    std::vector<Triangle> triangles{valid, valid, degenerate};
+    const auto report = repair_triangle_soup(triangles);
+    if (report.removed_degenerate != 1) return 1;
+    if (report.removed_duplicate != 1) return 2;
+    if (report.remaining != 1 || triangles.size() != 1) return 3;
+
+    const auto layer = generate_flat_plate_layer(1.0, 0.2, 4, 8, 0.001, 1.2);
+    if (layer.nx != 4 || layer.ny != 8) return 4;
+    if (layer.y.size() != 9 || layer.x.size() != 5) return 5;
+    if (std::abs(layer.y.front()) > 1e-12 || std::abs(layer.y.back() - 0.2) > 1e-12) return 6;
+    for (std::size_t i = 1; i < layer.y.size(); ++i) {
+        if (layer.y[i] <= layer.y[i - 1]) return 7;
+    }
+    return 0;
+}

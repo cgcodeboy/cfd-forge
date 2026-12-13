@@ -38,6 +38,8 @@ add_library(cfdforge_algorithms STATIC
     mesh/block_mesh.cpp
     mesh/refine.cpp
     mesh/unstructured_mesh.cpp
+    mesh/cad_repair.cpp
+    mesh/boundary_layer.cpp
     mesh/unstructured_fvm.cpp
     turbulence/k_epsilon.cpp
     turbulence/sst.cpp

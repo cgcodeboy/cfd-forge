@@ -1,0 +1,30 @@
+#pragma once
+
+#include <vector>
+
+namespace cfdforge::algorithms {
+
+struct Vec3 {
+    double x = 0.0;
+    double y = 0.0;
+    double z = 0.0;
+};
+
+struct Triangle {
+    Vec3 a;
+    Vec3 b;
+    Vec3 c;
+};
+
+struct RepairReport {
+    int removed_degenerate = 0;
+    int removed_duplicate = 0;
+    int remaining = 0;
+};
+
+// Reference triangle-soup repair: drop zero-area triangles and exact/near
+// duplicate triangles. It is intentionally not a full B-Rep healing kernel.
+RepairReport repair_triangle_soup(std::vector<Triangle>& triangles,
+                                  double area_tolerance = 1e-12);
+
+}  // namespace cfdforge::algorithms

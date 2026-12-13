@@ -38,7 +38,7 @@
 | AMR | 标记、延拓、限制、守恒 | `req_mesh` 常值保持；无 2:1 平衡/误差估计 | PARTIAL |
 | Overset | 最近 donor、线性插值、圆形 hole cutting | `req_mesh` 线性场 + 圆孔 | PARTIAL（无多块生命周期） |
 | 非正交 | 斜网格扩散修正 | `fvm_test` x/y deferred；无任意非正交 | PARTIAL |
-| CAD/非结构边界层 | 工业几何修复/边界层生成 | 无实现 | GAP |
+| CAD/边界层 | 三角面片修复/平板边界层生成 | `req_cad` | PARTIAL（无 B-Rep/复杂几何） |
 | 完整 Chimera | 多体相对运动 | 圆形 hole cutting 已有，生命周期未实现 | GAP |
 
 ## L3 数值内核
@@ -129,6 +129,7 @@
 - `engine/tests/req_soa.cpp`：SoA CPU 内核。
 - `engine/tests/req_chemistry.cpp`：多步 Arrhenius 机理/0D 批次反应。
 - `engine/tests/req_partitioned.cpp`：分区 CHT 界面迭代/FSI 弹簧-质量。
+- `engine/tests/req_cad.cpp`：三角面片去退化/去重、平板边界层生成。
 - 这些用例发现并修复了：
   - 平行矩形视角因子公式错误（1×1、间距 1 时返回 0，正确约 0.1998）。
   - RBF 不能保持线性场（现加入线性多项式增广）。

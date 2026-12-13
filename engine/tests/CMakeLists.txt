@@ -266,3 +266,8 @@ add_executable(cfdforge_req_chemistry_test req_chemistry.cpp)
 target_link_libraries(cfdforge_req_chemistry_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_req_chemistry_test PRIVATE cxx_std_17)
 add_test(NAME req_chemistry COMMAND cfdforge_req_chemistry_test)
+
+add_executable(cfdforge_req_cad_test req_cad.cpp)
+target_link_libraries(cfdforge_req_cad_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_cad_test PRIVATE cxx_std_17)
+add_test(NAME req_cad COMMAND cfdforge_req_cad_test)

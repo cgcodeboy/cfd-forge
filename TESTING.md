@@ -46,7 +46,7 @@ ctest --test-dir build/engine --output-on-failure
 
 ## CTest 测试
 
-当前 CTest 共 56 个测试，主要覆盖：
+当前 CTest 共 57 个测试，主要覆盖：
 
 - 线性求解器：Jacobi/SOR/CG/BiCGStab/GMRES/ILU0/MG/AMG
 - FVM：梯度、限制器、对流、扩散、瞬态、非正交 x/y 修正
