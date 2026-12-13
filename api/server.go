@@ -12,6 +12,7 @@ import (
 	sweepapp "github.com/cgcodeboy/cfd-forge/internal/application/parametersweep"
 	pluginapp "github.com/cgcodeboy/cfd-forge/internal/application/plugin"
 	simapp "github.com/cgcodeboy/cfd-forge/internal/application/simulation"
+	"github.com/cgcodeboy/cfd-forge/internal/domain/industry"
 )
 
 // Dependencies are the application services wired into the HTTP layer.
@@ -20,6 +21,7 @@ type Dependencies struct {
 	Jobs        *jobapp.Service
 	Plugins     *pluginapp.Service
 	Sweeps      *sweepapp.Service
+	Industry    *industry.Registry
 	Web         http.Handler
 }
 

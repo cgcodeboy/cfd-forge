@@ -17,6 +17,7 @@ import (
 	sweepapp "github.com/cgcodeboy/cfd-forge/internal/application/parametersweep"
 	pluginapp "github.com/cgcodeboy/cfd-forge/internal/application/plugin"
 	simapp "github.com/cgcodeboy/cfd-forge/internal/application/simulation"
+	"github.com/cgcodeboy/cfd-forge/internal/domain/industry"
 	"github.com/cgcodeboy/cfd-forge/internal/infrastructure/database"
 	"github.com/cgcodeboy/cfd-forge/internal/infrastructure/database/sqlite"
 )
@@ -42,12 +43,23 @@ func TestSimulationAndJobHTTPFlow(t *testing.T) {
 		Jobs:        jobapp.New(repos, uow),
 		Sweeps:      sweepapp.New(repos, uow),
 		Plugins:     pluginapp.New(repos, uow),
+		Industry:    industry.DefaultRegistry(),
 	}, logger)
 	handler := server.Handler()
 
 	health := doRequest(t, handler, http.MethodGet, "/healthz", nil)
 	if health.Code != http.StatusOK {
 		t.Fatalf("health status = %d", health.Code)
+	}
+
+	packages := doRequest(t, handler, http.MethodGet, "/api/v1/industry-packages", nil)
+	if packages.Code != http.StatusOK {
+		t.Fatalf("industry packages status = %d", packages.Code)
+	}
+	var industryPackages []map[string]any
+	decodeBody(t, packages, &industryPackages)
+	if len(industryPackages) != 5 {
+		t.Fatalf("industry package count = %d", len(industryPackages))
 	}
 
 	created := doRequest(t, handler, http.MethodPost, "/api/v1/simulations", map[string]any{

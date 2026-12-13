@@ -17,6 +17,7 @@ import (
 	sweepapp "github.com/cgcodeboy/cfd-forge/internal/application/parametersweep"
 	pluginapp "github.com/cgcodeboy/cfd-forge/internal/application/plugin"
 	simapp "github.com/cgcodeboy/cfd-forge/internal/application/simulation"
+	"github.com/cgcodeboy/cfd-forge/internal/domain/industry"
 	"github.com/cgcodeboy/cfd-forge/internal/infrastructure/config"
 	"github.com/cgcodeboy/cfd-forge/internal/infrastructure/database"
 	"github.com/cgcodeboy/cfd-forge/internal/infrastructure/database/mysql"
@@ -90,6 +91,7 @@ func run() error {
 		Jobs:        jobs,
 		Sweeps:      sweeps,
 		Plugins:     plugins,
+		Industry:    industry.DefaultRegistry(),
 		Web:         web.Handler(),
 	}, logger)
 

@@ -11,6 +11,7 @@ func registerRoutes(mux *http.ServeMux, deps Dependencies) {
 	jobs := handlers.NewJobHandler(deps.Jobs)
 	plugins := handlers.NewPluginHandler(deps.Plugins)
 	sweeps := handlers.NewParameterSweepHandler(deps.Sweeps)
+	industry := handlers.NewIndustryHandler(deps.Industry)
 
 	mux.HandleFunc("GET /healthz", handlers.Health)
 
@@ -38,6 +39,8 @@ func registerRoutes(mux *http.ServeMux, deps Dependencies) {
 	mux.HandleFunc("POST /api/v1/parameter-sweeps", sweeps.Create)
 	mux.HandleFunc("GET /api/v1/parameter-sweeps/{id}", sweeps.Get)
 	mux.HandleFunc("POST /api/v1/parameter-sweeps/{id}/run", sweeps.Run)
+
+	mux.HandleFunc("GET /api/v1/industry-packages", industry.List)
 
 	if deps.Web != nil {
 		mux.Handle("/", deps.Web)
