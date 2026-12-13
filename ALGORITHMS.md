@@ -40,7 +40,7 @@
 | AMR 标记 | 🟡 | `mesh/amr.cpp` |
 | AMR 双线性延拓/限制 | ✅ | `amr.cpp` |
 | Overset 最近 donor/插值 | 🟡 | `mesh/overset.cpp`；无 hole cutting/多块生命周期 |
-| 非正交修正 | 🟡 | `fvm/non_orthogonal.cpp`；独立通量函数，未接入主装配 |
+| 非正交修正 | 🟡 | `fvm/non_orthogonal.cpp` + `ScalarTransport.non_orthogonality` 的 x 面 deferred correction | 仅 x 面/简化斜切，未覆盖完整非正交网格 |
 | CAD 修复/非结构网格/边界层 | ⬜ | 未实现 |
 | 完整 Overset/Chimera | ⬜ | 未实现 |
 

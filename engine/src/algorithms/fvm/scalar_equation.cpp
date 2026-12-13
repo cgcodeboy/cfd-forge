@@ -6,6 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+#include "algorithms/fvm/gradient.hpp"
+#include "algorithms/fvm/non_orthogonal.hpp"
+
 namespace cfdforge::algorithms {
 namespace {
 
@@ -98,6 +101,11 @@ ScalarSystem assemble_scalar_transport(const ScalarTransport& transport, const s
     std::vector<linalg::Triplet> triplets;
     triplets.reserve(count * 9);
     linalg::Vector right_hand_side(count, 0.0);
+    std::vector<double> deferred(count, 0.0);
+    std::vector<Gradient2D> gradients;
+    if (std::abs(transport.non_orthogonality) > 1e-30) {
+        gradients = least_squares_gradient(mesh, phi);
+    }
     const auto cell = [&mesh](int i, int j) {
         return mesh.index(clamp_index(i, mesh.nx), clamp_index(j, mesh.ny));
     };
@@ -125,6 +133,24 @@ ScalarSystem assemble_scalar_transport(const ScalarTransport& transport, const s
                     const double conductance = diffusivity * dy / dx;
                     diagonal += conductance;
                     add(row, east, -conductance);
+                    if (!gradients.empty()) {
+                        const double skew = transport.non_orthogonality;
+                        const double area = dy * std::sqrt(1.0 + skew * skew);
+                        const FaceGeometry face{area, 1.0, skew, dx};
+                        const Gradient2D gradient{
+                            0.5 * (gradients[static_cast<std::size_t>(p)].dx +
+                                   gradients[static_cast<std::size_t>(east)].dx),
+                            0.5 * (gradients[static_cast<std::size_t>(p)].dy +
+                                   gradients[static_cast<std::size_t>(east)].dy)};
+                        const double total = non_orthogonal_diffusive_flux(
+                            diffusivity, face, phi[static_cast<std::size_t>(p)],
+                            phi[static_cast<std::size_t>(east)], gradient.dx, gradient.dy);
+                        const double orthogonal = diffusivity * dy / dx *
+                            (phi[static_cast<std::size_t>(east)] - phi[static_cast<std::size_t>(p)]);
+                        const double correction = total - orthogonal;
+                        deferred[static_cast<std::size_t>(p)] += correction;
+                        deferred[static_cast<std::size_t>(east)] -= correction;
+                    }
                 } else {
                     add_boundary_convection(row, rhs, p, flux, 1.0, transport.boundaries.east, value);
                     add_boundary_diffusion(row, rhs, p, transport.gamma[static_cast<std::size_t>(p)],
@@ -206,7 +232,7 @@ ScalarSystem assemble_scalar_transport(const ScalarTransport& transport, const s
             for (const auto& [column, coefficient] : row) {
                 triplets.emplace_back(p, column, coefficient);
             }
-            right_hand_side[static_cast<std::size_t>(p)] = rhs;
+            right_hand_side[static_cast<std::size_t>(p)] = rhs + deferred[static_cast<std::size_t>(p)];
         }
     }
     return {linalg::from_triplets(mesh.cell_count(), mesh.cell_count(), triplets), std::move(right_hand_side)};
