@@ -23,6 +23,13 @@ int main() {
     if (welded <= 0) return 8;
     if (std::abs(unwelded[1].a.x - unwelded[0].a.x) > 1e-12) return 9;
 
+    const std::vector<BoundaryPoint2D> wall = {{0.0, 0.0}, {0.5, 0.0}, {1.0, 0.0}};
+    const auto curve = generate_polyline_layer(wall, 0.1, 5, 0.002, 1.2);
+    if (curve.wall_points != 3 || curve.layers != 5) return 10;
+    if (curve.x.size() != 18) return 11;
+    if (std::abs(curve.y[0]) > 1e-12) return 12;
+    if (std::abs(curve.y[5] - 0.1) > 1e-12) return 13;
+
     const auto layer = generate_flat_plate_layer(1.0, 0.2, 4, 8, 0.001, 1.2);
     if (layer.nx != 4 || layer.ny != 8) return 4;
     if (layer.y.size() != 9 || layer.x.size() != 5) return 5;
