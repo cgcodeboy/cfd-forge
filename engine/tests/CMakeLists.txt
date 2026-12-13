@@ -365,3 +365,18 @@ add_test(NAME engine_projection_restart_b COMMAND $<TARGET_FILE:cfdforge_engine>
     --restart ${CMAKE_CURRENT_BINARY_DIR}/engine-projection-restart/checkpoint.bin
     --output ${CMAKE_CURRENT_BINARY_DIR}/engine-projection-restart-b)
 set_tests_properties(engine_projection_restart_b PROPERTIES DEPENDS engine_projection_restart_a)
+
+add_test(NAME engine_turbulence_restart_a COMMAND $<TARGET_FILE:cfdforge_engine>
+    --mode k-epsilon --nx 8 --ny 8 --max-iter 3 --tol 1e-2 --output ${CMAKE_CURRENT_BINARY_DIR}/engine-turb-restart)
+add_test(NAME engine_turbulence_restart_b COMMAND $<TARGET_FILE:cfdforge_engine>
+    --mode k-epsilon --nx 8 --ny 8 --max-iter 2 --tol 1e-2
+    --restart ${CMAKE_CURRENT_BINARY_DIR}/engine-turb-restart/checkpoint.bin
+    --output ${CMAKE_CURRENT_BINARY_DIR}/engine-turb-restart-b)
+set_tests_properties(engine_turbulence_restart_b PROPERTIES DEPENDS engine_turbulence_restart_a)
+add_test(NAME engine_reacting_restart_a COMMAND $<TARGET_FILE:cfdforge_engine>
+    --mode reacting --nx 8 --ny 8 --output ${CMAKE_CURRENT_BINARY_DIR}/engine-react-restart)
+add_test(NAME engine_reacting_restart_b COMMAND $<TARGET_FILE:cfdforge_engine>
+    --mode reacting --nx 8 --ny 8
+    --restart ${CMAKE_CURRENT_BINARY_DIR}/engine-react-restart/checkpoint.bin
+    --output ${CMAKE_CURRENT_BINARY_DIR}/engine-react-restart-b)
+set_tests_properties(engine_reacting_restart_b PROPERTIES DEPENDS engine_reacting_restart_a)

@@ -273,6 +273,19 @@ int run_reacting(const Arguments& arguments, const cfdforge_model_v1* model,
     options.iterations = 3;
     std::vector<double> fuel(count, 0.1);
     std::vector<double> temperature(count, 1000.0);
+    if (!config.restart_path.empty()) {
+        std::vector<cfdforge::algorithms::FieldSnapshot> snapshots;
+        if (!cfdforge::algorithms::read_checkpoint(config.restart_path, snapshots) || snapshots.size() != 2) {
+            std::cerr << "restart_error cannot read reacting checkpoint\n";
+            return 2;
+        }
+        if (snapshots[0].values.size() != count || snapshots[1].values.size() != count) {
+            std::cerr << "restart_error reacting checkpoint dimensions\n";
+            return 2;
+        }
+        fuel = snapshots[0].values;
+        temperature = snapshots[1].values;
+    }
     const auto result = cfdforge::algorithms::solve_reacting(mesh, options, fuel, temperature);
     double residual = 0.0;
     for (std::size_t p = 0; p < count; ++p) {
@@ -283,6 +296,15 @@ int run_reacting(const Arguments& arguments, const cfdforge_model_v1* model,
               << " mode reacting grid " << config.nx << "x" << config.ny << '\n';
     std::cout << "iter 3 residual " << residual << '\n';
     write_flow_summary(config.output_dir, config.job_id, "reacting", 3, residual);
+    if (!config.output_dir.empty()) {
+        if (!cfdforge::algorithms::write_checkpoint(
+                (std::filesystem::path(config.output_dir) / "checkpoint.bin").string(),
+                {{"fuel", config.nx, config.ny, result.fuel},
+                 {"temperature", config.nx, config.ny, result.temperature}})) {
+            std::cerr << "checkpoint_error cannot write reacting checkpoint\n";
+            return 2;
+        }
+    }
     std::cout << "done iterations 3 residual " << residual << '\n';
     return 0;
 }
@@ -329,6 +351,20 @@ int run_turbulence(const Arguments& arguments) {
     std::vector<double> k(count, 1.0);
     std::vector<double> omega(count, 10.0);
     std::vector<double> epsilon(count, 1.0);
+    if (!config.restart_path.empty()) {
+        std::vector<cfdforge::algorithms::FieldSnapshot> snapshots;
+        if (!cfdforge::algorithms::read_checkpoint(config.restart_path, snapshots) || snapshots.size() != 2) {
+            std::cerr << "restart_error cannot read turbulence checkpoint\n";
+            return 2;
+        }
+        if (snapshots[0].values.size() != count || snapshots[1].values.size() != count) {
+            std::cerr << "restart_error turbulence checkpoint dimensions\n";
+            return 2;
+        }
+        k = snapshots[0].values;
+        if (arguments.mode == "k-epsilon") epsilon = snapshots[1].values;
+        else omega = snapshots[1].values;
+    }
     std::cout << std::scientific << std::setprecision(6);
     std::cout << "case " << (config.job_id.empty() ? "unnamed" : config.job_id)
               << " mode " << arguments.mode << " grid " << config.nx << "x" << config.ny << '\n';
@@ -340,6 +376,16 @@ int run_turbulence(const Arguments& arguments) {
         std::cout << "iter " << result.iterations << " residual " << result.residual << '\n';
         write_flow_summary(config.output_dir, config.job_id, arguments.mode, result.iterations,
                            result.residual);
+        if (!config.output_dir.empty()) {
+            const std::string k_name = "k";
+            const std::string second_name = "epsilon";
+            if (!cfdforge::algorithms::write_checkpoint(
+                    (std::filesystem::path(config.output_dir) / "checkpoint.bin").string(),
+                    {{k_name, config.nx, config.ny, k}, {second_name, config.nx, config.ny, epsilon}})) {
+                std::cerr << "checkpoint_error cannot write turbulence checkpoint\n";
+                return 2;
+            }
+        }
         std::cout << "done iterations " << result.iterations << " residual " << result.residual << '\n';
         return result.residual <= config.tolerance ? 0 : 1;
     }
@@ -350,6 +396,15 @@ int run_turbulence(const Arguments& arguments) {
     std::cout << "iter " << result.iterations << " residual " << result.residual << '\n';
     write_flow_summary(config.output_dir, config.job_id, arguments.mode, result.iterations,
                        result.residual);
+    if (!config.output_dir.empty()) {
+        const std::string second_name = "omega";
+        if (!cfdforge::algorithms::write_checkpoint(
+                (std::filesystem::path(config.output_dir) / "checkpoint.bin").string(),
+                {{"k", config.nx, config.ny, k}, {second_name, config.nx, config.ny, omega}})) {
+            std::cerr << "checkpoint_error cannot write turbulence checkpoint\n";
+            return 2;
+        }
+    }
     std::cout << "done iterations " << result.iterations << " residual " << result.residual << '\n';
     return result.residual <= config.tolerance ? 0 : 1;
 }

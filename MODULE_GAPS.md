@@ -41,11 +41,10 @@
 - 影响：若需求是封闭壁面/对称域，当前没有可验证的壁面压力边界。
 - 建议：实现壁面/反射边界并增加动量守恒测试。
 
-### C. Case restart 只对 diffusion 生效
+### C. Case restart 仍是参考级
 
-- 场景：`POST /jobs/{id}/restart`。
-- 现在 diffusion、energy、simple、projection 会写 `checkpoint.bin`，runner 通过 `--restart` 续算。
-- turbulence/reacting 还没有 checkpoint/restart，仍不满足全模式工业重启。
+- diffusion/energy/simple/projection/turbulence/reacting 都能写 `checkpoint.bin` 并通过 `--restart` 续算。
+- checkpoint 是单文件场快照，没有版本化网格/时间步/求解器内部状态，不是完整工业 restart。
 
 ### D. GPU 后端仍缺失
 
