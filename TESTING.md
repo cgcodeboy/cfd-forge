@@ -46,7 +46,7 @@ ctest --test-dir build/engine --output-on-failure
 
 ## CTest 测试
 
-当前 CTest 共 67 个测试，主要覆盖：
+当前 CTest 共 68 个测试，主要覆盖：
 
 - 线性求解器：Jacobi/SOR/CG/BiCGStab/GMRES/ILU0/MG/AMG
 - FVM：梯度、限制器、对流、扩散、瞬态、非正交 x/y 修正
@@ -65,6 +65,7 @@ ctest --test-dir build/engine --output-on-failure
 - 引擎输出 field.csv / summary.json 结构检查
 - 规格测试：解析解扩散、Euler 质量/能量守恒、静止投影、SIMPLE 顶盖驱动、FVM MMS 二阶收敛
 - 需求测试：限制器、边界条件、网格/AMR/Overset/Chimera、视角因子、RBF 线性保持、CHT/FSI、源项插件实际效果、1D 双流体压力耦合、VOF 闭合域守恒、行业包运行工作流、Case 版本历史
+- 已知失败诊断：`simple_ghia`（CTest WILL_FAIL），用于显式记录 SIMPLE 未达 Ghia 基准
 
 ## 规格驱动测试与实现驱动测试的区别
 

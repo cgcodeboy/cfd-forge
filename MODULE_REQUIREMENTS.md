@@ -54,7 +54,7 @@
 | 瞬态 | Euler/BDF2/CN 保稳态/有界 | `transient_test` | PASS（参考） |
 | 投影 | 无散、静止场不扰动 | `spec_flow` | PASS |
 | PISO | 双压力修正后无散 | `flow_test` | PASS |
-| SIMPLE | 顶盖驱动产生流动、连续 | `simple_test`；未对 Ghia 基准 | PARTIAL |
+| SIMPLE | 顶盖驱动产生流动、连续、Ghia 基准 | `simple_test`；`simple_ghia` 为已知失败诊断（WILL_FAIL） | PARTIAL |
 | 1D Euler | Sod 正性、质量/能量守恒 | `euler_test` | PASS |
 | 2D 可压缩 | 2D HLLC/SSP-RK2、Sod 保持 | `spec_euler2d` | PASS（一阶参考） |
 | 3D 可压缩 | 3D HLLC/SSP-RK2、Sod 保持 | `spec_euler3d` | PASS（一阶参考） |
@@ -140,6 +140,7 @@
 - `engine/tests/req_convection.cpp`：Upwind/Central/QUICK/MUSCL 线性场面值。
 - `engine/tests/req_transition.cpp`：γ-Reθ 应变响应。
 - `engine/tests/spec_plugin_energy.cpp`：源项插件进入能量方程。
+- `engine/tests/req_simple_ghia.cpp`：Ghia Re=100 基准诊断，当前为已知失败（CTest WILL_FAIL）。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。
 - 这些用例发现并修复了：
   - 平行矩形视角因子公式错误（1×1、间距 1 时返回 0，正确约 0.1998）。
