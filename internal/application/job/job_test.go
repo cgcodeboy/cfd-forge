@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	simapp "github.com/cgcodeboy/cfd-forge/internal/application/simulation"
 	domainjob "github.com/cgcodeboy/cfd-forge/internal/domain/job"
@@ -81,5 +82,21 @@ func TestSubmitErrors(t *testing.T) {
 	}
 	if _, err := service.Cancel(ctx, "t-aero", created.ID); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestWatchCancelsBelowThreshold(t *testing.T) {
+	service, simulationID := setup(t)
+	ctx := context.Background()
+	created, err := service.Submit(ctx, "t-aero", simulationID, SubmitInput{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	watched, err := service.Watch(ctx, "t-aero", created.ID, 2.0, 10*time.Millisecond, time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if watched.Status != domainjob.StatusCancelled {
+		t.Fatalf("watched status = %s", watched.Status)
 	}
 }

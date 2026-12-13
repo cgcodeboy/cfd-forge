@@ -31,6 +31,7 @@ func registerRoutes(mux *http.ServeMux, deps Dependencies) {
 	mux.HandleFunc("POST /api/v1/jobs/{id}/resume", jobs.Resume)
 	mux.HandleFunc("POST /api/v1/jobs/{id}/cancel", jobs.Cancel)
 	mux.HandleFunc("POST /api/v1/jobs/{id}/restart", jobs.Restart)
+	mux.HandleFunc("POST /api/v1/jobs/{id}/watch", jobs.Watch)
 
 	mux.HandleFunc("GET /api/v1/plugins", plugins.List)
 	mux.HandleFunc("POST /api/v1/plugins", plugins.Install)

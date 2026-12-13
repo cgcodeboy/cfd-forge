@@ -93,6 +93,25 @@ func (h *JobHandler) Cancel(w http.ResponseWriter, r *http.Request) {
 	h.transition(w, r, h.service.Cancel)
 }
 
+// Watch starts an early-stop monitor for a job. The monitor cancels the job
+// when its residual falls to stop_below.
+func (h *JobHandler) Watch(w http.ResponseWriter, r *http.Request) {
+	raw := r.URL.Query().Get("stop_below")
+	threshold, err := strconv.ParseFloat(raw, 64)
+	if err != nil || threshold <= 0 {
+		response.Error(w, http.StatusBadRequest, "E_INVALID", "stop_below must be positive")
+		return
+	}
+	tenantID := middleware.TenantFrom(r.Context())
+	jobID := r.PathValue("id")
+	go func() {
+		_, _ = h.service.Watch(context.Background(), tenantID, jobID, threshold, 100*time.Millisecond, time.Minute)
+	}()
+	response.JSON(w, http.StatusAccepted, map[string]any{
+		"status": "watching", "job_id": jobID, "stop_below": threshold,
+	})
+}
+
 // Restart creates a new job from a terminal one.
 func (h *JobHandler) Restart(w http.ResponseWriter, r *http.Request) {
 	item, err := h.service.Restart(r.Context(), middleware.TenantFrom(r.Context()), r.PathValue("id"))

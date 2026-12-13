@@ -245,6 +245,10 @@ func TestSimulationAndJobHTTPFlow(t *testing.T) {
 	if !strings.Contains(events.Body.String(), "event: done") {
 		t.Fatalf("job events body = %s", events.Body.String())
 	}
+	watch := doRequest(t, handler, http.MethodPost, "/api/v1/jobs/"+createdJob.ID+"/watch?stop_below=2", nil)
+	if watch.Code != http.StatusAccepted {
+		t.Fatalf("job watch status = %d body=%s", watch.Code, watch.Body.String())
+	}
 	alertEvents := doRequest(t, handler, http.MethodGet, "/api/v1/jobs/"+createdJob.ID+"/events?alert_below=2", nil)
 	if alertEvents.Code != http.StatusOK || !strings.Contains(alertEvents.Body.String(), "event: alert") {
 		t.Fatalf("job alert events = %d %s", alertEvents.Code, alertEvents.Body.String())

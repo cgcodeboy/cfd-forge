@@ -105,7 +105,7 @@
 | Case Manager | 保存/加载/版本/重启 | Case 创建/更新/版本历史 API；无检查点重启 | PARTIAL |
 | Solver Driver | 外循环/重启/模式 | Job 继承 Case；无通用外循环 | PARTIAL |
 | Parametric Engine | DOE→求解→优化闭环 | 扫描+DOE/NM 单元 | PARTIAL |
-| Monitor Bus | 探针/告警/早停 | SSE 快照 + `alert_below` 告警；无早停 | PARTIAL |
+| Monitor Bus | 探针/告警/早停 | SSE 快照 + `alert_below` 告警 + `watch` 自动取消 | PASS（参考） |
 | DOE/LHS/Nelder-Mead | 采样/优化正确 | `coupling_test` | PASS |
 | MMS/Richardson/GCI | 代码验证 | `infra_test` | PASS |
 | Checkpoint | 二进制场往返 | `infra_test` | PASS |
@@ -141,6 +141,7 @@
 - `engine/tests/req_transition.cpp`：γ-Reθ 应变响应。
 - `engine/tests/spec_plugin_energy.cpp`：源项插件进入能量方程。
 - `engine/tests/spec_plugin_reacting.cpp`：源项插件进入反应能量方程。
+- `POST /jobs/{id}/watch?stop_below=`：残差阈值早停。
 - `engine/tests/req_simple_ghia.cpp`：Ghia Re=100 基准诊断，当前为已知失败（CTest WILL_FAIL）。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。
 - 这些用例发现并修复了：
