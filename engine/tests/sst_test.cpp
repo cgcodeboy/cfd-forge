@@ -23,5 +23,17 @@ int main() {
         if (!std::isfinite(k[i]) || k[i] <= 0.0) return 2;
         if (!std::isfinite(omega[i]) || omega[i] <= 0.0) return 3;
     }
+
+    // Homogeneous decaying turbulence: k and omega must stay positive and k
+    // must decrease when there is no mean strain.
+    std::vector<double> decay_k(count, 1.0), decay_omega(count, 10.0);
+    std::vector<double> zero(count, 0.0);
+    SSTOptions decay_options;
+    decay_options.max_iterations = 30;
+    decay_options.relaxation = 0.3;
+    const auto decay = solve_sst(mesh, zero, zero, decay_k, decay_omega, decay_options);
+    if (decay.iterations <= 0) return 4;
+    if (decay_k[0] <= 0.0 || decay_omega[0] <= 0.0) return 5;
+    if (decay_k[0] >= 1.0) return 6;
     return 0;
 }

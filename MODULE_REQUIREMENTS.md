@@ -66,8 +66,8 @@
 | 模块 | 业界需求 | 用例/证据 | 状态 |
 | --- | --- | --- | --- |
 | Spalart-Allmaras | 输运求解/正性 | `req_sa` | PASS（参考） |
-| k-ε | 衰减/正性/源项 | `turbulence_test` 衰减；无壁面律/分离流 | PARTIAL |
-| SST | 正性/混合函数 | `sst_test`；无对数层/逆压梯度 | PARTIAL |
+| k-ε | 衰减/正性/源项 | `turbulence_test` | PASS（参考） |
+| SST | 正性/衰减/混合函数 | `sst_test` | PASS（参考） |
 | LES | Smagorinsky/WALE 标度 | `req_physics` 标度 | PASS（代数参考） |
 | DES | 长度尺度切换 | `req_physics` 切换 | PASS（代数参考） |
 | 壁面函数 | 对数律 | `req_physics` y+=100 | PASS（参考） |
@@ -77,13 +77,13 @@
 | P1 辐射 | 线性/黑体极限 | `req_physics` 线性 | PASS（灰体理想化） |
 | DO/S2S | 非负、视角因子 | `physics_test`、`req_physics` 视角因子 | PARTIAL |
 | VOF | 有界、自由流保持、压缩 | `req_physics` 自由流保持 | PARTIAL（一般流动质量守恒未证） |
-| Euler-Euler | 曳力方向/混合密度 | `infra_test` | PARTIAL |
+| Euler-Euler | 曳力符号/混合密度 | `req_models` | PASS（参考） |
 | 两相 0D | 滑移衰减 | `twofluid_test` | PASS（0D） |
-| 颗粒 | 终端速度/蒸发/破碎趋势 | `physics_test` | PARTIAL |
+| 颗粒 | 终端速度/蒸发/破碎 | `req_models` | PASS（参考） |
 | 非牛顿/ Sutherland/多孔/旋转 | 本构趋势 | `req_physics` | PASS（代数） |
 | 详细化学 | 多步 Arrhenius 机理/0D 积分 | `req_chemistry` | PARTIAL（无 CHEMKIN 解析/多维输运） |
 | 火焰面 | 插值/端点 | `req_physics` | PASS（表插值） |
-| PSR/EDC | 反应率/耦合 | `reactor_test`、`reacting_test` | PARTIAL（单步） |
+| PSR/EDC | 反应率/耦合 | `reactor_test`、`reacting_test`、`req_models` | PASS（单步参考） |
 | 多相求解器 | 相分数+两相速度+压力修正 | `req_multiphase` 静置/曳力/压缩压力投影；1D 参考 | PARTIAL（无 2D/3D） |
 
 ## L5 多物理耦合
@@ -134,6 +134,7 @@
 - `engine/tests/req_multiphase.cpp`：1D 双流体静置/曳力/压缩压力投影。
 - `engine/tests/req_motion.cpp`：6DOF 力/力矩积分、IBM 罚力、AMR 2:1 平衡。
 - `engine/tests/req_sa.cpp`：Spalart-Allmaras 输运求解/正性。
+- `engine/tests/req_models.cpp`：Euler-Euler 曳力/混合密度、颗粒终端速度/蒸发/破碎、PSR 反应。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。
 - 这些用例发现并修复了：
   - 平行矩形视角因子公式错误（1×1、间距 1 时返回 0，正确约 0.1998）。

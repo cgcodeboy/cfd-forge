@@ -291,3 +291,8 @@ add_executable(cfdforge_req_sa_test req_sa.cpp)
 target_link_libraries(cfdforge_req_sa_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_req_sa_test PRIVATE cxx_std_17)
 add_test(NAME req_sa COMMAND cfdforge_req_sa_test)
+
+add_executable(cfdforge_req_models_test req_models.cpp)
+target_link_libraries(cfdforge_req_models_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_models_test PRIVATE cxx_std_17)
+add_test(NAME req_models COMMAND cfdforge_req_models_test)
