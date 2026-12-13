@@ -158,7 +158,7 @@
 | 模型热导率注入 energy/reacting | ✅ | `engine/apps/engine/main.cpp` |
 | 模型有效粘性注入 flow | 🟡 | 以代表应变取值，未逐单元调用 |
 | 源项插件参与所有物理 | 🟡 | 当前只在扩散核使用 |
-| 插件签名/`.cfpkg` 打包 | ⬜ | 未实现 |
+| 插件签名/`.cfpkg` 打包 | ✅ | `internal/application/plugin/package.go`；Ed25519 + SHA-256 |
 
 ## 测试基线
 

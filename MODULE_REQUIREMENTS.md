@@ -115,7 +115,7 @@
 | 插件 ABI/加载 | 源项/模型可加载且源项改变解 | `plugin_loader`、`spec_plugin_effect` | PASS |
 | 源项参与所有物理 | 通用源项 | 仅扩散核验证 | PARTIAL |
 | 模型粘性逐单元 | 物理模型注入 | 仅代表值 | PARTIAL |
-| 插件签名/打包 | 供应链安全 | 无实现 | GAP |
+| 插件签名/打包 | 供应链安全 | `plugin/package.go` Ed25519 签名 + SHA-256 + `.cfpkg` 往返 | PASS（参考） |
 
 ## 本轮新增需求测试
 
