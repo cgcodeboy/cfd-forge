@@ -8,6 +8,7 @@ namespace cfdforge::algorithms {
 
 struct VofOptions {
     double compression = 0.0;  // interface-compression coefficient in [0,1]
+    bool closed_boundaries = false;  // zero normal flux at domain boundaries
 };
 
 // Bounded VOF advection. With compression > 0, an interface-compression

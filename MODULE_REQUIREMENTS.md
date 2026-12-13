@@ -76,7 +76,7 @@
 | 能量 | 导热解析、Robin | `energy_test` + `req_fvm` | PASS |
 | P1 辐射 | 线性/黑体极限 | `req_physics` 线性 | PASS（灰体理想化） |
 | DO/S2S | 非负、视角因子、灰体交换 | `req_radiation` | PASS（参考） |
-| VOF | 有界、自由流保持、压缩 | `req_physics` 自由流保持 | PARTIAL（一般流动质量守恒未证） |
+| VOF | 有界、自由流保持、闭合域守恒、压缩 | `req_physics` 共享面通量守恒 | PASS（参考） |
 | Euler-Euler | 曳力符号/混合密度 | `req_models` | PASS（参考） |
 | 两相 0D | 滑移衰减 | `twofluid_test` | PASS（0D） |
 | 颗粒 | 终端速度/蒸发/破碎 | `req_models` | PASS（参考） |

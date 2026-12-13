@@ -114,3 +114,32 @@ int main() {
     if (final_slip >= initial_slip || final_slip < 0.0) return 17;
     return 0;
 }
+
+namespace {
+double alpha_sum(const std::vector<double>& values) {
+    double sum = 0.0;
+    for (double value : values) sum += value;
+    return sum;
+}
+}  // namespace
+
+int test_vof_conservation() {
+    const StructuredMesh2D mesh(12, 8);
+    const std::size_t count = static_cast<std::size_t>(mesh.cell_count());
+    std::vector<double> alpha(count, 0.0), u(count, 0.2), v(count, 0.0);
+    for (int j = 0; j < mesh.ny; ++j) {
+        for (int i = 0; i < mesh.nx; ++i) {
+            alpha[static_cast<std::size_t>(mesh.index(i, j))] = i < mesh.nx / 2 ? 1.0 : 0.0;
+        }
+    }
+    VofOptions options;
+    options.closed_boundaries = true;
+    const double before = alpha_sum(alpha);
+    const auto after = vof_advect(mesh, alpha, u, v, 0.01, options);
+    const double after_sum = alpha_sum(after);
+    if (std::abs(after_sum - before) > 1e-10) return 30;
+    for (double value : after) if (value < -1e-12 || value > 1.0 + 1e-12) return 31;
+    const int vof_status = test_vof_conservation();
+    if (vof_status != 0) return vof_status;
+    return 0;
+}
