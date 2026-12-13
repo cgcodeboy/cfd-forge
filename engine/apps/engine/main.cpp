@@ -10,6 +10,7 @@
 #include "algorithms/combustion/reacting.hpp"
 #include "algorithms/compressible/euler1d.hpp"
 #include "algorithms/heat/energy.hpp"
+#include "algorithms/io/checkpoint.hpp"
 #include "algorithms/flow/projection.hpp"
 #include "algorithms/flow/simple.hpp"
 #include "algorithms/turbulence/k_epsilon.hpp"
@@ -138,6 +139,22 @@ int run_flow(const Arguments& arguments, const cfdforge_model_v1* model) {
         if (model != nullptr && model->effective_viscosity != nullptr) {
             options.viscosity = std::max(1e-12, model->effective_viscosity(1.0, arguments.viscosity, 1.0, 1.0, 1.0));
         }
+        if (!config.restart_path.empty()) {
+            std::vector<cfdforge::algorithms::FieldSnapshot> snapshots;
+            if (!cfdforge::algorithms::read_checkpoint(config.restart_path, snapshots) || snapshots.size() != 3) {
+                std::cerr << "restart_error cannot read projection checkpoint\n";
+                return 2;
+            }
+            if (snapshots[0].values.size() != state.u.size() ||
+                snapshots[1].values.size() != state.v.size() ||
+                snapshots[2].values.size() != state.p.size()) {
+                std::cerr << "restart_error projection checkpoint dimensions\n";
+                return 2;
+            }
+            state.u = snapshots[0].values;
+            state.v = snapshots[1].values;
+            state.p = snapshots[2].values;
+        }
         int iterations = 0;
         double residual = 0.0;
         for (int iteration = 1; iteration <= config.max_iterations; ++iteration) {
@@ -148,6 +165,19 @@ int run_flow(const Arguments& arguments, const cfdforge_model_v1* model) {
             if (residual <= config.tolerance) break;
         }
         write_flow_summary(config.output_dir, config.job_id, arguments.mode, iterations, residual);
+        if (!config.output_dir.empty()) {
+            std::filesystem::create_directories(config.output_dir);
+            std::vector<cfdforge::algorithms::FieldSnapshot> snapshots = {
+                {"u", mesh.nx, mesh.ny, state.u},
+                {"v", mesh.nx, mesh.ny, state.v},
+                {"p", mesh.nx, mesh.ny, state.p},
+            };
+            if (!cfdforge::algorithms::write_checkpoint(
+                    (std::filesystem::path(config.output_dir) / "checkpoint.bin").string(), snapshots)) {
+                std::cerr << "checkpoint_error cannot write projection checkpoint\n";
+                return 2;
+            }
+        }
         std::cout << "done iterations " << iterations << " residual " << residual << '\n';
         return residual <= config.tolerance ? 0 : 1;
     }

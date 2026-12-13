@@ -357,3 +357,11 @@ add_executable(cfdforge_spec_restart_simple_test spec_restart_simple.cpp)
 target_link_libraries(cfdforge_spec_restart_simple_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_spec_restart_simple_test PRIVATE cxx_std_17)
 add_test(NAME spec_restart_simple COMMAND cfdforge_spec_restart_simple_test)
+
+add_test(NAME engine_projection_restart_a COMMAND $<TARGET_FILE:cfdforge_engine>
+    --mode projection --nx 8 --ny 8 --max-iter 10 --tol 1e-4 --output ${CMAKE_CURRENT_BINARY_DIR}/engine-projection-restart)
+add_test(NAME engine_projection_restart_b COMMAND $<TARGET_FILE:cfdforge_engine>
+    --mode projection --nx 8 --ny 8 --max-iter 3 --tol 1e-4
+    --restart ${CMAKE_CURRENT_BINARY_DIR}/engine-projection-restart/checkpoint.bin
+    --output ${CMAKE_CURRENT_BINARY_DIR}/engine-projection-restart-b)
+set_tests_properties(engine_projection_restart_b PROPERTIES DEPENDS engine_projection_restart_a)

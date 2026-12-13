@@ -44,8 +44,8 @@
 ### C. Case restart 只对 diffusion 生效
 
 - 场景：`POST /jobs/{id}/restart`。
-- 现在 diffusion、energy、simple 会写 `checkpoint.bin`，runner 通过 `--restart` 续算。
-- projection/turbulence/reacting 还没有 checkpoint/restart，仍不满足全模式工业重启。
+- 现在 diffusion、energy、simple、projection 会写 `checkpoint.bin`，runner 通过 `--restart` 续算。
+- turbulence/reacting 还没有 checkpoint/restart，仍不满足全模式工业重启。
 
 ### D. GPU 后端仍缺失
 
