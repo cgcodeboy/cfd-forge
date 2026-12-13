@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/cgcodeboy/cfd-forge/api"
@@ -83,6 +84,14 @@ func TestSimulationAndJobHTTPFlow(t *testing.T) {
 	cancelled := doRequest(t, handler, http.MethodPost, "/api/v1/jobs/"+createdJob.ID+"/cancel", nil)
 	if cancelled.Code != http.StatusOK {
 		t.Fatalf("cancel job status = %d body=%s", cancelled.Code, cancelled.Body.String())
+	}
+
+	events := doRequest(t, handler, http.MethodGet, "/api/v1/jobs/"+createdJob.ID+"/events", nil)
+	if events.Code != http.StatusOK {
+		t.Fatalf("job events status = %d", events.Code)
+	}
+	if !strings.Contains(events.Body.String(), "event: done") {
+		t.Fatalf("job events body = %s", events.Body.String())
 	}
 
 	deleted := doRequest(t, handler, http.MethodDelete, "/api/v1/simulations/"+sim.ID, nil)

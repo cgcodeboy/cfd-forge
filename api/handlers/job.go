@@ -2,9 +2,12 @@ package handlers
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/cgcodeboy/cfd-forge/api/dto"
 	"github.com/cgcodeboy/cfd-forge/api/middleware"
@@ -101,6 +104,51 @@ func validJobStatus(status domainjob.Status) bool {
 		return true
 	default:
 		return false
+	}
+}
+
+// Events streams job snapshots as server-sent events until the job reaches a
+// terminal state or the client disconnects.
+func (h *JobHandler) Events(w http.ResponseWriter, r *http.Request) {
+	flusher, ok := w.(http.Flusher)
+	if !ok {
+		response.Error(w, http.StatusInternalServerError, "E_STREAM", "streaming is not supported")
+		return
+	}
+	tenantID := middleware.TenantFrom(r.Context())
+	jobID := r.PathValue("id")
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("Connection", "keep-alive")
+	w.WriteHeader(http.StatusOK)
+	flusher.Flush()
+
+	ticker := time.NewTicker(300 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		item, err := h.service.Get(r.Context(), tenantID, jobID)
+		if err != nil {
+			payload, _ := json.Marshal(map[string]string{"error": err.Error()})
+			_, _ = fmt.Fprintf(w, "event: error\ndata: %s\n\n", payload)
+			flusher.Flush()
+			return
+		}
+		payload, err := json.Marshal(dto.NewJobResponse(item))
+		if err != nil {
+			return
+		}
+		_, _ = fmt.Fprintf(w, "event: job\ndata: %s\n\n", payload)
+		flusher.Flush()
+		if item.Status.IsTerminal() {
+			_, _ = fmt.Fprint(w, "event: done\ndata: {}\n\n")
+			flusher.Flush()
+			return
+		}
+		select {
+		case <-r.Context().Done():
+			return
+		case <-ticker.C:
+		}
 	}
 }
 
