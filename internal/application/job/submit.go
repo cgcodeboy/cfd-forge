@@ -12,6 +12,7 @@ type SubmitInput struct {
 	MaxIterations int
 	Tolerance     float64
 	Mode          string
+	DependsOn     string
 }
 
 // Submit creates a queued job for a simulation in the tenant.
@@ -41,6 +42,7 @@ func (s *Service) Submit(ctx context.Context, tenantID, simulationID string, inp
 		if err != nil {
 			return err
 		}
+		j.DependsOn = input.DependsOn
 		if err := repos.Jobs.Create(ctx, j); err != nil {
 			return err
 		}

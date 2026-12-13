@@ -83,6 +83,9 @@ func (r *ProcessRunner) tick(ctx context.Context) {
 		return
 	}
 	for _, j := range active {
+		if !dependencyReady(ctx, r.jobs, j) {
+			continue
+		}
 		if j.Status == job.StatusPaused {
 			continue
 		}

@@ -28,6 +28,7 @@ type JobResponse struct {
 	Message        string     `json:"message,omitempty"`
 	Logs           []string   `json:"logs,omitempty"`
 	RestartOf      string     `json:"restart_of,omitempty"`
+	DependsOn      string     `json:"depends_on,omitempty"`
 	CreatedAt      time.Time  `json:"created_at"`
 	UpdatedAt      time.Time  `json:"updated_at"`
 	StartedAt      *time.Time `json:"started_at,omitempty"`
@@ -51,6 +52,7 @@ func NewJobResponse(j *job.Job) JobResponse {
 		Message:        j.Message,
 		Logs:           j.Logs,
 		RestartOf:      j.RestartOf,
+		DependsOn:      j.DependsOn,
 		CreatedAt:      j.CreatedAt,
 		UpdatedAt:      j.UpdatedAt,
 		StartedAt:      timeOrNil(j.StartedAt),

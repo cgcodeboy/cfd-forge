@@ -274,10 +274,14 @@ func TestJobHandlerRunSequence(t *testing.T) {
 		t.Fatalf("run sequence = %d %s", recorder.Code, recorder.Body.String())
 	}
 	var jobs []struct {
-		Mode string `json:"mode"`
+		Mode      string `json:"mode"`
+		DependsOn string `json:"depends_on"`
 	}
 	decodeHandlerBody(t, recorder, &jobs)
 	if len(jobs) != 2 || jobs[0].Mode != "projection" || jobs[1].Mode != "energy" {
 		t.Fatalf("unexpected sequence: %+v", jobs)
+	}
+	if jobs[0].DependsOn != "" || jobs[1].DependsOn == "" {
+		t.Fatalf("sequence dependency = %+v", jobs)
 	}
 }

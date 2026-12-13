@@ -50,6 +50,9 @@ func (r *SimulatedRunner) tick(ctx context.Context) {
 	}
 	now := time.Now().UTC()
 	for _, j := range active {
+		if !dependencyReady(ctx, r.jobs, j) {
+			continue
+		}
 		expected := j.Status
 		switch j.Status {
 		case job.StatusQueued:

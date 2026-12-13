@@ -62,6 +62,7 @@ type Job struct {
 	Message        string
 	Logs           []string
 	RestartOf      string
+	DependsOn      string
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
 	StartedAt      time.Time

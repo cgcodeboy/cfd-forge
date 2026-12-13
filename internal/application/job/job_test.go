@@ -100,3 +100,19 @@ func TestWatchCancelsBelowThreshold(t *testing.T) {
 		t.Fatalf("watched status = %s", watched.Status)
 	}
 }
+
+func TestSubmitSequenceCreatesDependencyChain(t *testing.T) {
+	service, simulationID := setup(t)
+	jobs, err := service.SubmitSequence(context.Background(), "t-aero", simulationID, []SequenceStep{
+		{Mode: "projection"}, {Mode: "energy"}, {Mode: "reacting"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(jobs) != 3 {
+		t.Fatalf("sequence length = %d", len(jobs))
+	}
+	if jobs[0].DependsOn != "" || jobs[1].DependsOn != jobs[0].ID || jobs[2].DependsOn != jobs[1].ID {
+		t.Fatalf("dependency chain = %q %q %q", jobs[0].DependsOn, jobs[1].DependsOn, jobs[2].DependsOn)
+	}
+}

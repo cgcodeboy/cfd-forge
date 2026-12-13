@@ -103,7 +103,7 @@
 | --- | --- | --- | --- |
 | 行业包 | 风洞/旋转/搅拌/燃烧流程 | 元数据、Case/KPI/报告模板、`POST /industry-packages/{id}/run` 建 Case+Job | PARTIAL（无行业基准/实验对标） |
 | Case Manager | 保存/加载/版本/重启 | Case 版本历史 + diffusion/energy/simple/projection/turbulence/reacting checkpoint | PASS（参考） |
-| Solver Driver | 多模式序列提交/重启/模式 | `POST /simulations/{id}/run-sequence`；无严格顺序执行 | PARTIAL |
+| Solver Driver | 多模式序列 + depends_on 严格顺序 | `run-sequence` + Job 依赖 + runner gate | PASS（参考） |
 | Parametric Engine | DOE→求解→优化闭环 | 扫描+DOE/NM 单元 | PARTIAL |
 | Monitor Bus | 探针/告警/早停 | SSE 快照 + `alert_below` 告警 + `watch` 自动取消 | PASS（参考） |
 | DOE/LHS/Nelder-Mead | 采样/优化正确 | `coupling_test` | PASS |

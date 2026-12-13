@@ -25,14 +25,17 @@ func (s *Service) SubmitSequence(ctx context.Context, tenantID, simulationID str
 		return nil, ErrEmptySequence
 	}
 	jobs := make([]*domainjob.Job, 0, len(steps))
+	previous := ""
 	for _, step := range steps {
 		job, err := s.Submit(ctx, tenantID, simulationID, SubmitInput{
 			MaxIterations: step.MaxIterations, Tolerance: step.Tolerance, Mode: step.Mode,
+			DependsOn: previous,
 		})
 		if err != nil {
 			return nil, err
 		}
 		jobs = append(jobs, job)
+		previous = job.ID
 	}
 	return jobs, nil
 }

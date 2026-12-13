@@ -169,3 +169,60 @@ func TestSimulatedRunnerStopsOnContext(t *testing.T) {
 		t.Fatal("runner did not stop")
 	}
 }
+
+func TestSimulatedRunnerHonorsDependency(t *testing.T) {
+	repos, _ := testutil.OpenDB(t)
+	parent, _ := domainjob.New("t-aero", "sim", "wing", 6, 1e-6, "diffusion")
+	parent.CreatedAt = time.Now().UTC().Add(-2 * tickInterval)
+	parent.UpdatedAt = parent.CreatedAt
+	if err := repos.Jobs.Create(context.Background(), parent); err != nil {
+		t.Fatal(err)
+	}
+	child, _ := domainjob.New("t-aero", "sim", "wing", 6, 1e-6, "energy")
+	child.DependsOn = parent.ID
+	child.CreatedAt = time.Now().UTC().Add(-2 * tickInterval)
+	child.UpdatedAt = child.CreatedAt
+	if err := repos.Jobs.Create(context.Background(), child); err != nil {
+		t.Fatal(err)
+	}
+	runner := NewSimulatedRunner(repos.Jobs, testLogger())
+	runner.tick(context.Background())
+	got, _ := repos.Jobs.GetByID(context.Background(), "t-aero", child.ID)
+	if got.Status != domainjob.StatusQueued {
+		t.Fatalf("dependent job launched before parent: %s", got.Status)
+	}
+	// Finish the parent and tick again; the child may now advance.
+	stored, err := repos.Jobs.GetByID(context.Background(), "t-aero", parent.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stored.Status == domainjob.StatusQueued {
+		expected := stored.Status
+		if err := stored.MarkStaging(time.Now().UTC()); err != nil {
+			t.Fatal(err)
+		}
+		if err := repos.Jobs.Update(context.Background(), stored, expected); err != nil {
+			t.Fatal(err)
+		}
+	}
+	expected := stored.Status
+	if err := stored.MarkRunning(time.Now().UTC()); err != nil {
+		t.Fatal(err)
+	}
+	if err := repos.Jobs.Update(context.Background(), stored, expected); err != nil {
+		t.Fatal(err)
+	}
+	expected = stored.Status
+	stored.Iterations = stored.MaxIterations
+	if err := stored.Finish(time.Now().UTC()); err != nil {
+		t.Fatal(err)
+	}
+	if err := repos.Jobs.Update(context.Background(), stored, expected); err != nil {
+		t.Fatal(err)
+	}
+	runner.tick(context.Background())
+	got, _ = repos.Jobs.GetByID(context.Background(), "t-aero", child.ID)
+	if got.Status == domainjob.StatusQueued {
+		t.Fatalf("dependent job did not advance after parent terminal")
+	}
+}
