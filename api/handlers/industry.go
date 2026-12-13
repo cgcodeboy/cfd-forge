@@ -22,6 +22,20 @@ func (h *IndustryHandler) List(w http.ResponseWriter, r *http.Request) {
 	response.JSON(w, http.StatusOK, dto.NewIndustryPackageResponses(h.registry.List()))
 }
 
+// ReportTemplate returns the package-specific Markdown report skeleton.
+func (h *IndustryHandler) ReportTemplate(w http.ResponseWriter, r *http.Request) {
+	pkg, err := h.registry.Get(r.PathValue("id"))
+	if err != nil {
+		response.Error(w, http.StatusNotFound, "E_NOT_FOUND", "industry package not found")
+		return
+	}
+	template := industry.BuildReportTemplate(pkg)
+	response.JSON(w, http.StatusOK, dto.ReportTemplateResponse{
+		Title:    template.Title,
+		Markdown: template.Markdown,
+	})
+}
+
 // Evaluate computes package KPIs from a generic request body.
 func (h *IndustryHandler) Evaluate(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")

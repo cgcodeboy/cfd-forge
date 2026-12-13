@@ -75,6 +75,13 @@ func TestSimulationAndJobHTTPFlow(t *testing.T) {
 	if kpiBody.KPIs["cd"] != 2.0 || kpiBody.KPIs["cl"] != 4.0 {
 		t.Fatalf("unexpected aero KPIs: %+v", kpiBody.KPIs)
 	}
+	report := doRequest(t, handler, http.MethodGet, "/api/v1/industry-packages/external_aero/report-template", nil)
+	if report.Code != http.StatusOK {
+		t.Fatalf("industry report status = %d body=%s", report.Code, report.Body.String())
+	}
+	if !strings.Contains(report.Body.String(), "行业报告模板") {
+		t.Fatalf("industry report body = %s", report.Body.String())
+	}
 
 	presetCreated := doRequest(t, handler, http.MethodPost, "/api/v1/simulations", map[string]any{
 		"name": "preset_test", "pack": "外流气动", "mesh": "0.1M hex", "cores": 8, "backend": "CPU",
