@@ -140,6 +140,7 @@
 - `engine/tests/req_convection.cpp`：Upwind/Central/QUICK/MUSCL 线性场面值。
 - `engine/tests/req_transition.cpp`：γ-Reθ 应变响应。
 - `engine/tests/spec_plugin_energy.cpp`：源项插件进入能量方程。
+- `engine/tests/spec_plugin_reacting.cpp`：源项插件进入反应能量方程。
 - `engine/tests/req_simple_ghia.cpp`：Ghia Re=100 基准诊断，当前为已知失败（CTest WILL_FAIL）。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。
 - 这些用例发现并修复了：
