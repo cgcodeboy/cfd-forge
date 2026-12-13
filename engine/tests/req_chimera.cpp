@@ -57,6 +57,15 @@ int main() {
     ChimeraBlock2D second_component{StructuredMesh2D(4, 4, 0.4, 0.4), {}, {}};
     second_component.active.assign(static_cast<std::size_t>(second_component.mesh.cell_count()), 1.0);
     second_component.field.assign(static_cast<std::size_t>(second_component.mesh.cell_count()), 3.0);
+    ChimeraBlock2D regenerated{StructuredMesh2D(6, 6, 0.6, 0.6), {}, {}};
+    regenerated.field.assign(static_cast<std::size_t>(regenerated.mesh.cell_count()), 2.0);
+    update_circular_hole(regenerated, 0.3, 0.3, 0.15);
+    const int local_center = regenerated.mesh.index(3, 3);
+    if (regenerated.active[static_cast<std::size_t>(local_center)] != 0.0) return 14;
+    regenerated.offset_x = 0.2;
+    update_circular_hole(regenerated, 0.3, 0.3, 0.15);
+    if (regenerated.active[static_cast<std::size_t>(local_center)] != 1.0) return 15;
+
     const auto multi = assemble_chimera_blocks(background, {component, second_component});
     if (multi.interpolated_cells <= result.interpolated_cells) return 12;
     const int second_region = background.mesh.index(1, 1);

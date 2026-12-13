@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <array>
+#include <cstring>
+#include <fstream>
 #include <cmath>
 #include <map>
 #include <tuple>
@@ -42,6 +44,34 @@ TriangleKey triangle_key(const Triangle& triangle, double tolerance) {
 }
 
 }  // namespace
+
+bool read_binary_stl(const std::string& path, std::vector<Triangle>& triangles) {
+    std::ifstream input(path, std::ios::binary);
+    if (!input) return false;
+    std::array<char, 80> header{};
+    std::array<unsigned char, 4> count_bytes{};
+    if (!input.read(header.data(), static_cast<std::streamsize>(header.size()))) return false;
+    if (!input.read(reinterpret_cast<char*>(count_bytes.data()), 4)) return false;
+    const std::uint32_t count = static_cast<std::uint32_t>(count_bytes[0]) |
+                                (static_cast<std::uint32_t>(count_bytes[1]) << 8) |
+                                (static_cast<std::uint32_t>(count_bytes[2]) << 16) |
+                                (static_cast<std::uint32_t>(count_bytes[3]) << 24);
+    if (count == 0 || count > 10000000) return false;
+    triangles.clear();
+    triangles.reserve(count);
+    for (std::uint32_t index = 0; index < count; ++index) {
+        std::array<float, 12> record{};  // normal + 3 vertices
+        std::array<unsigned char, 2> attribute{};
+        if (!input.read(reinterpret_cast<char*>(record.data()), static_cast<std::streamsize>(record.size() * sizeof(float)))) return false;
+        if (!input.read(reinterpret_cast<char*>(attribute.data()), 2)) return false;
+        Triangle triangle;
+        triangle.a = {record[3], record[4], record[5]};
+        triangle.b = {record[6], record[7], record[8]};
+        triangle.c = {record[9], record[10], record[11]};
+        triangles.push_back(triangle);
+    }
+    return true;
+}
 
 int weld_triangle_vertices(std::vector<Triangle>& triangles, double tolerance) {
     const double scale = 1.0 / std::max(tolerance, 1e-12);

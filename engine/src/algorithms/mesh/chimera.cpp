@@ -44,6 +44,22 @@ ChimeraResult assemble_chimera(const ChimeraBlock2D& background,
     return result;
 }
 
+void update_circular_hole(ChimeraBlock2D& component,
+                          double body_x, double body_y, double radius) {
+    const double local_x = body_x - component.offset_x;
+    const double local_y = body_y - component.offset_y;
+    const std::size_t count = static_cast<std::size_t>(component.mesh.cell_count());
+    if (component.active.size() != count) component.active.assign(count, 1.0);
+    for (int j = 0; j < component.mesh.ny; ++j) {
+        for (int i = 0; i < component.mesh.nx; ++i) {
+            const double dx = component.mesh.x_center(i) - local_x;
+            const double dy = component.mesh.y_center(j) - local_y;
+            component.active[static_cast<std::size_t>(component.mesh.index(i, j))] =
+                (dx * dx + dy * dy <= radius * radius) ? 0.0 : 1.0;
+        }
+    }
+}
+
 ChimeraResult assemble_chimera_blocks(const ChimeraBlock2D& background,
                                       const std::vector<ChimeraBlock2D>& components) {
     ChimeraResult result;

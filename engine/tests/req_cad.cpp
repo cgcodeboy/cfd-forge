@@ -1,4 +1,6 @@
 #include <cmath>
+#include <cstring>
+#include <fstream>
 #include <vector>
 
 #include "algorithms/mesh/boundary_layer.hpp"
@@ -29,6 +31,23 @@ int main() {
     if (curve.x.size() != 18) return 11;
     if (std::abs(curve.y[0]) > 1e-12) return 12;
     if (std::abs(curve.y[5] - 0.1) > 1e-12) return 13;
+
+    const auto stl_path = std::filesystem::temp_directory_path() / "cfdforge-one-triangle.stl";
+    {
+        std::ofstream stl(stl_path, std::ios::binary);
+        const char header[80] = {};
+        stl.write(header, 80);
+        const unsigned char count[4] = {1, 0, 0, 0};
+        stl.write(reinterpret_cast<const char*>(count), 4);
+        const float record[12] = {0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0};
+        stl.write(reinterpret_cast<const char*>(record), sizeof(record));
+        const unsigned char attribute[2] = {0, 0};
+        stl.write(reinterpret_cast<const char*>(attribute), 2);
+    }
+    std::vector<Triangle> imported;
+    if (!read_binary_stl(stl_path.string(), imported) || imported.size() != 1) return 14;
+    if (std::abs(imported[0].b.x - 1.0) > 1e-12) return 15;
+    std::filesystem::remove(stl_path);
 
     const auto layer = generate_flat_plate_layer(1.0, 0.2, 4, 8, 0.001, 1.2);
     if (layer.nx != 4 || layer.ny != 8) return 4;

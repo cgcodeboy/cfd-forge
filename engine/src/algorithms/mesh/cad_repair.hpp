@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <vector>
 
 namespace cfdforge::algorithms {
@@ -26,6 +27,9 @@ struct RepairReport {
 // duplicate triangles. It is intentionally not a full B-Rep healing kernel.
 RepairReport repair_triangle_soup(std::vector<Triangle>& triangles,
                                   double area_tolerance = 1e-12);
+
+// Reads a binary STL triangle soup, preserving triangle order.
+bool read_binary_stl(const std::string& path, std::vector<Triangle>& triangles);
 
 // Welds near-duplicate vertices within a triangle soup.
 int weld_triangle_vertices(std::vector<Triangle>& triangles, double tolerance = 1e-9);

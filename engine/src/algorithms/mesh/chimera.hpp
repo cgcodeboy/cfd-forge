@@ -37,4 +37,9 @@ ChimeraResult advance_chimera(const ChimeraBlock2D& background,
 ChimeraResult assemble_chimera_blocks(const ChimeraBlock2D& background,
                                       const std::vector<ChimeraBlock2D>& components);
 
+// Rebuilds the component hole mask from a body position expressed in
+// background coordinates.
+void update_circular_hole(ChimeraBlock2D& component,
+                          double body_x, double body_y, double radius);
+
 }  // namespace cfdforge::algorithms
