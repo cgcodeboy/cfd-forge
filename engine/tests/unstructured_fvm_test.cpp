@@ -17,6 +17,10 @@ int main() {
     UnstructuredFVM fvm(mesh);
     if (fvm.face_count() != 5 || fvm.boundary_face_count() != 4) return 1;
 
+    const std::vector<double> density(2, 1.0), u(2, 1.0), v(2, 0.0);
+    const auto convection = assemble_unstructured_convection(fvm, density, u, v);
+    if (convection.rows != 2 || convection.cols != 2) return 4;
+
     const std::vector<double> conductivity(2, 1.0);
     const std::vector<double> dirichlet(2, 0.0);
     const std::vector<double> source(2, 1.0);

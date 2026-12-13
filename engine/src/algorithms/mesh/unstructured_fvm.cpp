@@ -51,6 +51,53 @@ int UnstructuredFVM::boundary_face_count() const {
     return count;
 }
 
+linalg::CsrMatrix assemble_unstructured_convection(
+    const UnstructuredFVM& fvm,
+    const std::vector<double>& density,
+    const std::vector<double>& u,
+    const std::vector<double>& v) {
+    const auto& mesh = fvm.mesh();
+    const int cells = mesh.cell_count();
+    if (density.size() != static_cast<std::size_t>(cells) ||
+        u.size() != static_cast<std::size_t>(cells) ||
+        v.size() != static_cast<std::size_t>(cells)) {
+        throw std::invalid_argument("convection field sizes do not match mesh");
+    }
+    std::vector<linalg::Triplet> triplets;
+    for (const auto& face : fvm.faces()) {
+        const int a = face.cell_a;
+        const int b = face.cell_b;
+        const double xa = mesh.cell_center_x(a);
+        const double ya = mesh.cell_center_y(a);
+        double nx = face.center_x - xa;
+        double ny = face.center_y - ya;
+        const double normal_length = std::hypot(nx, ny);
+        if (normal_length < 1e-30) continue;
+        nx /= normal_length;
+        ny /= normal_length;
+        const double face_u = b >= 0 ? 0.5 * (u[static_cast<std::size_t>(a)] + u[static_cast<std::size_t>(b)])
+                                     : u[static_cast<std::size_t>(a)];
+        const double face_v = b >= 0 ? 0.5 * (v[static_cast<std::size_t>(a)] + v[static_cast<std::size_t>(b)])
+                                     : v[static_cast<std::size_t>(a)];
+        const double rho = b >= 0 ? 0.5 * (density[static_cast<std::size_t>(a)] + density[static_cast<std::size_t>(b)])
+                                  : density[static_cast<std::size_t>(a)];
+        const double mass_flux = rho * (face_u * nx + face_v * ny) * face.length;
+        if (b < 0) {
+            // Transmissive boundary: use the interior cell value.
+            triplets.emplace_back(a, a, mass_flux);
+            continue;
+        }
+        if (mass_flux >= 0.0) {
+            triplets.emplace_back(a, a, mass_flux);
+            triplets.emplace_back(b, a, -mass_flux);
+        } else {
+            triplets.emplace_back(a, b, mass_flux);
+            triplets.emplace_back(b, b, -mass_flux);
+        }
+    }
+    return linalg::from_triplets(cells, cells, triplets);
+}
+
 UnstructuredDiffusionSystem assemble_unstructured_diffusion(
     const UnstructuredFVM& fvm,
     const std::vector<double>& conductivity,
