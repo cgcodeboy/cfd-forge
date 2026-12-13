@@ -24,5 +24,9 @@ int main() {
     for (double value : state.p) if (!std::isfinite(value)) return 4;
     if (!result.converged) return 5;
     if (result.continuity > 1e-4) return 6;
+    double maximum_u = 0.0;
+    for (double value : state.u) maximum_u = std::max(maximum_u, value);
+    // A lid-driven cavity must generate positive horizontal velocity.
+    if (maximum_u < 0.1) return 7;
     return 0;
 }

@@ -81,6 +81,14 @@ func TestJobDefaultsAndValidation(t *testing.T) {
 	if _, err := New("t-aero", "sim_1", "wing", 10001, 1e-6, "diffusion"); !errors.Is(err, ErrInvalidIterations) {
 		t.Fatalf("New error = %v, want ErrInvalidIterations", err)
 	}
+	if _, err := New("t-aero", "sim_1", "wing", 1, 1e-6, "bogus"); !errors.Is(err, ErrInvalidMode) {
+		t.Fatalf("New error = %v, want ErrInvalidMode", err)
+	}
+	for _, mode := range []string{"diffusion", "projection", "simple", "k-epsilon", "sst", "euler", "energy", "reacting"} {
+		if !ValidMode(mode) {
+			t.Fatalf("mode %q should be valid", mode)
+		}
+	}
 }
 
 func TestJobDefaultsAndRecordIteration(t *testing.T) {

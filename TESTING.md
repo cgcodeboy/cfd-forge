@@ -46,7 +46,7 @@ ctest --test-dir build/engine --output-on-failure
 
 ## CTest 测试
 
-当前 CTest 共 41 个测试，主要覆盖：
+当前 CTest 共 43 个测试，主要覆盖：
 
 - 线性求解器：Jacobi/SOR/CG/BiCGStab/GMRES/ILU0/MG/AMG
 - FVM：梯度、限制器、对流、扩散、瞬态、非正交 x/y 修正
@@ -62,6 +62,13 @@ ctest --test-dir build/engine --output-on-failure
 - 行业 KPI
 - 源项/模型插件动态加载
 - 引擎 CLI 模式：diffusion/simple/projection/k-epsilon/sst/euler/energy/reacting
+- 规格测试：解析解扩散、Euler 质量/能量守恒、静止投影、SIMPLE 顶盖驱动
+
+## 规格驱动测试与实现驱动测试的区别
+
+- `internal/...` 和 `api/...` 下的单元测试主要是白盒回归测试。
+- `tests/contract` 是黑盒 API 契约测试：租户隔离、状态码、Case 控制、设计点数量、重启语义。
+- `engine/tests/spec_*.cpp` 使用解析解、守恒律和不变量，不读取实现内部结构。
 
 ## 不覆盖或只能做失败路径的部分
 

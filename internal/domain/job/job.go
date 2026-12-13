@@ -32,7 +32,8 @@ var (
 	ErrInvalidTransition = errors.New("job status transition is not allowed")
 	ErrConflict          = errors.New("job was modified by another operation")
 	ErrInvalidIterations = errors.New("max iterations must be positive")
-	ErrInvalidTolerance  = errors.New("tolerance must be positive")
+	ErrInvalidTolerance  = errors.New("tolerance must be between 0 and 1")
+	ErrInvalidMode       = errors.New("solver mode is not supported")
 )
 
 // IsTerminal reports whether the job has reached a final state.
@@ -84,6 +85,9 @@ func New(tenantID, simulationID, simulationName string, maxIterations int, toler
 	if mode == "" {
 		mode = "diffusion"
 	}
+	if !ValidMode(mode) {
+		return nil, ErrInvalidMode
+	}
 	now := time.Now().UTC()
 	j := &Job{
 		ID:             identity.New("job"),
@@ -100,6 +104,16 @@ func New(tenantID, simulationID, simulationName string, maxIterations int, toler
 	}
 	j.appendLog(now, "job queued")
 	return j, nil
+}
+
+// ValidMode reports whether the engine supports a solver mode.
+func ValidMode(mode string) bool {
+	switch mode {
+	case "diffusion", "projection", "simple", "k-epsilon", "sst", "euler", "energy", "reacting":
+		return true
+	default:
+		return false
+	}
 }
 
 // MarkStaging allocates a worker for a queued job.

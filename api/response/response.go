@@ -61,7 +61,9 @@ func FromError(w http.ResponseWriter, err error) {
 		errors.Is(err, domainsweep.ErrNoValues),
 		errors.Is(err, domainplugin.ErrIDRequired),
 		errors.Is(err, domainplugin.ErrNameRequired),
-		errors.Is(err, domainjob.ErrInvalidIterations):
+		errors.Is(err, domainjob.ErrInvalidIterations),
+		errors.Is(err, domainjob.ErrInvalidTolerance),
+		errors.Is(err, domainjob.ErrInvalidMode):
 		Error(w, http.StatusBadRequest, "E_INVALID", err.Error())
 
 	case errors.Is(err, domainjob.ErrInvalidTransition),

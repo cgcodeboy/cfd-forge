@@ -189,3 +189,13 @@ add_test(NAME engine_sst_mode COMMAND $<TARGET_FILE:cfdforge_engine>
     --mode sst --nx 8 --ny 8 --max-iter 5 --output ${CMAKE_CURRENT_BINARY_DIR}/engine-sst)
 add_test(NAME engine_reacting_mode COMMAND $<TARGET_FILE:cfdforge_engine>
     --mode reacting --nx 8 --ny 8 --max-iter 5 --output ${CMAKE_CURRENT_BINARY_DIR}/engine-reacting)
+
+add_executable(cfdforge_spec_diffusion_test spec_diffusion_test.cpp)
+target_link_libraries(cfdforge_spec_diffusion_test PRIVATE cfdforge_numeric)
+target_compile_features(cfdforge_spec_diffusion_test PRIVATE cxx_std_17)
+add_test(NAME spec_diffusion COMMAND cfdforge_spec_diffusion_test)
+
+add_executable(cfdforge_spec_flow_test spec_flow_test.cpp)
+target_link_libraries(cfdforge_spec_flow_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_spec_flow_test PRIVATE cxx_std_17)
+add_test(NAME spec_flow COMMAND cfdforge_spec_flow_test)

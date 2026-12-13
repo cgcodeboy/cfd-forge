@@ -41,6 +41,8 @@ func TestFromErrorMappings(t *testing.T) {
 		{domainsweep.ErrNoValues, http.StatusBadRequest, "E_INVALID"},
 		{domainplugin.ErrABIMismatch, http.StatusUnprocessableEntity, "E_PLUGIN_ABI"},
 		{domainjob.ErrInvalidTransition, http.StatusConflict, "E_CONFLICT"},
+		{domainjob.ErrInvalidTolerance, http.StatusBadRequest, "E_INVALID"},
+		{domainjob.ErrInvalidMode, http.StatusBadRequest, "E_INVALID"},
 		{domainjob.ErrConflict, http.StatusConflict, "E_CONFLICT"},
 		{errors.New("unknown"), http.StatusInternalServerError, "E_INTERNAL"},
 	}

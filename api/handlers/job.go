@@ -94,7 +94,12 @@ func (h *JobHandler) Cancel(w http.ResponseWriter, r *http.Request) {
 
 // Restart creates a new job from a terminal one.
 func (h *JobHandler) Restart(w http.ResponseWriter, r *http.Request) {
-	h.transition(w, r, h.service.Restart)
+	item, err := h.service.Restart(r.Context(), middleware.TenantFrom(r.Context()), r.PathValue("id"))
+	if err != nil {
+		response.FromError(w, err)
+		return
+	}
+	response.JSON(w, http.StatusCreated, dto.NewJobResponse(item))
 }
 
 func validJobStatus(status domainjob.Status) bool {
