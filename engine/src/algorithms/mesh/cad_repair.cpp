@@ -73,6 +73,26 @@ bool read_binary_stl(const std::string& path, std::vector<Triangle>& triangles) 
     return true;
 }
 
+bool read_ascii_stl(const std::string& path, std::vector<Triangle>& triangles) {
+    std::ifstream input(path);
+    if (!input) return false;
+    triangles.clear();
+    std::string token;
+    std::vector<Vec3> vertices;
+    while (input >> token) {
+        if (token == "vertex") {
+            Vec3 point;
+            if (!(input >> point.x >> point.y >> point.z)) return false;
+            vertices.push_back(point);
+            if (vertices.size() == 3) {
+                triangles.push_back({vertices[0], vertices[1], vertices[2]});
+                vertices.clear();
+            }
+        }
+    }
+    return !triangles.empty() && vertices.empty();
+}
+
 int weld_triangle_vertices(std::vector<Triangle>& triangles, double tolerance) {
     const double scale = 1.0 / std::max(tolerance, 1e-12);
     std::map<VertexKey, Vec3> canonical;

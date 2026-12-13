@@ -49,6 +49,19 @@ int main() {
     if (std::abs(imported[0].b.x - 1.0) > 1e-12) return 15;
     std::filesystem::remove(stl_path);
 
+    const auto ascii_path = std::filesystem::temp_directory_path() / "cfdforge-one-triangle-ascii.stl";
+    {
+        std::ofstream ascii(ascii_path);
+        ascii << "solid test\n"
+              << "facet normal 0 0 1\n outer loop\n"
+              << "vertex 0 0 0\n vertex 1 0 0\n vertex 0 1 0\n"
+              << "endloop\nendfacet\nendsolid test\n";
+    }
+    std::vector<Triangle> ascii_triangles;
+    if (!read_ascii_stl(ascii_path.string(), ascii_triangles) || ascii_triangles.size() != 1) return 16;
+    if (std::abs(ascii_triangles[0].c.y - 1.0) > 1e-12) return 17;
+    std::filesystem::remove(ascii_path);
+
     const auto layer = generate_flat_plate_layer(1.0, 0.2, 4, 8, 0.001, 1.2);
     if (layer.nx != 4 || layer.ny != 8) return 4;
     if (layer.y.size() != 9 || layer.x.size() != 5) return 5;
