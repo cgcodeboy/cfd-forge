@@ -11,6 +11,7 @@ add_library(cfdforge_algorithms STATIC
     compressible/euler3d.cpp
     multiphase/vof.cpp
     multiphase/two_fluid.cpp
+    multiphase/two_fluid_1d.cpp
     heat/energy.cpp
     heat/radiation_energy.cpp
     combustion/species.cpp
@@ -21,6 +22,7 @@ add_library(cfdforge_algorithms STATIC
     radiation/do.cpp
     radiation/s2s.cpp
     mesh/overset.cpp
+    mesh/chimera.cpp
     mesh/motion.cpp
     mesh/amr.cpp
     coupling/mapping.cpp

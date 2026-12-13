@@ -271,3 +271,13 @@ add_executable(cfdforge_req_cad_test req_cad.cpp)
 target_link_libraries(cfdforge_req_cad_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_req_cad_test PRIVATE cxx_std_17)
 add_test(NAME req_cad COMMAND cfdforge_req_cad_test)
+
+add_executable(cfdforge_req_chimera_test req_chimera.cpp)
+target_link_libraries(cfdforge_req_chimera_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_chimera_test PRIVATE cxx_std_17)
+add_test(NAME req_chimera COMMAND cfdforge_req_chimera_test)
+
+add_executable(cfdforge_req_multiphase_test req_multiphase.cpp)
+target_link_libraries(cfdforge_req_multiphase_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_multiphase_test PRIVATE cxx_std_17)
+add_test(NAME req_multiphase COMMAND cfdforge_req_multiphase_test)

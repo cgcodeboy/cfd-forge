@@ -25,7 +25,7 @@
 | Halo | 最近邻交换正确 | `infra_test` + `req_mesh` | PARTIAL（无真实 MPI） |
 | MPI/PETSc/Hypre | 分布式并行 | 环境未安装 | BLOCKED |
 | SoA CPU | 结构化数组内核 | `req_soa` | PASS |
-| GPU 后端 | CUDA/OpenCL 加速 | 环境无 GPU 工具链，未实现 | GAP |
+| GPU 后端 | CUDA/OpenCL 加速 | 环境无 GPU 工具链 | BLOCKED |
 
 ## L2 几何/网格/区域/运动
 
@@ -39,7 +39,7 @@
 | Overset | 最近 donor、线性插值、圆形 hole cutting | `req_mesh` 线性场 + 圆孔 | PARTIAL（无多块生命周期） |
 | 非正交 | 斜网格扩散修正 | `fvm_test` x/y deferred；无任意非正交 | PARTIAL |
 | CAD/边界层 | 三角面片修复/平板边界层生成 | `req_cad` | PARTIAL（无 B-Rep/复杂几何） |
-| 完整 Chimera | 多体相对运动 | 圆形 hole cutting 已有，生命周期未实现 | GAP |
+| 完整 Chimera | 背景+组件叠合、hole cutting | `req_chimera` | PARTIAL（无瞬态多体生命周期） |
 
 ## L3 数值内核
 
@@ -84,7 +84,7 @@
 | 详细化学 | 多步 Arrhenius 机理/0D 积分 | `req_chemistry` | PARTIAL（无 CHEMKIN 解析/多维输运） |
 | 火焰面 | 插值/端点 | `req_physics` | PASS（表插值） |
 | PSR/EDC | 反应率/耦合 | `reactor_test`、`reacting_test` | PARTIAL（单步） |
-| 完整多相求解器 | 相分数+动量+压力 | 无实现 | GAP |
+| 完整多相求解器 | 相分数+两相速度+压力修正 | `req_multiphase` 仅静置/曳力稳定；压缩初值会让 1D 压力耦合发散 | GAP |
 
 ## L5 多物理耦合
 
@@ -111,7 +111,7 @@
 | Checkpoint | 二进制场往返 | `infra_test` | PASS |
 | HDF5/ADIOS2 | 工业 I/O | 环境未安装 | BLOCKED |
 | 单场 CSV I/O | 场快照读写/坏文件拒绝 | `req_io` | PASS |
-| 完整并行 field I/O | 并行场输出 | 无实现 | GAP |
+| 完整并行 field I/O | 并行场输出 | 依赖 MPI | BLOCKED |
 | 插件 ABI/加载 | 源项/模型可加载且源项改变解 | `plugin_loader`、`spec_plugin_effect` | PASS |
 | 源项参与所有物理 | 通用源项 | 仅扩散核验证 | PARTIAL |
 | 模型粘性逐单元 | 物理模型注入 | 仅代表值 | PARTIAL |
@@ -130,6 +130,8 @@
 - `engine/tests/req_chemistry.cpp`：多步 Arrhenius 机理/0D 批次反应。
 - `engine/tests/req_partitioned.cpp`：分区 CHT 界面迭代/FSI 弹簧-质量。
 - `engine/tests/req_cad.cpp`：三角面片去退化/去重、平板边界层生成。
+- `engine/tests/req_chimera.cpp`：背景+组件叠合、hole cutting 回退。
+- `engine/tests/req_multiphase.cpp`：1D 双流体静置/曳力稳定路径；压缩初值仍失败。
 - 这些用例发现并修复了：
   - 平行矩形视角因子公式错误（1×1、间距 1 时返回 0，正确约 0.1998）。
   - RBF 不能保持线性场（现加入线性多项式增广）。
