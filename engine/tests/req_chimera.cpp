@@ -1,4 +1,5 @@
 #include <cmath>
+#include <iostream>
 #include <vector>
 
 #include "algorithms/mesh/chimera.hpp"
@@ -17,7 +18,7 @@ int main() {
 
     const auto result = assemble_chimera(background, component);
     if (result.field.size() != background.field.size()) return 1;
-    if (result.interpolated_cells <= 0) return 2;
+    if (result.interpolated_cells <= 0) { std::cerr << "interp " << result.interpolated_cells << "\n"; return 2; }
 
     // A point at the component centre hole must retain the background value.
     const int centre = background.mesh.index(2, 2);
@@ -52,5 +53,13 @@ int main() {
     const auto second = advance_chimera(background, moving, 0.1, 0.0, 0.1);
     if (first.interpolated_cells != second.interpolated_cells) return 10;
     if (moving.offset_x <= 0.0 || moving.offset_y != 0.0) return 11;
+
+    ChimeraBlock2D second_component{StructuredMesh2D(4, 4, 0.4, 0.4), {}, {}};
+    second_component.active.assign(static_cast<std::size_t>(second_component.mesh.cell_count()), 1.0);
+    second_component.field.assign(static_cast<std::size_t>(second_component.mesh.cell_count()), 3.0);
+    const auto multi = assemble_chimera_blocks(background, {component, second_component});
+    if (multi.interpolated_cells <= result.interpolated_cells) return 12;
+    const int second_region = background.mesh.index(1, 1);
+    if (std::abs(multi.field[static_cast<std::size_t>(second_region)] - 3.0) > 1e-12) return 13;
     return 0;
 }

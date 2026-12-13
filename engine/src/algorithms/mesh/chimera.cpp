@@ -44,6 +44,22 @@ ChimeraResult assemble_chimera(const ChimeraBlock2D& background,
     return result;
 }
 
+ChimeraResult assemble_chimera_blocks(const ChimeraBlock2D& background,
+                                      const std::vector<ChimeraBlock2D>& components) {
+    ChimeraResult result;
+    result.field = background.field;
+    result.background_cells = background.mesh.cell_count();
+    for (const auto& component : components) {
+        const auto overlay = assemble_chimera(background, component);
+        result.interpolated_cells += overlay.interpolated_cells;
+        // Later active components replace earlier values on overlap.
+        for (std::size_t i = 0; i < result.field.size(); ++i) {
+            if (overlay.field[i] != background.field[i]) result.field[i] = overlay.field[i];
+        }
+    }
+    return result;
+}
+
 ChimeraResult advance_chimera(const ChimeraBlock2D& background,
                               ChimeraBlock2D& component,
                               double vx, double vy, double dt) {

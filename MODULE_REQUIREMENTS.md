@@ -130,7 +130,7 @@
 - `engine/tests/req_chemistry.cpp`：多步 Arrhenius 机理/0D 批次反应。
 - `engine/tests/req_partitioned.cpp`：分区 CHT 界面迭代/FSI 弹簧-质量。
 - `engine/tests/req_cad.cpp`：三角面片去退化/去重/顶点焊接、平板边界层生成。
-- `engine/tests/req_chimera.cpp`：背景+组件叠合、hole cutting 回退、组件移动/重叠合。
+- `engine/tests/req_chimera.cpp`：背景+组件叠合、hole cutting 回退、组件移动/重叠合、多组件叠加。
 - `engine/tests/req_multiphase.cpp`：1D 双流体静置/曳力/压缩压力投影。
 - `engine/tests/req_motion.cpp`：6DOF 力/力矩积分、IBM 罚力、AMR 2:1 平衡。
 - `engine/tests/req_sa.cpp`：Spalart-Allmaras 输运求解/正性。

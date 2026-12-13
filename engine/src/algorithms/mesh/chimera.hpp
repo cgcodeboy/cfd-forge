@@ -34,4 +34,7 @@ ChimeraResult advance_chimera(const ChimeraBlock2D& background,
                               ChimeraBlock2D& component,
                               double vx, double vy, double dt);
 
+ChimeraResult assemble_chimera_blocks(const ChimeraBlock2D& background,
+                                      const std::vector<ChimeraBlock2D>& components);
+
 }  // namespace cfdforge::algorithms
