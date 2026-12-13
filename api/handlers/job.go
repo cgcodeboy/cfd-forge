@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -129,6 +130,13 @@ func (h *JobHandler) Events(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	flusher.Flush()
 
+	alertBelow := math.Inf(-1)
+	if raw := r.URL.Query().Get("alert_below"); raw != "" {
+		if value, err := strconv.ParseFloat(raw, 64); err == nil {
+			alertBelow = value
+		}
+	}
+	alertSent := false
 	ticker := time.NewTicker(300 * time.Millisecond)
 	defer ticker.Stop()
 	for {
@@ -145,6 +153,14 @@ func (h *JobHandler) Events(w http.ResponseWriter, r *http.Request) {
 		}
 		_, _ = fmt.Fprintf(w, "event: job\ndata: %s\n\n", payload)
 		flusher.Flush()
+		if !alertSent && !math.IsInf(alertBelow, -1) && item.Residual <= alertBelow {
+			alertPayload, _ := json.Marshal(map[string]any{
+				"residual": item.Residual, "threshold": alertBelow, "iterations": item.Iterations,
+			})
+			_, _ = fmt.Fprintf(w, "event: alert\ndata: %s\n\n", alertPayload)
+			flusher.Flush()
+			alertSent = true
+		}
 		if item.Status.IsTerminal() {
 			_, _ = fmt.Fprint(w, "event: done\ndata: {}\n\n")
 			flusher.Flush()

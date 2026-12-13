@@ -49,8 +49,8 @@
 | 对流-扩散 | MMS 二阶收敛 | `spec_fvm_mms` 观测阶 ≥1.7 | PASS |
 | 梯度 | 线性场精确 | `fvm_test` | PASS |
 | 限制器 | 无过冲、无符号反转 | `req_fvm` | PASS |
-| 对流格式 | 一致性与有界性 | `fvm_test` 常值保持；无格式阶数对比 | PARTIAL |
-| 边界条件 | Dirichlet/Neumann/Robin/Inlet/Outlet/Wall/Symmetry | `req_fvm` Robin 解析、进出口保持；壁面/对称仅零通量 | PARTIAL |
+| 对流格式 | 一致性与线性场精度 | `req_convection` | PASS（参考） |
+| 边界条件 | Dirichlet/Neumann/Robin/Inlet/Outlet/Wall/Symmetry | `req_fvm` Robin 解析、进出口、Wall/Symmetry 零通量 | PASS（参考） |
 | 瞬态 | Euler/BDF2/CN 保稳态/有界 | `transient_test` | PASS（参考） |
 | 投影 | 无散、静止场不扰动 | `spec_flow` | PASS |
 | PISO | 双压力修正后无散 | `flow_test` | PASS |
@@ -105,7 +105,7 @@
 | Case Manager | 保存/加载/版本/重启 | Case 创建/更新/版本历史 API；无检查点重启 | PARTIAL |
 | Solver Driver | 外循环/重启/模式 | Job 继承 Case；无通用外循环 | PARTIAL |
 | Parametric Engine | DOE→求解→优化闭环 | 扫描+DOE/NM 单元 | PARTIAL |
-| Monitor Bus | 探针/告警/早停 | SSE 快照 | PARTIAL |
+| Monitor Bus | 探针/告警/早停 | SSE 快照 + `alert_below` 告警；无早停 | PARTIAL |
 | DOE/LHS/Nelder-Mead | 采样/优化正确 | `coupling_test` | PASS |
 | MMS/Richardson/GCI | 代码验证 | `infra_test` | PASS |
 | Checkpoint | 二进制场往返 | `infra_test` | PASS |
@@ -137,6 +137,7 @@
 - `engine/tests/req_models.cpp`：Euler-Euler 曳力/混合密度、颗粒终端速度/蒸发/破碎、PSR 反应。
 - `engine/tests/req_radiation.cpp`：DO 非负、S2S 视角因子/灰体交换。
 - `engine/tests/req_amr.cpp`：梯度误差指示器/标记。
+- `engine/tests/req_convection.cpp`：Upwind/Central/QUICK/MUSCL 线性场面值。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。
 - 这些用例发现并修复了：
   - 平行矩形视角因子公式错误（1×1、间距 1 时返回 0，正确约 0.1998）。

@@ -306,3 +306,8 @@ add_executable(cfdforge_req_amr_test req_amr.cpp)
 target_link_libraries(cfdforge_req_amr_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_req_amr_test PRIVATE cxx_std_17)
 add_test(NAME req_amr COMMAND cfdforge_req_amr_test)
+
+add_executable(cfdforge_req_convection_test req_convection.cpp)
+target_link_libraries(cfdforge_req_convection_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_convection_test PRIVATE cxx_std_17)
+add_test(NAME req_convection COMMAND cfdforge_req_convection_test)

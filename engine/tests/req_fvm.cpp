@@ -37,6 +37,18 @@ int main() {
         if (std::abs(closed_system.rhs[i]) > 1e-10) return 6;
     }
 
+    // Wall boundaries are zero-flux for a constant scalar field.
+    ScalarTransport wall_closed = closed;
+    wall_closed.boundaries.west = {BoundaryType::Wall, 0.0};
+    wall_closed.boundaries.east = {BoundaryType::Wall, 0.0};
+    wall_closed.boundaries.south = {BoundaryType::Wall, 0.0};
+    wall_closed.boundaries.north = {BoundaryType::Wall, 0.0};
+    const auto wall_system = assemble_scalar_transport(wall_closed, constant);
+    const auto wall_product = wall_system.matrix.multiply(constant);
+    for (std::size_t i = 0; i < count; ++i) {
+        if (std::abs(wall_product[i]) > 1e-10) return 21;
+    }
+
     // Inlet/Outlet advection should preserve a uniform entering stream.
     ScalarTransport channel;
     channel.mesh = &mesh;
