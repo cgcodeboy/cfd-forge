@@ -82,6 +82,13 @@ func TestSimulationAndJobHTTPFlow(t *testing.T) {
 	if !strings.Contains(report.Body.String(), "行业报告模板") {
 		t.Fatalf("industry report body = %s", report.Body.String())
 	}
+	caseTemplate := doRequest(t, handler, http.MethodGet, "/api/v1/industry-packages/external_aero/case-template", nil)
+	if caseTemplate.Code != http.StatusOK {
+		t.Fatalf("industry case template status = %d body=%s", caseTemplate.Code, caseTemplate.Body.String())
+	}
+	if !strings.Contains(caseTemplate.Body.String(), `"mode":"simple"`) {
+		t.Fatalf("industry case template body = %s", caseTemplate.Body.String())
+	}
 
 	presetCreated := doRequest(t, handler, http.MethodPost, "/api/v1/simulations", map[string]any{
 		"name": "preset_test", "pack": "外流气动", "mesh": "0.1M hex", "cores": 8, "backend": "CPU",

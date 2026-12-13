@@ -22,6 +22,35 @@ func (h *IndustryHandler) List(w http.ResponseWriter, r *http.Request) {
 	response.JSON(w, http.StatusOK, dto.NewIndustryPackageResponses(h.registry.List()))
 }
 
+// CaseTemplate returns a submittable Case template for an industry package.
+func (h *IndustryHandler) CaseTemplate(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if _, err := h.registry.Get(id); err != nil {
+		response.Error(w, http.StatusNotFound, "E_NOT_FOUND", "industry package not found")
+		return
+	}
+	preset, ok := industry.PresetForPack(id)
+	if !ok {
+		response.Error(w, http.StatusNotFound, "E_NOT_FOUND", "industry package has no case preset")
+		return
+	}
+	boundaries := make(map[string]dto.BoundaryRequest, len(preset.Boundaries))
+	for name, boundary := range preset.Boundaries {
+		boundaries[name] = dto.BoundaryRequest{Type: boundary.Type, Value: boundary.Value}
+	}
+	response.JSON(w, http.StatusOK, dto.CaseRequest{
+		Mesh:       "0.1M hex",
+		Material:   preset.Material,
+		Boundaries: boundaries,
+		Solver: dto.SolverRequest{
+			MaxIterations: 300,
+			Tolerance:     1e-6,
+			Scheme:        "upwind",
+			Mode:          preset.SolverMode,
+		},
+	})
+}
+
 // ReportTemplate returns the package-specific Markdown report skeleton.
 func (h *IndustryHandler) ReportTemplate(w http.ResponseWriter, r *http.Request) {
 	pkg, err := h.registry.Get(r.PathValue("id"))
