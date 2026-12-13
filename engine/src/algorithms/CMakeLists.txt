@@ -28,6 +28,7 @@ add_library(cfdforge_algorithms STATIC
     functional/functionals.cpp
     field/field.cpp
     material/material.cpp
+    equation/equation_system.cpp
     turbulence/k_epsilon.cpp
     turbulence/sst.cpp
     turbulence/transition.cpp
