@@ -98,6 +98,29 @@ linalg::CsrMatrix assemble_unstructured_convection(
     return linalg::from_triplets(cells, cells, triplets);
 }
 
+UnstructuredScalarSystem assemble_unstructured_scalar(
+    const UnstructuredFVM& fvm,
+    const std::vector<double>& conductivity,
+    const std::vector<double>& dirichlet,
+    const std::vector<double>& density,
+    const std::vector<double>& u,
+    const std::vector<double>& v,
+    const std::vector<double>& source) {
+    const auto diffusion = assemble_unstructured_diffusion(fvm, conductivity, dirichlet, source);
+    const auto convection = assemble_unstructured_convection(fvm, density, u, v);
+    std::vector<linalg::Triplet> triplets;
+    const int cells = diffusion.matrix.rows;
+    for (int row = 0; row < cells; ++row) {
+        for (int p = diffusion.matrix.row_ptr[row]; p < diffusion.matrix.row_ptr[row + 1]; ++p) {
+            triplets.emplace_back(row, diffusion.matrix.col_ind[p], diffusion.matrix.values[p]);
+        }
+        for (int p = convection.row_ptr[row]; p < convection.row_ptr[row + 1]; ++p) {
+            triplets.emplace_back(row, convection.col_ind[p], convection.values[p]);
+        }
+    }
+    return {linalg::from_triplets(cells, cells, triplets), diffusion.rhs};
+}
+
 UnstructuredDiffusionSystem assemble_unstructured_diffusion(
     const UnstructuredFVM& fvm,
     const std::vector<double>& conductivity,

@@ -28,6 +28,14 @@ int main() {
     std::vector<double> solution(2, 0.0);
     const auto result = cfdforge::linalg::conjugate_gradient(system.matrix, system.rhs, solution, {2000, 1e-12, 30});
     if (!result.converged) return 2;
+
+    const auto scalar = assemble_unstructured_scalar(fvm, conductivity, dirichlet, density, u, v, source);
+    std::vector<double> scalar_solution(2, 0.0);
+    const auto scalar_result = cfdforge::linalg::bicgstab(scalar.matrix, scalar.rhs, scalar_solution, {2000, 1e-10, 30});
+    if (!scalar_result.converged) return 5;
+    for (double value : scalar_solution) {
+        if (!std::isfinite(value)) return 6;
+    }
     for (double value : solution) {
         if (!std::isfinite(value) || value <= 0.0) return 3;
     }

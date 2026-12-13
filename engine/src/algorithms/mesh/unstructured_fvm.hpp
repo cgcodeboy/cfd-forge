@@ -42,6 +42,21 @@ linalg::CsrMatrix assemble_unstructured_convection(
     const std::vector<double>& u,
     const std::vector<double>& v);
 
+struct UnstructuredScalarSystem {
+    linalg::CsrMatrix matrix;
+    linalg::Vector rhs;
+};
+
+// Assembles -div(k grad phi) + div(rho u phi) = source.
+UnstructuredScalarSystem assemble_unstructured_scalar(
+    const UnstructuredFVM& fvm,
+    const std::vector<double>& conductivity,
+    const std::vector<double>& dirichlet,
+    const std::vector<double>& density,
+    const std::vector<double>& u,
+    const std::vector<double>& v,
+    const std::vector<double>& source = {});
+
 // Assembles -div(k grad phi) = source on an unstructured polygon mesh.
 // Boundary cells use Dirichlet values when provided; otherwise zero Neumann.
 UnstructuredDiffusionSystem assemble_unstructured_diffusion(
