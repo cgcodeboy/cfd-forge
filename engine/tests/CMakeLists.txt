@@ -256,3 +256,13 @@ add_executable(cfdforge_spec_euler3d_test spec_euler3d.cpp)
 target_link_libraries(cfdforge_spec_euler3d_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_spec_euler3d_test PRIVATE cxx_std_17)
 add_test(NAME spec_euler3d COMMAND cfdforge_spec_euler3d_test)
+
+add_executable(cfdforge_req_partitioned_test req_partitioned.cpp)
+target_link_libraries(cfdforge_req_partitioned_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_partitioned_test PRIVATE cxx_std_17)
+add_test(NAME req_partitioned COMMAND cfdforge_req_partitioned_test)
+
+add_executable(cfdforge_req_chemistry_test req_chemistry.cpp)
+target_link_libraries(cfdforge_req_chemistry_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_chemistry_test PRIVATE cxx_std_17)
+add_test(NAME req_chemistry COMMAND cfdforge_req_chemistry_test)

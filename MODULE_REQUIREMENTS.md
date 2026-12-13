@@ -39,7 +39,7 @@
 | Overset | 最近 donor、线性插值、圆形 hole cutting | `req_mesh` 线性场 + 圆孔 | PARTIAL（无多块生命周期） |
 | 非正交 | 斜网格扩散修正 | `fvm_test` x/y deferred；无任意非正交 | PARTIAL |
 | CAD/非结构边界层 | 工业几何修复/边界层生成 | 无实现 | GAP |
-| 完整 Chimera | 多体相对运动 | 无实现 | GAP |
+| 完整 Chimera | 多体相对运动 | 圆形 hole cutting 已有，生命周期未实现 | GAP |
 
 ## L3 数值内核
 
@@ -81,7 +81,7 @@
 | 两相 0D | 滑移衰减 | `twofluid_test` | PASS（0D） |
 | 颗粒 | 终端速度/蒸发/破碎趋势 | `physics_test` | PARTIAL |
 | 非牛顿/ Sutherland/多孔/旋转 | 本构趋势 | `req_physics` | PASS（代数） |
-| 详细化学 | 多组分机理 | 无实现 | GAP |
+| 详细化学 | 多步 Arrhenius 机理/0D 积分 | `req_chemistry` | PARTIAL（无 CHEMKIN 解析/多维输运） |
 | 火焰面 | 插值/端点 | `req_physics` | PASS（表插值） |
 | PSR/EDC | 反应率/耦合 | `reactor_test`、`reacting_test` | PARTIAL（单步） |
 | 完整多相求解器 | 相分数+动量+压力 | 无实现 | GAP |
@@ -95,7 +95,7 @@
 | CHT | 串联热阻解析 | `req_coupling` | PASS |
 | FSI | 弹簧-质量/附加质量 | `req_coupling`、`infra_test` | PARTIAL（无工业 FSI） |
 | 外部耦合 | 界面值收敛 | `external_test` | PARTIAL |
-| 完整 FSI/CHT | 双向工业耦合 | 无实现 | GAP |
+| 分区 CHT/FSI | 界面迭代/弹簧-质量 | `req_partitioned` | PARTIAL（无工业网格双向耦合） |
 
 ## L6/L7/L0/插件
 
@@ -127,6 +127,8 @@
 - `engine/tests/spec_euler2d.cpp` / `spec_euler3d.cpp`：2D/3D Sod、行一致性、质量/能量守恒。
 - `engine/tests/req_io.cpp`：单场 CSV 往返/坏 checkpoint 拒绝。
 - `engine/tests/req_soa.cpp`：SoA CPU 内核。
+- `engine/tests/req_chemistry.cpp`：多步 Arrhenius 机理/0D 批次反应。
+- `engine/tests/req_partitioned.cpp`：分区 CHT 界面迭代/FSI 弹簧-质量。
 - 这些用例发现并修复了：
   - 平行矩形视角因子公式错误（1×1、间距 1 时返回 0，正确约 0.1998）。
   - RBF 不能保持线性场（现加入线性多项式增广）。

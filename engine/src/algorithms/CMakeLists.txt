@@ -16,6 +16,7 @@ add_library(cfdforge_algorithms STATIC
     combustion/species.cpp
     combustion/reactor.cpp
     combustion/reacting.cpp
+    combustion/mechanism.cpp
     radiation/p1.cpp
     radiation/do.cpp
     radiation/s2s.cpp
@@ -50,6 +51,7 @@ add_library(cfdforge_algorithms STATIC
     verification/vv.cpp
     multiphase/euler_euler.cpp
     coupling/fsi.cpp
+    coupling/partitioned.cpp
 )
 
 target_include_directories(cfdforge_algorithms PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
