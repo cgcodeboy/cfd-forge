@@ -82,6 +82,7 @@ func caseResponse(c simulation.Case) CaseResponse {
 			MaxIterations: c.Solver.MaxIterations,
 			Tolerance:     c.Solver.Tolerance,
 			Scheme:        c.Solver.Scheme,
+			Mode:          c.Solver.Mode,
 		},
 	}
 }

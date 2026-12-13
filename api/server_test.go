@@ -62,6 +62,33 @@ func TestSimulationAndJobHTTPFlow(t *testing.T) {
 		t.Fatalf("industry package count = %d", len(industryPackages))
 	}
 
+	presetCreated := doRequest(t, handler, http.MethodPost, "/api/v1/simulations", map[string]any{
+		"name": "preset_test", "pack": "外流气动", "mesh": "0.1M hex", "cores": 8, "backend": "CPU",
+	})
+	if presetCreated.Code != http.StatusCreated {
+		t.Fatalf("preset simulation status = %d body=%s", presetCreated.Code, presetCreated.Body.String())
+	}
+	var preset struct {
+		ID   string `json:"id"`
+		Case struct {
+			Material string `json:"material"`
+			Solver   struct {
+				Mode string `json:"mode"`
+			} `json:"solver"`
+			Boundaries map[string]struct {
+				Type string `json:"type"`
+			} `json:"boundaries"`
+		} `json:"case"`
+	}
+	decodeBody(t, presetCreated, &preset)
+	if preset.Case.Material != "air" || preset.Case.Solver.Mode != "simple" || preset.Case.Boundaries["west"].Type != "inlet" {
+		t.Fatalf("industry preset was not applied: %+v", preset.Case)
+	}
+	presetDeleted := doRequest(t, handler, http.MethodDelete, "/api/v1/simulations/"+preset.ID, nil)
+	if presetDeleted.Code != http.StatusNoContent {
+		t.Fatalf("delete preset simulation status = %d", presetDeleted.Code)
+	}
+
 	created := doRequest(t, handler, http.MethodPost, "/api/v1/simulations", map[string]any{
 		"name": "api_test", "pack": "外流气动", "mesh": "0.1M hex", "cores": 8, "backend": "CPU",
 		"case": map[string]any{

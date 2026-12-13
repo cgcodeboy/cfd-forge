@@ -3,6 +3,7 @@ package simulation
 import (
 	"context"
 
+	"github.com/cgcodeboy/cfd-forge/internal/domain/industry"
 	domainsimulation "github.com/cgcodeboy/cfd-forge/internal/domain/simulation"
 )
 
@@ -26,6 +27,22 @@ func (s *Service) Create(ctx context.Context, tenantID string, input CreateInput
 		sim.Case = *input.Case
 		if sim.Case.Mesh == "" {
 			sim.Case.Mesh = sim.Mesh
+		}
+	} else if preset, ok := industry.PresetForPack(input.Pack); ok {
+		boundaries := make(map[string]domainsimulation.BoundarySpec, len(preset.Boundaries))
+		for name, boundary := range preset.Boundaries {
+			boundaries[name] = domainsimulation.BoundarySpec{Type: boundary.Type, Value: boundary.Value}
+		}
+		sim.Case = domainsimulation.Case{
+			Mesh:       sim.Mesh,
+			Material:   preset.Material,
+			Boundaries: boundaries,
+			Solver: domainsimulation.SolverSpec{
+				MaxIterations: sim.Case.Solver.MaxIterations,
+				Tolerance:     sim.Case.Solver.Tolerance,
+				Scheme:        sim.Case.Solver.Scheme,
+				Mode:          preset.SolverMode,
+			},
 		}
 	}
 	// The initial slice has no separate geometry/mesh validation workflow yet.

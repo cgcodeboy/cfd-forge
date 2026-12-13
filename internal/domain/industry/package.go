@@ -89,3 +89,49 @@ func DefaultRegistry() *Registry {
 		},
 	)
 }
+
+// BoundaryPreset describes one default boundary in an industry package.
+type BoundaryPreset struct {
+	Type  string
+	Value float64
+}
+
+// CasePreset is the default Case material/solver/boundary template for a pack.
+type CasePreset struct {
+	Material   string
+	SolverMode string
+	Boundaries map[string]BoundaryPreset
+}
+
+// PresetForPack maps ecosystem pack names/ids to a case preset.
+func PresetForPack(pack string) (CasePreset, bool) {
+	switch pack {
+	case "外流气动", "external_aero":
+		return CasePreset{
+			Material: "air", SolverMode: "simple",
+			Boundaries: map[string]BoundaryPreset{
+				"west": {Type: "inlet", Value: 1.0}, "east": {Type: "outlet"},
+				"south": {Type: "wall"}, "north": {Type: "wall"},
+			},
+		}, true
+	case "叶轮机械", "turbomachinery":
+		return CasePreset{
+			Material: "air", SolverMode: "simple",
+			Boundaries: map[string]BoundaryPreset{"west": {Type: "inlet", Value: 1.0}, "east": {Type: "outlet"}},
+		}, true
+	case "混合过程", "mixing":
+		return CasePreset{
+			Material: "water", SolverMode: "simple",
+			Boundaries: map[string]BoundaryPreset{"west": {Type: "inlet", Value: 1.0}, "east": {Type: "outlet"}},
+		}, true
+	case "动力燃烧", "combustion":
+		return CasePreset{
+			Material: "methane-air", SolverMode: "reacting",
+			Boundaries: map[string]BoundaryPreset{"west": {Type: "inlet", Value: 1.0}, "east": {Type: "outlet"}},
+		}, true
+	case "自定义包", "custom":
+		return CasePreset{Material: "default", SolverMode: "diffusion", Boundaries: map[string]BoundaryPreset{}}, true
+	default:
+		return CasePreset{}, false
+	}
+}
