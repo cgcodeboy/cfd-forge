@@ -13,5 +13,7 @@ int main() {
     if (!std::isfinite(state.dispersed_velocity) || !std::isfinite(state.continuous_velocity)) return 1;
     if (state.dispersed_velocity < 0.0) return 2;
     if (state.dispersed_velocity > state.continuous_velocity + 1e-6) return 3;
+    // Drag must reduce the initial unit slip.
+    if (state.continuous_velocity - state.dispersed_velocity >= 1.0) return 4;
     return 0;
 }

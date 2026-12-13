@@ -199,3 +199,15 @@ add_executable(cfdforge_spec_flow_test spec_flow_test.cpp)
 target_link_libraries(cfdforge_spec_flow_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_spec_flow_test PRIVATE cxx_std_17)
 add_test(NAME spec_flow COMMAND cfdforge_spec_flow_test)
+
+add_executable(cfdforge_spec_fvm_mms_test spec_fvm_mms.cpp)
+target_link_libraries(cfdforge_spec_fvm_mms_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_spec_fvm_mms_test PRIVATE cxx_std_17)
+add_test(NAME spec_fvm_mms COMMAND cfdforge_spec_fvm_mms_test)
+
+add_test(NAME engine_diffusion_output COMMAND ${CMAKE_COMMAND}
+    -DFIELD=${CMAKE_CURRENT_BINARY_DIR}/engine-diffusion/field.csv
+    -DSUMMARY=${CMAKE_CURRENT_BINARY_DIR}/engine-diffusion/summary.json
+    -DNX=8 -DNY=8
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/check_engine_output.cmake)
+set_tests_properties(engine_diffusion_output PROPERTIES DEPENDS engine_diffusion_mode)

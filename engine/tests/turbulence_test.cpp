@@ -24,5 +24,17 @@ int main() {
         if (!std::isfinite(k[i]) || k[i] <= 0.0) return 2;
         if (!std::isfinite(epsilon[i]) || epsilon[i] <= 0.0) return 3;
     }
+
+    // With no mean strain and no inflow, homogeneous turbulence must decay:
+    // both k and epsilon should drop from their initial value of one.
+    std::vector<double> decay_k(count, 1.0), decay_epsilon(count, 1.0);
+    std::vector<double> zero(count, 0.0);
+    KEpsilonOptions decay_options;
+    decay_options.max_iterations = 30;
+    decay_options.relaxation = 0.3;
+    const auto decay = solve_k_epsilon(mesh, zero, zero, decay_k, decay_epsilon, decay_options);
+    if (decay.iterations <= 0) return 4;
+    if (decay_k[0] >= 1.0 || decay_epsilon[0] >= 1.0) return 5;
+    if (decay_k[0] <= 0.0 || decay_epsilon[0] <= 0.0) return 6;
     return 0;
 }

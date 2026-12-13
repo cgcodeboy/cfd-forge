@@ -162,7 +162,7 @@
 
 ## 测试基线
 
-当前 CTest 共 43 个测试，覆盖：
+当前 CTest 共 45 个测试，覆盖：
 
 - 线性求解器/ILU0/MG/AMG
 - FVM 梯度/限制器/对流/边界/瞬态
@@ -176,4 +176,5 @@
 - 6DOF/AMR/Overset
 - 源项/模型插件动态加载
 - 引擎 CLI 模式（diffusion/simple/projection/k-epsilon/sst/euler/energy/reacting）
-- 解析解/守恒/Dirichlet 规格测试（扩散、Euler、静止投影）
+- 解析解/守恒/Dirichlet/MMS 收敛阶规格测试（扩散、Euler、静止投影、FVM）
+- 引擎输出 field/summary 结构检查
