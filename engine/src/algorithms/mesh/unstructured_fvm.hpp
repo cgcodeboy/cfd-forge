@@ -1,0 +1,45 @@
+#pragma once
+
+#include <vector>
+
+#include "algorithms/linalg/csr.hpp"
+#include "algorithms/mesh/unstructured_mesh.hpp"
+
+namespace cfdforge::algorithms {
+
+struct UnstructuredFace {
+    int cell_a = -1;
+    int cell_b = -1;
+    double length = 0.0;
+    double center_x = 0.0;
+    double center_y = 0.0;
+};
+
+class UnstructuredFVM {
+public:
+    explicit UnstructuredFVM(const UnstructuredMesh2D& mesh);
+
+    const UnstructuredMesh2D& mesh() const { return *mesh_; }
+    const std::vector<UnstructuredFace>& faces() const { return faces_; }
+    int face_count() const { return static_cast<int>(faces_.size()); }
+    int boundary_face_count() const;
+
+private:
+    const UnstructuredMesh2D* mesh_ = nullptr;
+    std::vector<UnstructuredFace> faces_;
+};
+
+struct UnstructuredDiffusionSystem {
+    linalg::CsrMatrix matrix;
+    linalg::Vector rhs;
+};
+
+// Assembles -div(k grad phi) = source on an unstructured polygon mesh.
+// Boundary cells use Dirichlet values when provided; otherwise zero Neumann.
+UnstructuredDiffusionSystem assemble_unstructured_diffusion(
+    const UnstructuredFVM& fvm,
+    const std::vector<double>& conductivity,
+    const std::vector<double>& dirichlet,
+    const std::vector<double>& source = {});
+
+}  // namespace cfdforge::algorithms
