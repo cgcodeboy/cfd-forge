@@ -200,3 +200,59 @@ func TestSweepHandlerLifecycle(t *testing.T) {
 		t.Fatalf("list = %d %s", recorder.Code, recorder.Body.String())
 	}
 }
+
+func TestHandlerErrorPaths(t *testing.T) {
+	fixture := newHandlerFixture(t)
+	simulation, err := fixture.simulations.Create(context.Background(), "t-aero", simapp.CreateInput{
+		Name: "wing", Pack: "外流气动", Mesh: "m", Cores: 2, Backend: "CPU",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	simulations := NewSimulationHandler(fixture.simulations)
+	jobs := NewJobHandler(fixture.jobs)
+	plugins := NewPluginHandler(fixture.plugins)
+	sweeps := NewParameterSweepHandler(fixture.sweeps)
+
+	recorder := httptest.NewRecorder()
+	simulations.Get(recorder, requestWithPath(http.MethodGet, "/", "", map[string]string{"id": "missing"}))
+	if recorder.Code != http.StatusNotFound {
+		t.Fatalf("missing simulation = %d", recorder.Code)
+	}
+	recorder = httptest.NewRecorder()
+	jobs.Submit(recorder, requestWithPath(http.MethodPost, "/", "", map[string]string{"id": "missing"}))
+	if recorder.Code != http.StatusNotFound {
+		t.Fatalf("submit missing simulation = %d", recorder.Code)
+	}
+	recorder = httptest.NewRecorder()
+	jobs.Events(recorder, requestWithPath(http.MethodGet, "/", "", map[string]string{"id": "missing"}))
+	if recorder.Code != http.StatusOK || !strings.Contains(recorder.Body.String(), "event: error") {
+		t.Fatalf("events missing job = %d %s", recorder.Code, recorder.Body.String())
+	}
+	recorder = httptest.NewRecorder()
+	plugins.Install(recorder, requestWithPath(http.MethodPost, "/", `{"id":"L4-E","name":"e","version":"1","layer":"L4","abi":"1.2"}`, nil))
+	if recorder.Code != http.StatusCreated {
+		t.Fatalf("install = %d", recorder.Code)
+	}
+	recorder = httptest.NewRecorder()
+	plugins.Install(recorder, requestWithPath(http.MethodPost, "/", `{"id":"L4-E","name":"e","version":"1","layer":"L4","abi":"1.2"}`, nil))
+	if recorder.Code != http.StatusConflict {
+		t.Fatalf("duplicate plugin = %d", recorder.Code)
+	}
+	recorder = httptest.NewRecorder()
+	plugins.Enable(recorder, requestWithPath(http.MethodPost, "/", "", map[string]string{"id": "missing"}))
+	if recorder.Code != http.StatusNotFound {
+		t.Fatalf("enable missing plugin = %d", recorder.Code)
+	}
+	recorder = httptest.NewRecorder()
+	sweeps.Create(recorder, requestWithPath(http.MethodPost, "/", `{"simulation_id":"missing","name":"n","parameter":"p","values":["1"]}`, nil))
+	if recorder.Code != http.StatusNotFound {
+		t.Fatalf("sweep missing simulation = %d", recorder.Code)
+	}
+	recorder = httptest.NewRecorder()
+	sweeps.Create(recorder, requestWithPath(http.MethodPost, "/", `{"bad":1}`, nil))
+	if recorder.Code != http.StatusBadRequest {
+		t.Fatalf("invalid sweep JSON = %d", recorder.Code)
+	}
+	_ = simulation
+}

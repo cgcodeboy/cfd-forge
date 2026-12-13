@@ -123,3 +123,49 @@ func TestProcessRunnerFailsMissingBinary(t *testing.T) {
 	}
 	t.Fatal("missing engine binary did not fail the job")
 }
+
+func TestSimulatedRunnerCompletesJob(t *testing.T) {
+	repos, _ := testutil.OpenDB(t)
+	job, err := domainjob.New("t-aero", "sim", "wing", 6, 1e-6, "diffusion")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := job.MarkStaging(time.Now().UTC()); err != nil {
+		t.Fatal(err)
+	}
+	if err := job.MarkRunning(time.Now().UTC()); err != nil {
+		t.Fatal(err)
+	}
+	job.Iterations = 5
+	job.UpdatedAt = time.Now().UTC().Add(-2 * tickInterval)
+	if err := repos.Jobs.Create(context.Background(), job); err != nil {
+		t.Fatal(err)
+	}
+	runner := NewSimulatedRunner(repos.Jobs, testLogger())
+	runner.tick(context.Background())
+	got, err := repos.Jobs.GetByID(context.Background(), "t-aero", job.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Status != domainjob.StatusSucceeded || got.Progress != 100 {
+		t.Fatalf("unexpected completed job: %+v", got)
+	}
+}
+
+func TestSimulatedRunnerStopsOnContext(t *testing.T) {
+	repos, _ := testutil.OpenDB(t)
+	runner := NewSimulatedRunner(repos.Jobs, testLogger())
+	runner.interval = time.Millisecond
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() {
+		runner.Run(ctx)
+		close(done)
+	}()
+	cancel()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("runner did not stop")
+	}
+}
