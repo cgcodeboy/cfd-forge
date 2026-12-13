@@ -34,6 +34,7 @@ add_library(cfdforge_algorithms STATIC
     mesh/region.cpp
     mesh/block_mesh.cpp
     mesh/refine.cpp
+    mesh/unstructured_mesh.cpp
     turbulence/k_epsilon.cpp
     turbulence/sst.cpp
     turbulence/transition.cpp

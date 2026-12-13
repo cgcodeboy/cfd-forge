@@ -148,3 +148,8 @@ add_executable(cfdforge_kpi_test kpi_test.cpp)
 target_link_libraries(cfdforge_kpi_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_kpi_test PRIVATE cxx_std_17)
 add_test(NAME kpi COMMAND cfdforge_kpi_test)
+
+add_executable(cfdforge_unstructured_test unstructured_test.cpp)
+target_link_libraries(cfdforge_unstructured_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_unstructured_test PRIVATE cxx_std_17)
+add_test(NAME unstructured COMMAND cfdforge_unstructured_test)
