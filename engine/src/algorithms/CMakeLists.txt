@@ -30,6 +30,7 @@ add_library(cfdforge_algorithms STATIC
     material/material.cpp
     equation/equation_system.cpp
     boundary/registry.cpp
+    mesh/region.cpp
     turbulence/k_epsilon.cpp
     turbulence/sst.cpp
     turbulence/transition.cpp

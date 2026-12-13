@@ -128,3 +128,8 @@ add_executable(cfdforge_boundary_test boundary_test.cpp)
 target_link_libraries(cfdforge_boundary_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_boundary_test PRIVATE cxx_std_17)
 add_test(NAME boundary COMMAND cfdforge_boundary_test)
+
+add_executable(cfdforge_region_test region_test.cpp)
+target_link_libraries(cfdforge_region_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_region_test PRIVATE cxx_std_17)
+add_test(NAME region COMMAND cfdforge_region_test)
