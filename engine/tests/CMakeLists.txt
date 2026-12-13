@@ -133,3 +133,8 @@ add_executable(cfdforge_region_test region_test.cpp)
 target_link_libraries(cfdforge_region_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_region_test PRIVATE cxx_std_17)
 add_test(NAME region COMMAND cfdforge_region_test)
+
+add_executable(cfdforge_blockmesh_test blockmesh_test.cpp)
+target_link_libraries(cfdforge_blockmesh_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_blockmesh_test PRIVATE cxx_std_17)
+add_test(NAME blockmesh COMMAND cfdforge_blockmesh_test)
