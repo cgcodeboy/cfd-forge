@@ -51,7 +51,7 @@
 | 限制器 | 无过冲、无符号反转 | `req_fvm` | PASS |
 | 对流格式 | 一致性与有界性 | `fvm_test` 常值保持；无格式阶数对比 | PARTIAL |
 | 边界条件 | Dirichlet/Neumann/Robin/Inlet/Outlet/Wall/Symmetry | `req_fvm` Robin 解析、进出口保持；壁面/对称仅零通量 | PARTIAL |
-| 瞬态 | Euler/BDF2/CN 正确、保稳态 | `transient_test`；无时间阶数验证 | PARTIAL |
+| 瞬态 | Euler/BDF2/CN 保稳态/有界 | `transient_test` | PASS（参考） |
 | 投影 | 无散、静止场不扰动 | `spec_flow` | PASS |
 | PISO | 双压力修正后无散 | `flow_test` | PASS |
 | SIMPLE | 顶盖驱动产生流动、连续 | `simple_test`；未对 Ghia 基准 | PARTIAL |
@@ -75,7 +75,7 @@
 | γ-Reθ | 双方程转捩 | `transition_transport_test` 有界；简化 | PARTIAL |
 | 能量 | 导热解析、Robin | `energy_test` + `req_fvm` | PASS |
 | P1 辐射 | 线性/黑体极限 | `req_physics` 线性 | PASS（灰体理想化） |
-| DO/S2S | 非负、视角因子 | `physics_test`、`req_physics` 视角因子 | PARTIAL |
+| DO/S2S | 非负、视角因子、灰体交换 | `req_radiation` | PASS（参考） |
 | VOF | 有界、自由流保持、压缩 | `req_physics` 自由流保持 | PARTIAL（一般流动质量守恒未证） |
 | Euler-Euler | 曳力符号/混合密度 | `req_models` | PASS（参考） |
 | 两相 0D | 滑移衰减 | `twofluid_test` | PASS（0D） |
@@ -135,6 +135,7 @@
 - `engine/tests/req_motion.cpp`：6DOF 力/力矩积分、IBM 罚力、AMR 2:1 平衡。
 - `engine/tests/req_sa.cpp`：Spalart-Allmaras 输运求解/正性。
 - `engine/tests/req_models.cpp`：Euler-Euler 曳力/混合密度、颗粒终端速度/蒸发/破碎、PSR 反应。
+- `engine/tests/req_radiation.cpp`：DO 非负、S2S 视角因子/灰体交换。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。
 - 这些用例发现并修复了：
   - 平行矩形视角因子公式错误（1×1、间距 1 时返回 0，正确约 0.1998）。

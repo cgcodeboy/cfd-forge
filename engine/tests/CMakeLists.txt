@@ -296,3 +296,8 @@ add_executable(cfdforge_req_models_test req_models.cpp)
 target_link_libraries(cfdforge_req_models_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_req_models_test PRIVATE cxx_std_17)
 add_test(NAME req_models COMMAND cfdforge_req_models_test)
+
+add_executable(cfdforge_req_radiation_test req_radiation.cpp)
+target_link_libraries(cfdforge_req_radiation_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_radiation_test PRIVATE cxx_std_17)
+add_test(NAME req_radiation COMMAND cfdforge_req_radiation_test)
