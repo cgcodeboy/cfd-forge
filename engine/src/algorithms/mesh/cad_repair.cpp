@@ -93,6 +93,48 @@ bool read_ascii_stl(const std::string& path, std::vector<Triangle>& triangles) {
     return !triangles.empty() && vertices.empty();
 }
 
+bool write_binary_stl(const std::string& path, const std::vector<Triangle>& triangles) {
+    std::ofstream output(path, std::ios::binary);
+    if (!output) return false;
+    std::array<char, 80> header{};
+    const std::string label = "cfd-forge binary STL";
+    std::copy(label.begin(), label.end(), header.begin());
+    output.write(header.data(), static_cast<std::streamsize>(header.size()));
+    const std::uint32_t count = static_cast<std::uint32_t>(triangles.size());
+    const unsigned char count_bytes[4] = {
+        static_cast<unsigned char>(count & 0xff),
+        static_cast<unsigned char>((count >> 8) & 0xff),
+        static_cast<unsigned char>((count >> 16) & 0xff),
+        static_cast<unsigned char>((count >> 24) & 0xff)};
+    output.write(reinterpret_cast<const char*>(count_bytes), 4);
+    for (const auto& triangle : triangles) {
+        const float record[12] = {
+            0.0f, 0.0f, 0.0f,
+            static_cast<float>(triangle.a.x), static_cast<float>(triangle.a.y), static_cast<float>(triangle.a.z),
+            static_cast<float>(triangle.b.x), static_cast<float>(triangle.b.y), static_cast<float>(triangle.b.z),
+            static_cast<float>(triangle.c.x), static_cast<float>(triangle.c.y), static_cast<float>(triangle.c.z)};
+        output.write(reinterpret_cast<const char*>(record), sizeof(record));
+        const unsigned char attribute[2] = {0, 0};
+        output.write(reinterpret_cast<const char*>(attribute), 2);
+    }
+    return static_cast<bool>(output);
+}
+
+bool write_ascii_stl(const std::string& path, const std::vector<Triangle>& triangles) {
+    std::ofstream output(path);
+    if (!output) return false;
+    output << "solid cfdforge\n";
+    for (const auto& triangle : triangles) {
+        output << "facet normal 0 0 0\n outer loop\n";
+        for (const Vec3* point : {&triangle.a, &triangle.b, &triangle.c}) {
+            output << "  vertex " << point->x << ' ' << point->y << ' ' << point->z << '\n';
+        }
+        output << " endloop\nendfacet\n";
+    }
+    output << "endsolid cfdforge\n";
+    return static_cast<bool>(output);
+}
+
 int weld_triangle_vertices(std::vector<Triangle>& triangles, double tolerance) {
     const double scale = 1.0 / std::max(tolerance, 1e-12);
     std::map<VertexKey, Vec3> canonical;

@@ -31,6 +31,8 @@ RepairReport repair_triangle_soup(std::vector<Triangle>& triangles,
 // Reads a binary STL triangle soup, preserving triangle order.
 bool read_binary_stl(const std::string& path, std::vector<Triangle>& triangles);
 bool read_ascii_stl(const std::string& path, std::vector<Triangle>& triangles);
+bool write_binary_stl(const std::string& path, const std::vector<Triangle>& triangles);
+bool write_ascii_stl(const std::string& path, const std::vector<Triangle>& triangles);
 
 // Welds near-duplicate vertices within a triangle soup.
 int weld_triangle_vertices(std::vector<Triangle>& triangles, double tolerance = 1e-9);

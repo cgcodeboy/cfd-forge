@@ -62,6 +62,18 @@ int main() {
     if (std::abs(ascii_triangles[0].c.y - 1.0) > 1e-12) return 17;
     std::filesystem::remove(ascii_path);
 
+    const auto export_path = std::filesystem::temp_directory_path() / "cfdforge-export.stl";
+    std::vector<Triangle> exported = {Triangle{{0, 0, 0}, {1, 0, 0}, {0, 1, 0}}};
+    if (!write_binary_stl(export_path.string(), exported)) return 18;
+    std::vector<Triangle> binary_roundtrip;
+    if (!read_binary_stl(export_path.string(), binary_roundtrip) || binary_roundtrip.size() != 1) return 19;
+    if (std::abs(binary_roundtrip[0].b.y - 0.0) > 1e-12) return 20;
+    if (!write_ascii_stl(export_path.string(), exported)) return 21;
+    std::vector<Triangle> ascii_roundtrip;
+    if (!read_ascii_stl(export_path.string(), ascii_roundtrip) || ascii_roundtrip.size() != 1) return 22;
+    if (std::abs(ascii_roundtrip[0].c.x - 0.0) > 1e-12) return 23;
+    std::filesystem::remove(export_path);
+
     const auto layer = generate_flat_plate_layer(1.0, 0.2, 4, 8, 0.001, 1.2);
     if (layer.nx != 4 || layer.ny != 8) return 4;
     if (layer.y.size() != 9 || layer.x.size() != 5) return 5;
