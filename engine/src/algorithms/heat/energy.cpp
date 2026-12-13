@@ -1,5 +1,7 @@
 #include "algorithms/heat/energy.hpp"
 
+#include "cfdforge/plugin/plugin.h"
+
 #include <stdexcept>
 
 #include "algorithms/fvm/scalar_equation.hpp"
@@ -26,6 +28,16 @@ std::vector<double> solve_energy(const StructuredMesh2D& mesh,
     if (!options.source.empty()) {
         if (options.source.size() != count) throw std::invalid_argument("energy source size does not match mesh");
         transport.source = options.source;
+    } else if (options.plugin != nullptr && options.plugin->volumetric_source != nullptr) {
+        transport.source.resize(count);
+        for (int j = 0; j < mesh.ny; ++j) {
+            for (int i = 0; i < mesh.nx; ++i) {
+                const int p = mesh.index(i, j);
+                transport.source[static_cast<std::size_t>(p)] = options.plugin->volumetric_source(
+                    mesh.x_center(i), mesh.y_center(j), 0.0,
+                    initial_temperature[static_cast<std::size_t>(p)]);
+            }
+        }
     }
     const ScalarSystem system = assemble_scalar_transport(transport, initial_temperature);
     linalg::SolverOptions solver_options;

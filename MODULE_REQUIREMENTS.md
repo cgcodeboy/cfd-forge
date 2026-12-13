@@ -72,7 +72,7 @@
 | DES | 长度尺度切换 | `req_physics` 切换 | PASS（代数参考） |
 | 壁面函数 | 对数律 | `req_physics` y+=100 | PASS（参考） |
 | 转捩 | 间歇因子/起始 | `transition_test` | PASS（经验参考） |
-| γ-Reθ | 双方程转捩 | `transition_transport_test` 有界；简化 | PARTIAL |
+| γ-Reθ | 双方程转捩/应变响应 | `req_transition` | PASS（简化参考） |
 | 能量 | 导热解析、Robin | `energy_test` + `req_fvm` | PASS |
 | P1 辐射 | 线性/黑体极限 | `req_physics` 线性 | PASS（灰体理想化） |
 | DO/S2S | 非负、视角因子、灰体交换 | `req_radiation` | PASS（参考） |
@@ -138,6 +138,8 @@
 - `engine/tests/req_radiation.cpp`：DO 非负、S2S 视角因子/灰体交换。
 - `engine/tests/req_amr.cpp`：梯度误差指示器/标记。
 - `engine/tests/req_convection.cpp`：Upwind/Central/QUICK/MUSCL 线性场面值。
+- `engine/tests/req_transition.cpp`：γ-Reθ 应变响应。
+- `engine/tests/spec_plugin_energy.cpp`：源项插件进入能量方程。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。
 - 这些用例发现并修复了：
   - 平行矩形视角因子公式错误（1×1、间距 1 时返回 0，正确约 0.1998）。

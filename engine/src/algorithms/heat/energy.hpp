@@ -5,6 +5,8 @@
 #include "algorithms/mesh/boundary.hpp"
 #include "algorithms/mesh/structured_mesh.hpp"
 
+struct cfdforge_plugin_v1;
+
 namespace cfdforge::algorithms {
 
 struct EnergyOptions {
@@ -14,6 +16,7 @@ struct EnergyOptions {
     std::vector<double> u;
     std::vector<double> v;
     std::vector<double> source;  // optional volumetric source
+    const cfdforge_plugin_v1* plugin = nullptr;  // optional source plugin
     BoundarySet boundaries;
 };
 

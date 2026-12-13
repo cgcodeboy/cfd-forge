@@ -168,7 +168,8 @@ int run_flow(const Arguments& arguments, const cfdforge_model_v1* model) {
     return result.converged ? 0 : 1;
 }
 
-int run_energy(const Arguments& arguments, const cfdforge_model_v1* model) {
+int run_energy(const Arguments& arguments, const cfdforge_model_v1* model,
+               const cfdforge_plugin_v1* plugin) {
     const auto& config = arguments.config;
     const cfdforge::algorithms::StructuredMesh2D mesh(config.nx, config.ny);
     const std::size_t count = static_cast<std::size_t>(mesh.cell_count());
@@ -181,6 +182,7 @@ int run_energy(const Arguments& arguments, const cfdforge_model_v1* model) {
     }
     options.u.assign(count, 0.0);
     options.v.assign(count, 0.0);
+    options.plugin = plugin;
     options.boundaries.west = {cfdforge::algorithms::BoundaryType::Dirichlet, 0.0};
     options.boundaries.east = {cfdforge::algorithms::BoundaryType::Dirichlet, 1.0};
     std::vector<double> initial(count, 0.0);
@@ -356,7 +358,7 @@ int main(int argc, char** argv) {
             return run_compressible(arguments);
         }
         if (arguments.mode == "energy") {
-            return run_energy(arguments, model_loader.Get());
+            return run_energy(arguments, model_loader.Get(), loader.Get());
         }
         if (arguments.mode == "reacting") {
             return run_reacting(arguments, model_loader.Get());
