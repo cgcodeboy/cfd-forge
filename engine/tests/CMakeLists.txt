@@ -113,3 +113,8 @@ add_executable(cfdforge_functional_test functional_test.cpp)
 target_link_libraries(cfdforge_functional_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_functional_test PRIVATE cxx_std_17)
 add_test(NAME functional COMMAND cfdforge_functional_test)
+
+add_executable(cfdforge_data_test data_test.cpp)
+target_link_libraries(cfdforge_data_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_data_test PRIVATE cxx_std_17)
+add_test(NAME data COMMAND cfdforge_data_test)
