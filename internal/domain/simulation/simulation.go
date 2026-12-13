@@ -126,6 +126,34 @@ func (s *Simulation) CanDelete(activeJobs int) error {
 	return nil
 }
 
+// UpdateCase replaces the structured case and bumps the definition version.
+func (s *Simulation) UpdateCase(c Case) {
+	if c.Mesh == "" {
+		c.Mesh = s.Mesh
+	}
+	if c.Material == "" {
+		c.Material = "default"
+	}
+	if c.Boundaries == nil {
+		c.Boundaries = map[string]BoundarySpec{}
+	}
+	if c.Solver.MaxIterations <= 0 {
+		c.Solver.MaxIterations = 300
+	}
+	if c.Solver.Tolerance <= 0 {
+		c.Solver.Tolerance = 1e-6
+	}
+	if c.Solver.Mode == "" {
+		c.Solver.Mode = "diffusion"
+	}
+	if c.Solver.Scheme == "" {
+		c.Solver.Scheme = "upwind"
+	}
+	s.Case = c
+	s.Version++
+	s.UpdatedAt = time.Now().UTC()
+}
+
 // MarkReady moves a validated draft to the ready state.
 func (s *Simulation) MarkReady() {
 	s.Status = StatusReady
@@ -144,4 +172,5 @@ type Repository interface {
 	GetByID(ctx context.Context, tenantID, id string) (*Simulation, error)
 	List(ctx context.Context, tenantID string) ([]*Simulation, error)
 	Delete(ctx context.Context, tenantID, id string) error
+	Update(ctx context.Context, s *Simulation) error
 }

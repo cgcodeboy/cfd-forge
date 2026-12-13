@@ -144,6 +144,28 @@ func TestSimulationAndJobHTTPFlow(t *testing.T) {
 	if sim.Case.Material != "air" || sim.Case.Solver.MaxIterations != 120 {
 		t.Fatalf("case was not persisted: %+v", sim.Case)
 	}
+	updatedCase := doRequest(t, handler, http.MethodPut, "/api/v1/simulations/"+sim.ID+"/case", map[string]any{
+		"mesh": "0.1M hex", "material": "air-updated",
+		"boundaries": map[string]any{"west": map[string]any{"type": "inlet", "value": 2.0}},
+		"solver":     map[string]any{"max_iterations": 130, "tolerance": 1e-8, "scheme": "upwind", "mode": "projection"},
+	})
+	if updatedCase.Code != http.StatusOK {
+		t.Fatalf("update case status = %d body=%s", updatedCase.Code, updatedCase.Body.String())
+	}
+	var updatedSim struct {
+		Case struct {
+			Material string `json:"material"`
+			Solver   struct {
+				MaxIterations int     `json:"max_iterations"`
+				Tolerance     float64 `json:"tolerance"`
+				Mode          string  `json:"mode"`
+			} `json:"solver"`
+		} `json:"case"`
+	}
+	decodeBody(t, updatedCase, &updatedSim)
+	if updatedSim.Case.Material != "air-updated" || updatedSim.Case.Solver.MaxIterations != 130 || updatedSim.Case.Solver.Mode != "projection" {
+		t.Fatalf("updated case not returned: %+v", updatedSim.Case)
+	}
 
 	submitted := doRequest(t, handler, http.MethodPost, "/api/v1/simulations/"+sim.ID+"/jobs", map[string]any{})
 	if submitted.Code != http.StatusCreated {
@@ -160,13 +182,13 @@ func TestSimulationAndJobHTTPFlow(t *testing.T) {
 	if createdJob.Status != "QUEUED" {
 		t.Fatalf("submitted job status = %s", createdJob.Status)
 	}
-	if createdJob.MaxIterations != 120 {
+	if createdJob.MaxIterations != 130 {
 		t.Fatalf("job did not inherit case max_iterations: %d", createdJob.MaxIterations)
 	}
-	if createdJob.Tolerance != 1e-7 {
+	if createdJob.Tolerance != 1e-8 {
 		t.Fatalf("job did not inherit case tolerance: %g", createdJob.Tolerance)
 	}
-	if createdJob.Mode != "simple" {
+	if createdJob.Mode != "projection" {
 		t.Fatalf("job did not inherit case mode: %s", createdJob.Mode)
 	}
 

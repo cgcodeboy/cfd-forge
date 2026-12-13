@@ -73,6 +73,39 @@ func (h *SimulationHandler) Create(w http.ResponseWriter, r *http.Request) {
 	response.JSON(w, http.StatusCreated, dto.NewSimulationResponse(item))
 }
 
+// UpdateCase saves a structured case for a simulation.
+func (h *SimulationHandler) UpdateCase(w http.ResponseWriter, r *http.Request) {
+	var body dto.CaseRequest
+	if !decodeJSON(w, r, &body) {
+		return
+	}
+	boundaries := make(map[string]domainsimulation.BoundarySpec, len(body.Boundaries))
+	for name, boundary := range body.Boundaries {
+		boundaries[name] = domainsimulation.BoundarySpec{
+			Type:        boundary.Type,
+			Value:       boundary.Value,
+			Coefficient: boundary.Coefficient,
+		}
+	}
+	item, err := h.service.UpdateCase(r.Context(), middleware.TenantFrom(r.Context()), r.PathValue("id"),
+		domainsimulation.Case{
+			Mesh:       body.Mesh,
+			Material:   body.Material,
+			Boundaries: boundaries,
+			Solver: domainsimulation.SolverSpec{
+				MaxIterations: body.Solver.MaxIterations,
+				Tolerance:     body.Solver.Tolerance,
+				Scheme:        body.Solver.Scheme,
+				Mode:          body.Solver.Mode,
+			},
+		})
+	if err != nil {
+		response.FromError(w, err)
+		return
+	}
+	response.JSON(w, http.StatusOK, dto.NewSimulationResponse(item))
+}
+
 // Get returns one simulation.
 func (h *SimulationHandler) Get(w http.ResponseWriter, r *http.Request) {
 	item, err := h.service.Get(r.Context(), middleware.TenantFrom(r.Context()), r.PathValue("id"))

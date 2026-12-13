@@ -173,6 +173,26 @@ func (r *SimulationRepository) Create(ctx context.Context, s *simulation.Simulat
 	return nil
 }
 
+// Update persists the mutable simulation definition and case.
+func (r *SimulationRepository) Update(ctx context.Context, s *simulation.Simulation) error {
+	row := simulationRowFrom(s)
+	result, err := r.db.ExecContext(ctx,
+		`UPDATE simulations SET name = ?, pack = ?, mesh = ?, cores = ?, backend = ?, case_json = ?, status = ?, version = ?, updated_at = ? WHERE tenant_id = ? AND id = ?`,
+		row.Name, row.Pack, row.Mesh, row.Cores, row.Backend, row.CaseJSON, row.Status, row.Version, row.UpdatedAt, row.TenantID, row.ID,
+	)
+	if err != nil {
+		return fmt.Errorf("update simulation: %w", err)
+	}
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("update simulation result: %w", err)
+	}
+	if affected == 0 {
+		return simulation.ErrNotFound
+	}
+	return nil
+}
+
 // GetByID returns a tenant-scoped simulation.
 func (r *SimulationRepository) GetByID(ctx context.Context, tenantID, id string) (*simulation.Simulation, error) {
 	row := r.db.QueryRowContext(ctx,
