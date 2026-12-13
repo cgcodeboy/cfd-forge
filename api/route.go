@@ -41,6 +41,7 @@ func registerRoutes(mux *http.ServeMux, deps Dependencies) {
 	mux.HandleFunc("POST /api/v1/parameter-sweeps/{id}/run", sweeps.Run)
 
 	mux.HandleFunc("GET /api/v1/industry-packages", industry.List)
+	mux.HandleFunc("POST /api/v1/industry-packages/{id}/kpis", industry.Evaluate)
 
 	if deps.Web != nil {
 		mux.Handle("/", deps.Web)
