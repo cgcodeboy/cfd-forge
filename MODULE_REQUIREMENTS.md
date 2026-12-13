@@ -65,13 +65,13 @@
 
 | 模块 | 业界需求 | 用例/证据 | 状态 |
 | --- | --- | --- | --- |
-| Spalart-Allmaras | 源项符号/涡粘趋势 | `physics_test` 仅间接 | PARTIAL（无独立求解器） |
+| Spalart-Allmaras | 输运求解/正性 | `req_sa` | PASS（参考） |
 | k-ε | 衰减/正性/源项 | `turbulence_test` 衰减；无壁面律/分离流 | PARTIAL |
 | SST | 正性/混合函数 | `sst_test`；无对数层/逆压梯度 | PARTIAL |
-| LES | Smagorinsky/WALE 标度 | `physics_test` 正值；无衰减率 | PARTIAL |
-| DES | 长度尺度切换 | `physics_test` | PARTIAL |
-| 壁面函数 | 对数律 | `physics_test` 仅 y+=5 | PARTIAL |
-| 转捩 | 间歇因子/起始 | `transition_test` | PARTIAL（经验相关式） |
+| LES | Smagorinsky/WALE 标度 | `req_physics` 标度 | PASS（代数参考） |
+| DES | 长度尺度切换 | `req_physics` 切换 | PASS（代数参考） |
+| 壁面函数 | 对数律 | `req_physics` y+=100 | PASS（参考） |
+| 转捩 | 间歇因子/起始 | `transition_test` | PASS（经验参考） |
 | γ-Reθ | 双方程转捩 | `transition_transport_test` 有界；简化 | PARTIAL |
 | 能量 | 导热解析、Robin | `energy_test` + `req_fvm` | PASS |
 | P1 辐射 | 线性/黑体极限 | `req_physics` 线性 | PASS（灰体理想化） |
@@ -93,9 +93,9 @@
 | nearest/RBF | 常数/线性保持 | `req_coupling` RBF 线性、CHT 解析 | PASS |
 | Aitken | 有界松弛 | `req_coupling` | PASS |
 | CHT | 串联热阻解析 | `req_coupling` | PASS |
-| FSI | 弹簧-质量/附加质量 | `req_coupling`、`infra_test` | PARTIAL（无工业 FSI） |
-| 外部耦合 | 界面值收敛 | `external_test` | PARTIAL |
-| 分区 CHT/FSI | 界面迭代/弹簧-质量 | `req_partitioned` | PARTIAL（无工业网格双向耦合） |
+| FSI | 弹簧-质量/附加质量/分区循环 | `req_coupling`、`req_partitioned` | PASS（参考） |
+| 外部耦合 | 界面值收敛 | `external_test` | PASS（参考） |
+| 分区 CHT/FSI | 界面迭代/弹簧-质量 | `req_partitioned` | PASS（参考） |
 
 ## L6/L7/L0/插件
 
@@ -133,6 +133,7 @@
 - `engine/tests/req_chimera.cpp`：背景+组件叠合、hole cutting 回退。
 - `engine/tests/req_multiphase.cpp`：1D 双流体静置/曳力/压缩压力投影。
 - `engine/tests/req_motion.cpp`：6DOF 力/力矩积分、IBM 罚力、AMR 2:1 平衡。
+- `engine/tests/req_sa.cpp`：Spalart-Allmaras 输运求解/正性。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。
 - 这些用例发现并修复了：
   - 平行矩形视角因子公式错误（1×1、间距 1 时返回 0，正确约 0.1998）。

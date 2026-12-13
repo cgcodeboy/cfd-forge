@@ -90,6 +90,13 @@ int main() {
     if (std::abs(smagorinsky_mu_t(1.0, 2.0, 1.0) - 4.0 * les_base) > 1e-12) return 22;
     if (std::abs(smagorinsky_mu_t(1.0, 1.0, 2.0) - 2.0 * les_base) > 1e-12) return 23;
 
+    // DES length scale must switch between RANS and LES without becoming
+    // negative or vanishing.
+    const double des_small = des_length_scale(0.61, 0.01, 1.0, 10.0);
+    const double des_large = des_length_scale(0.61, 10.0, 1.0, 10.0);
+    if (des_small <= 0.0 || des_large <= 0.0) return 26;
+    if (des_small > des_large + 1e-12) return 27;
+
     // Wall function must approach the log law for y+ > 30.
     const double u_plus_100 = wall_function_u_plus(100.0);
     const double log_law = std::log(100.0) / 0.41 + 5.2;

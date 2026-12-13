@@ -45,6 +45,7 @@ add_library(cfdforge_algorithms STATIC
     mesh/unstructured_fvm.cpp
     turbulence/k_epsilon.cpp
     turbulence/sst.cpp
+    turbulence/spalart_allmaras.cpp
     turbulence/transition.cpp
     turbulence/transition_transport.cpp
     linalg/multigrid.cpp
