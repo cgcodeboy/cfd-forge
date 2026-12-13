@@ -20,6 +20,7 @@ type SolverRequest struct {
 	MaxIterations int     `json:"max_iterations"`
 	Tolerance     float64 `json:"tolerance"`
 	Scheme        string  `json:"scheme"`
+	Mode          string  `json:"mode"`
 }
 
 // CaseRequest is the structured case input accepted by the API.

@@ -128,7 +128,7 @@
 | 模块/算法 | 状态 | 入口/说明 |
 | --- | --- | --- |
 | Case Manager | 🟡 | Simulation 结构化 Case（mesh/material/boundaries/solver）+ 持久化 + API；缺重启 |
-| Solver Driver | 🟡 | 引擎模式 + Job runner；Job 继承 Case 的 max_iterations/tolerance，真实引擎使用 Job tolerance；缺通用外循环/重启 |
+| Solver Driver | 🟡 | 引擎模式 + Job runner；Job 继承 Case 的 max_iterations/tolerance/mode，真实引擎使用 Job 的 tolerance/mode；缺通用外循环/重启 |
 | Parametric Engine | 🟡 | 参数扫描 + DOE/Nelder-Mead；未与优化外环完整集成 |
 | Monitor Bus | 🟡 | `GET /api/v1/jobs/{id}/events` SSE 推送 Job 快照；尚无探针/告警早停 |
 | 全因子 DOE | ✅ | `optimization/doe.cpp` |

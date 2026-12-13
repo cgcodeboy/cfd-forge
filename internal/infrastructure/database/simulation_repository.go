@@ -22,6 +22,7 @@ type solverRow struct {
 	MaxIterations int     `json:"max_iterations"`
 	Tolerance     float64 `json:"tolerance"`
 	Scheme        string  `json:"scheme"`
+	Mode          string  `json:"mode"`
 }
 
 type caseRow struct {
@@ -67,6 +68,7 @@ func (r simulationRow) toDomain() *simulation.Simulation {
 			MaxIterations: persisted.Solver.MaxIterations,
 			Tolerance:     persisted.Solver.Tolerance,
 			Scheme:        persisted.Solver.Scheme,
+			Mode:          persisted.Solver.Mode,
 		},
 	}
 	if caseSpec.Mesh == "" {
@@ -105,6 +107,7 @@ func simulationRowFrom(s *simulation.Simulation) simulationRow {
 			MaxIterations: s.Case.Solver.MaxIterations,
 			Tolerance:     s.Case.Solver.Tolerance,
 			Scheme:        s.Case.Solver.Scheme,
+			Mode:          s.Case.Solver.Mode,
 		},
 	})
 	return simulationRow{

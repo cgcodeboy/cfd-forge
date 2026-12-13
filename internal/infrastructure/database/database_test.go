@@ -51,7 +51,7 @@ func TestSQLiteRepositories(t *testing.T) {
 		t.Fatalf("list simulations = %d, %v", len(list), err)
 	}
 
-	j, err := job.New(tenant.DefaultID, sim.ID, sim.Name, 60, 1e-6)
+	j, err := job.New(tenant.DefaultID, sim.ID, sim.Name, 60, 1e-6, "diffusion")
 	if err != nil {
 		t.Fatalf("new job: %v", err)
 	}

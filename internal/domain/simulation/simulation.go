@@ -42,6 +42,7 @@ type SolverSpec struct {
 	MaxIterations int
 	Tolerance     float64
 	Scheme        string
+	Mode          string
 }
 
 // Case is the structured, reproducible input set bound to a simulation.
@@ -58,7 +59,7 @@ func DefaultCase(mesh string) Case {
 		Mesh:       mesh,
 		Material:   "default",
 		Boundaries: map[string]BoundarySpec{},
-		Solver:     SolverSpec{MaxIterations: 300, Tolerance: 1e-6, Scheme: "upwind"},
+		Solver:     SolverSpec{MaxIterations: 300, Tolerance: 1e-6, Scheme: "upwind", Mode: "diffusion"},
 	}
 }
 

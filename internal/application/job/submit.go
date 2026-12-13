@@ -29,7 +29,11 @@ func (s *Service) Submit(ctx context.Context, tenantID, simulationID string, inp
 		if tolerance <= 0 {
 			tolerance = sim.Case.Solver.Tolerance
 		}
-		j, err := domainjob.New(tenantID, sim.ID, sim.Name, maxIterations, tolerance)
+		mode := sim.Case.Solver.Mode
+		if mode == "" {
+			mode = "diffusion"
+		}
+		j, err := domainjob.New(tenantID, sim.ID, sim.Name, maxIterations, tolerance, mode)
 		if err != nil {
 			return err
 		}

@@ -10,7 +10,7 @@ import (
 	"github.com/cgcodeboy/cfd-forge/internal/domain/job"
 )
 
-const jobColumns = `id, tenant_id, simulation_id, simulation_name, status, progress, iterations, max_iterations, tolerance, residual, message, logs, restart_of, created_at, updated_at, started_at, finished_at`
+const jobColumns = `id, tenant_id, simulation_id, simulation_name, status, progress, iterations, max_iterations, tolerance, engine_mode, residual, message, logs, restart_of, created_at, updated_at, started_at, finished_at`
 
 type jobRow struct {
 	ID             string
@@ -22,6 +22,7 @@ type jobRow struct {
 	Iterations     int
 	MaxIterations  int
 	Tolerance      float64
+	Mode           string
 	Residual       float64
 	Message        string
 	LogsJSON       string
@@ -49,6 +50,7 @@ func (r jobRow) toDomain() (*job.Job, error) {
 		Iterations:     r.Iterations,
 		MaxIterations:  r.MaxIterations,
 		Tolerance:      r.Tolerance,
+		Mode:           r.Mode,
 		Residual:       r.Residual,
 		Message:        r.Message,
 		Logs:           logs,
@@ -79,6 +81,7 @@ func jobRowFrom(j *job.Job) (jobRow, error) {
 		Iterations:     j.Iterations,
 		MaxIterations:  j.MaxIterations,
 		Tolerance:      j.Tolerance,
+		Mode:           j.Mode,
 		Residual:       j.Residual,
 		Message:        j.Message,
 		LogsJSON:       string(encoded),
@@ -102,6 +105,7 @@ func scanJob(scanner rowScanner) (*job.Job, error) {
 		&row.Iterations,
 		&row.MaxIterations,
 		&row.Tolerance,
+		&row.Mode,
 		&row.Residual,
 		&row.Message,
 		&row.LogsJSON,
@@ -132,8 +136,8 @@ func (r *JobRepository) Create(ctx context.Context, j *job.Job) error {
 		return err
 	}
 	_, err = r.db.ExecContext(ctx,
-		`INSERT INTO jobs (`+jobColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		row.ID, row.TenantID, row.SimulationID, row.SimulationName, row.Status, row.Progress, row.Iterations, row.MaxIterations, row.Tolerance,
+		`INSERT INTO jobs (`+jobColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		row.ID, row.TenantID, row.SimulationID, row.SimulationName, row.Status, row.Progress, row.Iterations, row.MaxIterations, row.Tolerance, row.Mode,
 		row.Residual, row.Message, row.LogsJSON, row.RestartOf, row.CreatedAt, row.UpdatedAt, row.StartedAt, row.FinishedAt,
 	)
 	if err != nil {
@@ -223,8 +227,8 @@ func (r *JobRepository) Update(ctx context.Context, j *job.Job, expectedStatus j
 		return err
 	}
 	result, err := r.db.ExecContext(ctx,
-		`UPDATE jobs SET status = ?, progress = ?, iterations = ?, max_iterations = ?, tolerance = ?, residual = ?, message = ?, logs = ?, restart_of = ?, updated_at = ?, started_at = ?, finished_at = ? WHERE id = ? AND tenant_id = ? AND status = ?`,
-		row.Status, row.Progress, row.Iterations, row.MaxIterations, row.Tolerance, row.Residual, row.Message, row.LogsJSON, row.RestartOf,
+		`UPDATE jobs SET status = ?, progress = ?, iterations = ?, max_iterations = ?, tolerance = ?, engine_mode = ?, residual = ?, message = ?, logs = ?, restart_of = ?, updated_at = ?, started_at = ?, finished_at = ? WHERE id = ? AND tenant_id = ? AND status = ?`,
+		row.Status, row.Progress, row.Iterations, row.MaxIterations, row.Tolerance, row.Mode, row.Residual, row.Message, row.LogsJSON, row.RestartOf,
 		row.UpdatedAt, row.StartedAt, row.FinishedAt, row.ID, row.TenantID, string(expectedStatus),
 	)
 	if err != nil {

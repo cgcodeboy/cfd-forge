@@ -137,8 +137,12 @@ func (r *ProcessRunner) launch(ctx context.Context, j *job.Job) error {
 		}(), 'g', -1, 64),
 		"--output", outputDir,
 	}
-	if r.config.Mode != "" {
-		args = append(args, "--mode", r.config.Mode)
+	mode := j.Mode
+	if mode == "" {
+		mode = r.config.Mode
+	}
+	if mode != "" {
+		args = append(args, "--mode", mode)
 	}
 	if r.config.Plugin != "" {
 		args = append(args, "--plugin", r.config.Plugin)

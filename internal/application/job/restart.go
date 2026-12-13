@@ -25,7 +25,7 @@ func (s *Service) Restart(ctx context.Context, tenantID, id string) (*domainjob.
 		if err != nil {
 			return err
 		}
-		next, err := domainjob.New(tenantID, sim.ID, sim.Name, previous.MaxIterations, previous.Tolerance)
+		next, err := domainjob.New(tenantID, sim.ID, sim.Name, previous.MaxIterations, previous.Tolerance, previous.Mode)
 		if err != nil {
 			return err
 		}

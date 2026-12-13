@@ -54,6 +54,7 @@ func (h *SimulationHandler) Create(w http.ResponseWriter, r *http.Request) {
 				MaxIterations: body.Case.Solver.MaxIterations,
 				Tolerance:     body.Case.Solver.Tolerance,
 				Scheme:        body.Case.Solver.Scheme,
+				Mode:          body.Case.Solver.Mode,
 			},
 		}
 	}

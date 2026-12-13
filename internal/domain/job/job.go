@@ -56,6 +56,7 @@ type Job struct {
 	Iterations     int
 	MaxIterations  int
 	Tolerance      float64
+	Mode           string
 	Residual       float64
 	Message        string
 	Logs           []string
@@ -67,7 +68,7 @@ type Job struct {
 }
 
 // New creates a queued job. Zero controls use defaults.
-func New(tenantID, simulationID, simulationName string, maxIterations int, tolerance float64) (*Job, error) {
+func New(tenantID, simulationID, simulationName string, maxIterations int, tolerance float64, mode string) (*Job, error) {
 	if maxIterations <= 0 {
 		maxIterations = 60
 	}
@@ -80,6 +81,9 @@ func New(tenantID, simulationID, simulationName string, maxIterations int, toler
 	if tolerance > 1 {
 		return nil, ErrInvalidTolerance
 	}
+	if mode == "" {
+		mode = "diffusion"
+	}
 	now := time.Now().UTC()
 	j := &Job{
 		ID:             identity.New("job"),
@@ -89,6 +93,7 @@ func New(tenantID, simulationID, simulationName string, maxIterations int, toler
 		Status:         StatusQueued,
 		MaxIterations:  maxIterations,
 		Tolerance:      tolerance,
+		Mode:           mode,
 		Residual:       1,
 		CreatedAt:      now,
 		UpdatedAt:      now,

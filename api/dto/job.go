@@ -23,6 +23,7 @@ type JobResponse struct {
 	Iterations     int        `json:"iterations"`
 	MaxIterations  int        `json:"max_iterations"`
 	Tolerance      float64    `json:"tolerance"`
+	Mode           string     `json:"mode"`
 	Residual       float64    `json:"residual"`
 	Message        string     `json:"message,omitempty"`
 	Logs           []string   `json:"logs,omitempty"`
@@ -45,6 +46,7 @@ func NewJobResponse(j *job.Job) JobResponse {
 		Iterations:     j.Iterations,
 		MaxIterations:  j.MaxIterations,
 		Tolerance:      j.Tolerance,
+		Mode:           j.Mode,
 		Residual:       j.Residual,
 		Message:        j.Message,
 		Logs:           j.Logs,

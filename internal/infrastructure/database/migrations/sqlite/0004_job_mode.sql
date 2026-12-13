@@ -1,0 +1,1 @@
+ALTER TABLE jobs ADD COLUMN engine_mode VARCHAR(32) NOT NULL DEFAULT 'diffusion';
