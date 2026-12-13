@@ -42,6 +42,7 @@ void print_usage(std::ostream& out) {
         << "  --max-iter <n>      maximum outer iterations (default 500)\n"
         << "  --tol <value>       residual tolerance (default 1e-6)\n"
         << "  --output <dir>      result directory (default ./output)\n"
+        << "  --restart <path>    restart from a diffusion checkpoint\n"
         << "  --plugin <path>     load a source-term plugin\n"
         << "  --model-plugin <path> load a physical model plugin\n"
         << "  --mode <name>       diffusion | projection | simple | k-epsilon | sst | euler | energy | reacting\n"
@@ -77,6 +78,8 @@ bool parse_arguments(int argc, char** argv, Arguments& arguments) {
                 arguments.config.tolerance = std::stod(value);
             } else if (flag == "--output" && next_value(argc, argv, i, value)) {
                 arguments.config.output_dir = value;
+            } else if (flag == "--restart" && next_value(argc, argv, i, value)) {
+                arguments.config.restart_path = value;
             } else if (flag == "--plugin" && next_value(argc, argv, i, value)) {
                 arguments.plugin_path = value;
             } else if (flag == "--model-plugin" && next_value(argc, argv, i, value)) {

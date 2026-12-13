@@ -1,5 +1,7 @@
 #include "solver/diffusion_solver.hpp"
 
+#include "algorithms/io/checkpoint.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
@@ -52,6 +54,17 @@ DiffusionResult DiffusionSolver::Run(std::ostream& log) const {
 
     std::vector<double> field(static_cast<std::size_t>(nx * ny), 0.5);
     std::vector<double> delta(static_cast<std::size_t>(nx * ny), 0.0);
+    if (!config_.restart_path.empty()) {
+        std::vector<cfdforge::algorithms::FieldSnapshot> snapshots;
+        if (!cfdforge::algorithms::read_checkpoint(config_.restart_path, snapshots)) {
+            throw std::runtime_error("cannot read restart checkpoint: " + config_.restart_path);
+        }
+        if (snapshots.empty() || snapshots[0].nx != nx || snapshots[0].ny != ny ||
+            snapshots[0].values.size() != field.size()) {
+            throw std::runtime_error("restart checkpoint dimensions do not match grid");
+        }
+        field = snapshots[0].values;
+    }
 
     log << std::scientific << std::setprecision(6);
     log << "case " << (config_.job_id.empty() ? "unnamed" : config_.job_id)
@@ -118,6 +131,14 @@ DiffusionResult DiffusionSolver::Run(std::ostream& log) const {
     result.max_temperature = *std::max_element(field.begin(), field.end());
     result.field_path = write_field(field, log);
     result.summary_path = write_summary(result, log);
+    if (!config_.output_dir.empty()) {
+        const std::filesystem::path checkpoint_path =
+            std::filesystem::path(config_.output_dir) / "checkpoint.bin";
+        cfdforge::algorithms::FieldSnapshot snapshot{"temperature", nx, ny, field};
+        if (!cfdforge::algorithms::write_checkpoint(checkpoint_path.string(), {snapshot})) {
+            throw std::runtime_error("cannot write checkpoint: " + checkpoint_path.string());
+        }
+    }
     log << "done iterations " << result.iterations << " residual " << result.residual << '\n';
     return result;
 }

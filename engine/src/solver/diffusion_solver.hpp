@@ -16,6 +16,7 @@ struct DiffusionCase {
     int max_iterations = 500;
     double tolerance = 1e-6;
     std::string output_dir;
+    std::string restart_path;  // optional checkpoint from a previous run
 };
 
 struct DiffusionResult {

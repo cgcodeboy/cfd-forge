@@ -150,6 +150,9 @@ func (r *ProcessRunner) launch(ctx context.Context, j *job.Job) error {
 	if r.config.ModelPlugin != "" {
 		args = append(args, "--model-plugin", r.config.ModelPlugin)
 	}
+	if j.RestartOf != "" {
+		args = append(args, "--restart", filepath.Join(r.config.WorkDir, j.RestartOf, "checkpoint.bin"))
+	}
 
 	cmd := exec.Command(r.config.Binary, args...)
 	stdout, err := cmd.StdoutPipe()

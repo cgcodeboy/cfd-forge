@@ -102,7 +102,7 @@
 | 模块 | 业界需求 | 用例/证据 | 状态 |
 | --- | --- | --- | --- |
 | 行业包 | 风洞/旋转/搅拌/燃烧流程 | 元数据、Case/KPI/报告模板、`POST /industry-packages/{id}/run` 建 Case+Job | PARTIAL（无行业基准/实验对标） |
-| Case Manager | 保存/加载/版本/重启 | Case 创建/更新/版本历史 API；无检查点重启 | PARTIAL |
+| Case Manager | 保存/加载/版本/重启 | Case 版本历史 + diffusion checkpoint 续算；其他模式未接 | PARTIAL |
 | Solver Driver | 外循环/重启/模式 | Job 继承 Case；无通用外循环 | PARTIAL |
 | Parametric Engine | DOE→求解→优化闭环 | 扫描+DOE/NM 单元 | PARTIAL |
 | Monitor Bus | 探针/告警/早停 | SSE 快照 + `alert_below` 告警 + `watch` 自动取消 | PASS（参考） |
@@ -143,6 +143,7 @@
 - `engine/tests/spec_plugin_reacting.cpp`：源项插件进入反应能量方程。
 - `engine/tests/req_species.cpp`：多步机理耦合多维组分输运/质量分数归一。
 - `engine/tests/req_simple_viscosity.cpp`：逐单元粘性改变 SIMPLE 动量解。
+- `engine/tests/spec_restart.cpp`：diffusion checkpoint 写入/续算。
 - `POST /jobs/{id}/watch?stop_below=`：残差阈值早停。
 - `engine/tests/req_simple_ghia.cpp`：Ghia Re=100 基准诊断，当前为已知失败（CTest WILL_FAIL）。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。
