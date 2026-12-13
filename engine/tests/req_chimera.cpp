@@ -46,5 +46,11 @@ int main() {
     const int new_region = background.mesh.index(7, 1);
     if (std::abs(shifted.field[static_cast<std::size_t>(old_region)] - 1.0) > 1e-12) return 8;
     if (std::abs(shifted.field[static_cast<std::size_t>(new_region)] - 2.0) > 1e-12) return 9;
+
+    ChimeraBlock2D moving = no_hole;
+    const auto first = advance_chimera(background, moving, 0.1, 0.0, 0.1);
+    const auto second = advance_chimera(background, moving, 0.1, 0.0, 0.1);
+    if (first.interpolated_cells != second.interpolated_cells) return 10;
+    if (moving.offset_x <= 0.0 || moving.offset_y != 0.0) return 11;
     return 0;
 }

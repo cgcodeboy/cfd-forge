@@ -27,4 +27,11 @@ struct ChimeraResult {
 ChimeraResult assemble_chimera(const ChimeraBlock2D& background,
                                const ChimeraBlock2D& component);
 
+// Advances a component by (vx,vy)*dt and re-assembles the overlay. This is the
+// reference moving-body overset update; hole cutting is re-applied by the
+// caller when the body geometry changes.
+ChimeraResult advance_chimera(const ChimeraBlock2D& background,
+                              ChimeraBlock2D& component,
+                              double vx, double vy, double dt);
+
 }  // namespace cfdforge::algorithms
