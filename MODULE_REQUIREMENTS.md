@@ -101,7 +101,7 @@
 
 | 模块 | 业界需求 | 用例/证据 | 状态 |
 | --- | --- | --- | --- |
-| 行业包 | 风洞/旋转/搅拌/燃烧流程 | 元数据、Case/KPI/报告模板、`POST /industry-packages/{id}/run` 建 Case+Job | PARTIAL（无行业基准/实验对标） |
+| 行业包 | 风洞/旋转/搅拌/燃烧流程 + 基准检查 | 元数据、Case/KPI/报告、run、benchmark-check | PARTIAL（基准是参考值，非完整实验数据） |
 | Case Manager | 保存/加载/版本/重启 | Case 版本历史 + diffusion/energy/simple/projection/turbulence/reacting checkpoint | PASS（参考） |
 | Solver Driver | 多模式序列 + depends_on 严格顺序 | `run-sequence` + Job 依赖 + runner gate | PASS（参考） |
 | Parametric Engine | DOE/Nelder-Mead/扫描 | Go `NelderMead` + 扫描/DOE；未绑定 Job 目标函数 | PARTIAL |
@@ -151,6 +151,7 @@
 - `spec_plugin_turbulence`：源项插件进入 k-ε 湍流方程。
 - `POST /jobs/{id}/watch?stop_below=`：残差阈值早停。
 - `POST /simulations/{id}/run-sequence`：projection/energy 步骤序列提交。
+- `POST /industry-packages/{id}/benchmark-check`：KPI 对参考值/容差检查。
 - `parametersweep.NelderMead`：二次目标优化测试。
 - `engine/tests/req_parallel.cpp`：分区覆盖/负载、Halo、全局归约。
 - `engine/tests/req_nonorth.cpp`：任意面法向非正交扩散通量。

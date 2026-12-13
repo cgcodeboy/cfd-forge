@@ -49,3 +49,23 @@ func TestIndustryHandlers(t *testing.T) {
 		t.Fatalf("kpi = %d %s", recorder.Code, recorder.Body.String())
 	}
 }
+
+func TestIndustryBenchmarkCheck(t *testing.T) {
+	handler := NewIndustryHandler(industry.DefaultRegistry())
+	recorder := httptest.NewRecorder()
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/industry-packages/external_aero/benchmark-check",
+		strings.NewReader(`{"kpis":{"cd":0.28}}`))
+	request.SetPathValue("id", "external_aero")
+	handler.CheckBenchmarks(recorder, request)
+	if recorder.Code != http.StatusOK || !strings.Contains(recorder.Body.String(), `"passed":true`) {
+		t.Fatalf("benchmark check = %d %s", recorder.Code, recorder.Body.String())
+	}
+	recorder = httptest.NewRecorder()
+	request = httptest.NewRequest(http.MethodPost, "/api/v1/industry-packages/external_aero/benchmark-check",
+		strings.NewReader(`{"kpis":{"cd":0.5}}`))
+	request.SetPathValue("id", "external_aero")
+	handler.CheckBenchmarks(recorder, request)
+	if !strings.Contains(recorder.Body.String(), `"passed":false`) {
+		t.Fatalf("benchmark fail = %s", recorder.Body.String())
+	}
+}

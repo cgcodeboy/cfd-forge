@@ -8,6 +8,14 @@ import (
 
 var ErrNotFound = errors.New("industry package not found")
 
+// Benchmark is a reference KPI target for a package.
+type Benchmark struct {
+	Name      string
+	KPI       string
+	Reference float64
+	Tolerance float64
+}
+
 // Package is the metadata needed to turn the generic solver into an industry
 // workflow. It intentionally does not own solver code.
 type Package struct {
@@ -17,6 +25,7 @@ type Package struct {
 	RecommendedModels []string
 	BoundaryPreset    string
 	KPIs              []string
+	Benchmarks        []Benchmark
 }
 
 // Registry stores industry package definitions.
@@ -58,6 +67,9 @@ func DefaultRegistry() *Registry {
 			RecommendedModels: []string{"rans_sst", "transition_gamma_retheta", "les_smagorinsky"},
 			BoundaryPreset:    "wind_tunnel",
 			KPIs:              []string{"cd", "cl", "cm"},
+			Benchmarks: []Benchmark{
+				{Name: "Ahmed body Cd", KPI: "cd", Reference: 0.285, Tolerance: 0.03},
+			},
 		},
 		Package{
 			ID: "turbomachinery", Name: "叶轮机械",
