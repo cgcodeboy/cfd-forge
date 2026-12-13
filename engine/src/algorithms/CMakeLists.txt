@@ -7,6 +7,8 @@ add_library(cfdforge_algorithms STATIC
     fvm/transient_solver.cpp
     fvm/non_orthogonal.cpp
     compressible/euler1d.cpp
+    compressible/euler2d.cpp
+    compressible/euler3d.cpp
     multiphase/vof.cpp
     multiphase/two_fluid.cpp
     heat/energy.cpp
@@ -44,6 +46,7 @@ add_library(cfdforge_algorithms STATIC
     linalg/amg.cpp
     parallel/partition.cpp
     io/checkpoint.cpp
+    io/field_io.cpp
     verification/vv.cpp
     multiphase/euler_euler.cpp
     coupling/fsi.cpp

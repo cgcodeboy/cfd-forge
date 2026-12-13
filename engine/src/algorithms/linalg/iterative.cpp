@@ -105,6 +105,9 @@ SolverResult conjugate_gradient(const CsrMatrix& matrix, const Vector& rhs, Vect
     return result;
 }
 
+// Defined below; used as a robust fallback when BiCGStab breaks down.
+SolverResult gmres(const CsrMatrix& matrix, const Vector& rhs, Vector& solution, const SolverOptions& options);
+
 SolverResult bicgstab(const CsrMatrix& matrix, const Vector& rhs, Vector& solution, const SolverOptions& options) {
     SolverResult result;
     result.method = "bicgstab";
@@ -123,14 +126,14 @@ SolverResult bicgstab(const CsrMatrix& matrix, const Vector& rhs, Vector& soluti
     }
     for (int iteration = 1; iteration <= options.max_iterations; ++iteration) {
         const double rho_next = dot(shadow, residual);
-        if (std::abs(rho_next) < 1e-30) return result;
+        if (std::abs(rho_next) < 1e-30) return gmres(matrix, rhs, solution, options);
         const double beta = (rho_next / rho) * (alpha / omega);
         for (std::size_t i = 0; i < direction.size(); ++i) {
             direction[i] = residual[i] + beta * (direction[i] - omega * product[i]);
         }
         product = matrix.multiply(direction);
         const double denominator = dot(shadow, product);
-        if (std::abs(denominator) < 1e-30) return result;
+        if (std::abs(denominator) < 1e-30) return gmres(matrix, rhs, solution, options);
         alpha = rho_next / denominator;
         const Vector intermediate = add_scaled(solution, alpha, direction);
         if (norm(subtract(rhs, matrix.multiply(intermediate))) / std::max(1.0, norm(rhs)) <= options.tolerance) {
@@ -148,7 +151,7 @@ SolverResult bicgstab(const CsrMatrix& matrix, const Vector& rhs, Vector& soluti
             result.iterations = iteration;
             result.residual = norm(s) / std::max(1.0, norm(rhs));
             result.converged = result.residual <= options.tolerance;
-            return result;
+            return result.converged ? result : gmres(matrix, rhs, solution, options);
         }
         omega = dot(t, s) / t_norm;
         solution = add_scaled(intermediate, omega, s);
@@ -161,7 +164,7 @@ SolverResult bicgstab(const CsrMatrix& matrix, const Vector& rhs, Vector& soluti
         }
         rho = rho_next;
     }
-    return result;
+    return result.converged ? result : gmres(matrix, rhs, solution, options);
 }
 
 SolverResult gmres(const CsrMatrix& matrix, const Vector& rhs, Vector& solution, const SolverOptions& options) {

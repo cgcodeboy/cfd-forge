@@ -236,3 +236,23 @@ add_executable(cfdforge_spec_plugin_effect_test spec_plugin_effect.cpp)
 target_link_libraries(cfdforge_spec_plugin_effect_test PRIVATE cfdforge_numeric)
 target_compile_features(cfdforge_spec_plugin_effect_test PRIVATE cxx_std_17)
 add_test(NAME spec_plugin_effect COMMAND cfdforge_spec_plugin_effect_test)
+
+add_executable(cfdforge_spec_euler2d_test spec_euler2d.cpp)
+target_link_libraries(cfdforge_spec_euler2d_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_spec_euler2d_test PRIVATE cxx_std_17)
+add_test(NAME spec_euler2d COMMAND cfdforge_spec_euler2d_test)
+
+add_executable(cfdforge_req_io_test req_io.cpp)
+target_link_libraries(cfdforge_req_io_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_io_test PRIVATE cxx_std_17)
+add_test(NAME req_io COMMAND cfdforge_req_io_test)
+
+add_executable(cfdforge_req_soa_test req_soa.cpp)
+target_link_libraries(cfdforge_req_soa_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_soa_test PRIVATE cxx_std_17)
+add_test(NAME req_soa COMMAND cfdforge_req_soa_test)
+
+add_executable(cfdforge_spec_euler3d_test spec_euler3d.cpp)
+target_link_libraries(cfdforge_spec_euler3d_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_spec_euler3d_test PRIVATE cxx_std_17)
+add_test(NAME spec_euler3d COMMAND cfdforge_spec_euler3d_test)

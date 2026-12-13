@@ -55,6 +55,13 @@ int main() {
     }
     const double x = donor_mesh.x_center(3);
     const double y = donor_mesh.y_center(4);
+    const auto hole = cut_circular_hole(donor_mesh, 0.5, 0.5, 0.2);
+    int inactive = 0;
+    for (double value : hole) if (value == 0.0) ++inactive;
+    if (inactive == 0) return 16;
+    if (hole[static_cast<std::size_t>(donor_mesh.index(5, 5))] != 0.0) return 17;
+    if (hole[static_cast<std::size_t>(donor_mesh.index(0, 0))] != 1.0) return 18;
+
     const auto donor = nearest_donor(donor_mesh, active, x, y);
     if (donor.index < 0) return 14;
     const double interpolated = overset_interpolate(donor_mesh, field, active, x, y);

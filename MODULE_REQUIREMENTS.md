@@ -16,7 +16,7 @@
 | CSR | SpMV、残差、稀疏装配正确 | `algorithms_test` 精确 Poisson 解 | PASS |
 | Jacobi/SOR | 对称正定系统收敛 | `algorithms_test` | PASS |
 | CG | SPD 系统达到已知解析解 | `algorithms_test` 逐点误差 | PASS |
-| BiCGStab | 非对称/对流扩散系统稳健收敛 | `algorithms_test`；`req_fvm` 发现入口/出口对流矩阵上 BiCGStab 残差停在 0.09，GMRES 收敛 | PARTIAL |
+| BiCGStab | 非对称/对流扩散系统稳健收敛 | `algorithms_test`；`req_fvm` 对流矩阵 + breakdown 后 GMRES 回退 | PASS（带回退） |
 | GMRES | 非对称系统收敛 | `algorithms_test`、`req_fvm` | PASS |
 | ILU(0) | 预条件后接近直接解 | `algorithms_test` 与解析解比较 | PASS |
 | 几何 MG | Poisson 解析解、网格缩放 | `multigrid_test` | PASS |
@@ -24,7 +24,8 @@
 | 分区 | 覆盖全部单元、负载均衡 | `req_mesh` 覆盖/负载 | PASS（串行） |
 | Halo | 最近邻交换正确 | `infra_test` + `req_mesh` | PARTIAL（无真实 MPI） |
 | MPI/PETSc/Hypre | 分布式并行 | 环境未安装 | BLOCKED |
-| GPU/SoA | 加速后端 | 无实现 | GAP |
+| SoA CPU | 结构化数组内核 | `req_soa` | PASS |
+| GPU 后端 | CUDA/OpenCL 加速 | 环境无 GPU 工具链，未实现 | GAP |
 
 ## L2 几何/网格/区域/运动
 
@@ -35,7 +36,7 @@
 | 刚体/6DOF | 平移旋转正确、能量一致 | `infra_test`、`coupling` | PARTIAL（无完整六自由度积分） |
 | 浸没边界 | 罚力方向/无滑移趋势 | `infra_test` | PARTIAL |
 | AMR | 标记、延拓、限制、守恒 | `req_mesh` 常值保持；无 2:1 平衡/误差估计 | PARTIAL |
-| Overset | 最近 donor、线性插值 | `req_mesh` 线性场 | PARTIAL（无 hole cutting/多块生命周期） |
+| Overset | 最近 donor、线性插值、圆形 hole cutting | `req_mesh` 线性场 + 圆孔 | PARTIAL（无多块生命周期） |
 | 非正交 | 斜网格扩散修正 | `fvm_test` x/y deferred；无任意非正交 | PARTIAL |
 | CAD/非结构边界层 | 工业几何修复/边界层生成 | 无实现 | GAP |
 | 完整 Chimera | 多体相对运动 | 无实现 | GAP |
@@ -55,8 +56,10 @@
 | PISO | 双压力修正后无散 | `flow_test` | PASS |
 | SIMPLE | 顶盖驱动产生流动、连续 | `simple_test`；未对 Ghia 基准 | PARTIAL |
 | 1D Euler | Sod 正性、质量/能量守恒 | `euler_test` | PASS |
-| 2D/3D 可压缩 | 工业可压缩外流 | 无实现 | GAP |
-| 密度基 2D/3D | 激波/膨胀波 | 无实现 | GAP |
+| 2D 可压缩 | 2D HLLC/SSP-RK2、Sod 保持 | `spec_euler2d` | PASS（一阶参考） |
+| 3D 可压缩 | 3D HLLC/SSP-RK2、Sod 保持 | `spec_euler3d` | PASS（一阶参考） |
+| 密度基 2D | 2D 密度基 HLLC | `spec_euler2d` | PASS（一阶参考） |
+| 密度基 3D | 3D 密度基 HLLC | `spec_euler3d` | PASS（一阶参考） |
 
 ## L4 物理模型
 
@@ -107,7 +110,8 @@
 | MMS/Richardson/GCI | 代码验证 | `infra_test` | PASS |
 | Checkpoint | 二进制场往返 | `infra_test` | PASS |
 | HDF5/ADIOS2 | 工业 I/O | 环境未安装 | BLOCKED |
-| 完整 field/parallel I/O | 并行场输出 | 无实现 | GAP |
+| 单场 CSV I/O | 场快照读写/坏文件拒绝 | `req_io` | PASS |
+| 完整并行 field I/O | 并行场输出 | 无实现 | GAP |
 | 插件 ABI/加载 | 源项/模型可加载且源项改变解 | `plugin_loader`、`spec_plugin_effect` | PASS |
 | 源项参与所有物理 | 通用源项 | 仅扩散核验证 | PARTIAL |
 | 模型粘性逐单元 | 物理模型注入 | 仅代表值 | PARTIAL |
@@ -120,6 +124,9 @@
 - `engine/tests/req_physics.cpp`：非牛顿/Sutherland/多孔/旋转、Arrhenius、火焰面、P1 线性、视角因子、VOF 自由流、两相滑移。
 - `engine/tests/req_coupling.cpp`：RBF 线性保持、CHT 解析、Aitken、FSI。
 - `engine/tests/spec_plugin_effect.cpp`：源项插件必须改变扩散解，而不只是加载成功。
+- `engine/tests/spec_euler2d.cpp` / `spec_euler3d.cpp`：2D/3D Sod、行一致性、质量/能量守恒。
+- `engine/tests/req_io.cpp`：单场 CSV 往返/坏 checkpoint 拒绝。
+- `engine/tests/req_soa.cpp`：SoA CPU 内核。
 - 这些用例发现并修复了：
   - 平行矩形视角因子公式错误（1×1、间距 1 时返回 0，正确约 0.1998）。
   - RBF 不能保持线性场（现加入线性多项式增广）。

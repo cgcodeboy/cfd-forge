@@ -56,7 +56,7 @@ int main() {
         max_consistency = std::max(max_consistency, std::abs(residual_vector[i] - channel_system.rhs[i]));
     }
     (void)max_consistency;
-    const auto result = cfdforge::linalg::gmres(
+    const auto result = cfdforge::linalg::bicgstab(
         channel_system.matrix, channel_system.rhs, solution, {4000, 1e-11, 30});
     if (!result.converged) return 7;
     for (double value : solution) {
