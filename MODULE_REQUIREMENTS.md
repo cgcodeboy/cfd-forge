@@ -81,7 +81,7 @@
 | 两相 0D | 滑移衰减 | `twofluid_test` | PASS（0D） |
 | 颗粒 | 终端速度/蒸发/破碎 | `req_models` | PASS（参考） |
 | 非牛顿/ Sutherland/多孔/旋转 | 本构趋势 | `req_physics` | PASS（代数） |
-| 详细化学 | 多步 Arrhenius 机理/0D 积分 | `req_chemistry` | PARTIAL（无 CHEMKIN 解析/多维输运） |
+| 详细化学 | 多步 Arrhenius 机理 + 多维组分输运 | `req_chemistry`、`req_species` | PASS（参考） |
 | 火焰面 | 插值/端点 | `req_physics` | PASS（表插值） |
 | PSR/EDC | 反应率/耦合 | `reactor_test`、`reacting_test`、`req_models` | PASS（单步参考） |
 | 多相求解器 | 相分数+两相速度+压力修正 | `req_multiphase` 静置/曳力/压缩压力投影；1D 参考 | PARTIAL（无 2D/3D） |
@@ -141,6 +141,7 @@
 - `engine/tests/req_transition.cpp`：γ-Reθ 应变响应。
 - `engine/tests/spec_plugin_energy.cpp`：源项插件进入能量方程。
 - `engine/tests/spec_plugin_reacting.cpp`：源项插件进入反应能量方程。
+- `engine/tests/req_species.cpp`：多步机理耦合多维组分输运/质量分数归一。
 - `POST /jobs/{id}/watch?stop_below=`：残差阈值早停。
 - `engine/tests/req_simple_ghia.cpp`：Ghia Re=100 基准诊断，当前为已知失败（CTest WILL_FAIL）。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。

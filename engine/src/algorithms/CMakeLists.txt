@@ -18,6 +18,7 @@ add_library(cfdforge_algorithms STATIC
     combustion/reactor.cpp
     combustion/reacting.cpp
     combustion/mechanism.cpp
+    combustion/species_transport.cpp
     radiation/p1.cpp
     radiation/do.cpp
     radiation/s2s.cpp

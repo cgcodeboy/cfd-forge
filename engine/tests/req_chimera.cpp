@@ -36,5 +36,15 @@ int main() {
     no_hole.active.assign(static_cast<std::size_t>(no_hole.mesh.cell_count()), 1.0);
     const auto full = assemble_chimera(background, no_hole);
     if (full.interpolated_cells <= result.interpolated_cells) return 6;
+
+    // Moving the component must move the overlay footprint.
+    ChimeraBlock2D moved = no_hole;
+    moved.offset_x = 0.4;
+    const auto shifted = assemble_chimera(background, moved);
+    if (shifted.interpolated_cells <= 0) return 7;
+    const int old_region = background.mesh.index(1, 1);
+    const int new_region = background.mesh.index(7, 1);
+    if (std::abs(shifted.field[static_cast<std::size_t>(old_region)] - 1.0) > 1e-12) return 8;
+    if (std::abs(shifted.field[static_cast<std::size_t>(new_region)] - 2.0) > 1e-12) return 9;
     return 0;
 }

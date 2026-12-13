@@ -24,12 +24,14 @@ ChimeraResult assemble_chimera(const ChimeraBlock2D& background,
         for (int i = 0; i < background.mesh.nx; ++i) {
             const double x = background.mesh.x_center(i);
             const double y = background.mesh.y_center(j);
-            if (x < 0.0 || y < 0.0 ||
-                x >= component.mesh.lx || y >= component.mesh.ly) {
+            const double local_x = x - component.offset_x;
+            const double local_y = y - component.offset_y;
+            if (local_x < 0.0 || local_y < 0.0 ||
+                local_x >= component.mesh.lx || local_y >= component.mesh.ly) {
                 continue;
             }
-            const int ci = static_cast<int>(std::floor(x / component.mesh.dx()));
-            const int cj = static_cast<int>(std::floor(y / component.mesh.dy()));
+            const int ci = static_cast<int>(std::floor(local_x / component.mesh.dx()));
+            const int cj = static_cast<int>(std::floor(local_y / component.mesh.dy()));
             if (!component.mesh.valid(ci, cj)) continue;
             const int component_index = component.mesh.index(ci, cj);
             if (component.active[static_cast<std::size_t>(component_index)] == 0.0) continue;

@@ -10,6 +10,8 @@ struct ChimeraBlock2D {
     StructuredMesh2D mesh;
     std::vector<double> active;  // 1 = solve/interpolate, 0 = hole
     std::vector<double> field;   // cell-centred scalar
+    double offset_x = 0.0;       // component origin in background coordinates
+    double offset_y = 0.0;
 };
 
 struct ChimeraResult {
