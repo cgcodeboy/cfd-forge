@@ -16,6 +16,18 @@ struct UnstructuredCell2D {
     double center_y = 0.0;
 };
 
+class UnstructuredMesh2D;
+
+struct UnstructuredQuality {
+    double minimum_area = 0.0;
+    double maximum_area = 0.0;
+    double maximum_edge_ratio = 1.0;
+    bool acceptable = true;
+};
+
+// Quality summary for a polygon mesh. Edge ratio is max edge / min edge.
+UnstructuredQuality unstructured_quality(const UnstructuredMesh2D& mesh);
+
 // Minimal 2D unstructured mesh: nodes plus polygon cells. Faces are implicit
 // in the cell node lists; this is a reference container, not a full topology
 // engine yet.

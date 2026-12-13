@@ -44,6 +44,29 @@ std::vector<int> balance_refinement(std::vector<int> levels, int nx, int ny) {
     return levels;
 }
 
+std::vector<double> gradient_refinement_indicator(const StructuredMesh2D& mesh,
+                                                  const std::vector<double>& field) {
+    if (field.size() != static_cast<std::size_t>(mesh.cell_count())) return {};
+    std::vector<double> indicator(field.size(), 0.0);
+    const double dx = mesh.dx();
+    const double dy = mesh.dy();
+    for (int j = 0; j < mesh.ny; ++j) {
+        for (int i = 0; i < mesh.nx; ++i) {
+            const int p = mesh.index(i, j);
+            const int east = mesh.index(std::min(i + 1, mesh.nx - 1), j);
+            const int west = mesh.index(std::max(i - 1, 0), j);
+            const int north = mesh.index(i, std::min(j + 1, mesh.ny - 1));
+            const int south = mesh.index(i, std::max(j - 1, 0));
+            const double dphidx = (field[static_cast<std::size_t>(east)] -
+                                   field[static_cast<std::size_t>(west)]) / (2.0 * dx);
+            const double dphidy = (field[static_cast<std::size_t>(north)] -
+                                   field[static_cast<std::size_t>(south)]) / (2.0 * dy);
+            indicator[static_cast<std::size_t>(p)] = std::sqrt(dphidx * dphidx + dphidy * dphidy);
+        }
+    }
+    return indicator;
+}
+
 std::vector<double> bilinear_prolongate(const std::vector<double>& coarse,
                                         int coarse_nx, int coarse_ny,
                                         int fine_nx, int fine_ny) {

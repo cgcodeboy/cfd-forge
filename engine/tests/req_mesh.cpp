@@ -5,6 +5,7 @@
 #include "algorithms/mesh/overset.hpp"
 #include "algorithms/parallel/partition.hpp"
 #include "algorithms/mesh/quality.hpp"
+#include "algorithms/mesh/unstructured_mesh.hpp"
 #include "algorithms/mesh/structured_mesh.hpp"
 
 using namespace cfdforge::algorithms;
@@ -61,6 +62,17 @@ int main() {
     if (inactive == 0) return 16;
     if (hole[static_cast<std::size_t>(donor_mesh.index(5, 5))] != 0.0) return 17;
     if (hole[static_cast<std::size_t>(donor_mesh.index(0, 0))] != 1.0) return 18;
+
+    UnstructuredMesh2D polygon;
+    const int p0 = polygon.add_node(0.0, 0.0);
+    const int p1 = polygon.add_node(1.0, 0.0);
+    const int p2 = polygon.add_node(1.0, 1.0);
+    const int p3 = polygon.add_node(0.0, 1.0);
+    polygon.add_cell({p0, p1, p2});
+    polygon.add_cell({p0, p2, p3});
+    const auto polygon_quality = unstructured_quality(polygon);
+    if (polygon_quality.minimum_area != 0.5) return 19;
+    if (polygon_quality.maximum_edge_ratio > 2.0) return 20;
 
     const auto donor = nearest_donor(donor_mesh, active, x, y);
     if (donor.index < 0) return 14;

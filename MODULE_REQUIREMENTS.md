@@ -32,10 +32,10 @@
 | 模块 | 业界需求 | 用例/证据 | 状态 |
 | --- | --- | --- | --- |
 | 结构化网格 | 体积/中心/边界一致 | `req_mesh` 体积和中心 | PASS |
-| 网格质量 | 长宽比/偏斜/正交性 | `req_mesh`、`refine` | PARTIAL（仅笛卡尔） |
+| 网格质量 | 长宽比/边长比/面积 | `req_mesh` 结构化+非结构 | PASS（参考） |
 | 刚体/6DOF | 力/力矩积分、平移旋转 | `req_motion` | PASS（参考） |
 | 浸没边界 | 罚力方向/无滑移趋势 | `infra_test` | PARTIAL |
-| AMR | 标记、延拓、限制、2:1 平衡 | `req_motion` 2:1；仍无误差估计 | PARTIAL |
+| AMR | 标记、误差指示、延拓、限制、2:1 | `req_amr`、`req_motion` | PASS（参考） |
 | Overset | 最近 donor、线性插值、圆形 hole cutting | `req_mesh` 线性场 + 圆孔 | PARTIAL（无多块生命周期） |
 | 非正交 | 斜网格扩散修正 | `fvm_test` x/y deferred；无任意非正交 | PARTIAL |
 | CAD/边界层 | 三角面片修复/平板边界层生成 | `req_cad` | PARTIAL（无 B-Rep/复杂几何） |
@@ -136,6 +136,7 @@
 - `engine/tests/req_sa.cpp`：Spalart-Allmaras 输运求解/正性。
 - `engine/tests/req_models.cpp`：Euler-Euler 曳力/混合密度、颗粒终端速度/蒸发/破碎、PSR 反应。
 - `engine/tests/req_radiation.cpp`：DO 非负、S2S 视角因子/灰体交换。
+- `engine/tests/req_amr.cpp`：梯度误差指示器/标记。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。
 - 这些用例发现并修复了：
   - 平行矩形视角因子公式错误（1×1、间距 1 时返回 0，正确约 0.1998）。

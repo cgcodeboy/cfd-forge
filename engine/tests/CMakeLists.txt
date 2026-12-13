@@ -301,3 +301,8 @@ add_executable(cfdforge_req_radiation_test req_radiation.cpp)
 target_link_libraries(cfdforge_req_radiation_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_req_radiation_test PRIVATE cxx_std_17)
 add_test(NAME req_radiation COMMAND cfdforge_req_radiation_test)
+
+add_executable(cfdforge_req_amr_test req_amr.cpp)
+target_link_libraries(cfdforge_req_amr_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_amr_test PRIVATE cxx_std_17)
+add_test(NAME req_amr COMMAND cfdforge_req_amr_test)

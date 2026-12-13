@@ -39,6 +39,34 @@ int UnstructuredMesh2D::add_cell(const std::vector<int>& nodes) {
     return static_cast<int>(cells_.size()) - 1;
 }
 
+UnstructuredQuality unstructured_quality(const UnstructuredMesh2D& mesh) {
+    UnstructuredQuality quality;
+    if (mesh.cell_count() == 0) {
+        quality.acceptable = false;
+        return quality;
+    }
+    quality.minimum_area = 1e30;
+    quality.maximum_area = 0.0;
+    for (int cell_id = 0; cell_id < mesh.cell_count(); ++cell_id) {
+        const auto& cell = mesh.cell(cell_id);
+        quality.minimum_area = std::min(quality.minimum_area, cell.area);
+        quality.maximum_area = std::max(quality.maximum_area, cell.area);
+        double minimum_edge = 1e30;
+        double maximum_edge = 0.0;
+        for (std::size_t i = 0; i < cell.nodes.size(); ++i) {
+            const auto& a = mesh.node(cell.nodes[i]);
+            const auto& b = mesh.node(cell.nodes[(i + 1) % cell.nodes.size()]);
+            const double length = std::hypot(b.x - a.x, b.y - a.y);
+            minimum_edge = std::min(minimum_edge, length);
+            maximum_edge = std::max(maximum_edge, length);
+        }
+        quality.maximum_edge_ratio = std::max(
+            quality.maximum_edge_ratio, maximum_edge / std::max(minimum_edge, 1e-30));
+    }
+    quality.acceptable = quality.maximum_edge_ratio <= 5.0;
+    return quality;
+}
+
 const Node2D& UnstructuredMesh2D::node(int id) const {
     if (id < 0 || id >= node_count()) throw std::out_of_range("node id outside range");
     return nodes_[static_cast<std::size_t>(id)];
