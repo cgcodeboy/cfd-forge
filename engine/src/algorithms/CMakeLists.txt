@@ -28,6 +28,7 @@ add_library(cfdforge_algorithms STATIC
     functional/functionals.cpp
     field/field.cpp
     material/material.cpp
+    industry/kpi.cpp
     equation/equation_system.cpp
     boundary/registry.cpp
     mesh/region.cpp
