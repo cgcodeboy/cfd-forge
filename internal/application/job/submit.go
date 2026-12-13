@@ -10,6 +10,7 @@ import (
 // SubmitInput controls how a job is created.
 type SubmitInput struct {
 	MaxIterations int
+	Tolerance     float64
 }
 
 // Submit creates a queued job for a simulation in the tenant.
@@ -24,7 +25,11 @@ func (s *Service) Submit(ctx context.Context, tenantID, simulationID string, inp
 		if maxIterations <= 0 && sim.Case.Solver.MaxIterations > 0 {
 			maxIterations = sim.Case.Solver.MaxIterations
 		}
-		j, err := domainjob.New(tenantID, sim.ID, sim.Name, maxIterations)
+		tolerance := input.Tolerance
+		if tolerance <= 0 {
+			tolerance = sim.Case.Solver.Tolerance
+		}
+		j, err := domainjob.New(tenantID, sim.ID, sim.Name, maxIterations, tolerance)
 		if err != nil {
 			return err
 		}

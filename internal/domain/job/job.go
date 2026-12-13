@@ -32,6 +32,7 @@ var (
 	ErrInvalidTransition = errors.New("job status transition is not allowed")
 	ErrConflict          = errors.New("job was modified by another operation")
 	ErrInvalidIterations = errors.New("max iterations must be positive")
+	ErrInvalidTolerance  = errors.New("tolerance must be positive")
 )
 
 // IsTerminal reports whether the job has reached a final state.
@@ -54,6 +55,7 @@ type Job struct {
 	Progress       int
 	Iterations     int
 	MaxIterations  int
+	Tolerance      float64
 	Residual       float64
 	Message        string
 	Logs           []string
@@ -64,13 +66,19 @@ type Job struct {
 	FinishedAt     time.Time
 }
 
-// New creates a queued job. A zero maxIterations uses the default.
-func New(tenantID, simulationID, simulationName string, maxIterations int) (*Job, error) {
+// New creates a queued job. Zero controls use defaults.
+func New(tenantID, simulationID, simulationName string, maxIterations int, tolerance float64) (*Job, error) {
 	if maxIterations <= 0 {
 		maxIterations = 60
 	}
 	if maxIterations > 10000 {
 		return nil, ErrInvalidIterations
+	}
+	if tolerance <= 0 {
+		tolerance = 1e-6
+	}
+	if tolerance > 1 {
+		return nil, ErrInvalidTolerance
 	}
 	now := time.Now().UTC()
 	j := &Job{
@@ -80,6 +88,7 @@ func New(tenantID, simulationID, simulationName string, maxIterations int) (*Job
 		SimulationName: simulationName,
 		Status:         StatusQueued,
 		MaxIterations:  maxIterations,
+		Tolerance:      tolerance,
 		Residual:       1,
 		CreatedAt:      now,
 		UpdatedAt:      now,

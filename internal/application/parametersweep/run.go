@@ -26,7 +26,7 @@ func (s *Service) Run(ctx context.Context, tenantID, id string) (*View, error) {
 		jobIDs := make([]string, 0, len(sweep.Values))
 		for _, value := range sweep.Values {
 			pointName := sim.Name + " · " + sweep.Parameter + "=" + value
-			j, err := domainjob.New(tenantID, sim.ID, pointName, designPointIterations)
+			j, err := domainjob.New(tenantID, sim.ID, pointName, designPointIterations, sim.Case.Solver.Tolerance)
 			if err != nil {
 				return err
 			}

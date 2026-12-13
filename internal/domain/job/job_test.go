@@ -8,7 +8,7 @@ import (
 
 func TestJobLifecycle(t *testing.T) {
 	start := time.Date(2026, 1, 1, 10, 0, 0, 0, time.UTC)
-	j, err := New("t-aero", "sim_1", "wing", 12)
+	j, err := New("t-aero", "sim_1", "wing", 12, 1e-6)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
@@ -51,7 +51,7 @@ func TestJobLifecycle(t *testing.T) {
 }
 
 func TestJobCancelAndTerminalTransitions(t *testing.T) {
-	j, err := New("t-aero", "sim_1", "wing", 60)
+	j, err := New("t-aero", "sim_1", "wing", 60, 1e-6)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
@@ -71,14 +71,14 @@ func TestJobCancelAndTerminalTransitions(t *testing.T) {
 }
 
 func TestJobDefaultsAndValidation(t *testing.T) {
-	j, err := New("t-aero", "sim_1", "wing", 0)
+	j, err := New("t-aero", "sim_1", "wing", 0, 1e-6)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
 	if j.MaxIterations != 60 {
 		t.Fatalf("MaxIterations = %d, want 60", j.MaxIterations)
 	}
-	if _, err := New("t-aero", "sim_1", "wing", 10001); !errors.Is(err, ErrInvalidIterations) {
+	if _, err := New("t-aero", "sim_1", "wing", 10001, 1e-6); !errors.Is(err, ErrInvalidIterations) {
 		t.Fatalf("New error = %v, want ErrInvalidIterations", err)
 	}
 }

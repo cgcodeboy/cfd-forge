@@ -70,7 +70,7 @@ func TestSimulationAndJobHTTPFlow(t *testing.T) {
 				"west": map[string]any{"type": "inlet", "value": 1.0},
 				"east": map[string]any{"type": "outlet", "value": 0.0},
 			},
-			"solver": map[string]any{"max_iterations": 120, "tolerance": 1e-6, "scheme": "upwind"},
+			"solver": map[string]any{"max_iterations": 120, "tolerance": 1e-7, "scheme": "upwind"},
 		},
 	})
 	if created.Code != http.StatusCreated {
@@ -95,9 +95,10 @@ func TestSimulationAndJobHTTPFlow(t *testing.T) {
 		t.Fatalf("submit job status = %d body=%s", submitted.Code, submitted.Body.String())
 	}
 	var createdJob struct {
-		ID            string `json:"id"`
-		Status        string `json:"status"`
-		MaxIterations int    `json:"max_iterations"`
+		ID            string  `json:"id"`
+		Status        string  `json:"status"`
+		MaxIterations int     `json:"max_iterations"`
+		Tolerance     float64 `json:"tolerance"`
 	}
 	decodeBody(t, submitted, &createdJob)
 	if createdJob.Status != "QUEUED" {
@@ -105,6 +106,9 @@ func TestSimulationAndJobHTTPFlow(t *testing.T) {
 	}
 	if createdJob.MaxIterations != 120 {
 		t.Fatalf("job did not inherit case max_iterations: %d", createdJob.MaxIterations)
+	}
+	if createdJob.Tolerance != 1e-7 {
+		t.Fatalf("job did not inherit case tolerance: %g", createdJob.Tolerance)
 	}
 
 	blocked := doRequest(t, handler, http.MethodDelete, "/api/v1/simulations/"+sim.ID, nil)

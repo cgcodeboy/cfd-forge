@@ -8,7 +8,8 @@ import (
 
 // SubmitJobRequest is the body accepted by POST /api/v1/simulations/{id}/jobs.
 type SubmitJobRequest struct {
-	MaxIterations int `json:"max_iterations"`
+	MaxIterations int     `json:"max_iterations"`
+	Tolerance     float64 `json:"tolerance,omitempty"`
 }
 
 // JobResponse is the API representation of a job.
@@ -21,6 +22,7 @@ type JobResponse struct {
 	Progress       int        `json:"progress"`
 	Iterations     int        `json:"iterations"`
 	MaxIterations  int        `json:"max_iterations"`
+	Tolerance      float64    `json:"tolerance"`
 	Residual       float64    `json:"residual"`
 	Message        string     `json:"message,omitempty"`
 	Logs           []string   `json:"logs,omitempty"`
@@ -42,6 +44,7 @@ func NewJobResponse(j *job.Job) JobResponse {
 		Progress:       j.Progress,
 		Iterations:     j.Iterations,
 		MaxIterations:  j.MaxIterations,
+		Tolerance:      j.Tolerance,
 		Residual:       j.Residual,
 		Message:        j.Message,
 		Logs:           j.Logs,

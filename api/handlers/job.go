@@ -68,6 +68,7 @@ func (h *JobHandler) Submit(w http.ResponseWriter, r *http.Request) {
 	}
 	item, err := h.service.Submit(r.Context(), middleware.TenantFrom(r.Context()), r.PathValue("id"), jobapp.SubmitInput{
 		MaxIterations: body.MaxIterations,
+		Tolerance:     body.Tolerance,
 	})
 	if err != nil {
 		response.FromError(w, err)

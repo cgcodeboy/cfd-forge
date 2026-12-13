@@ -129,7 +129,12 @@ func (r *ProcessRunner) launch(ctx context.Context, j *job.Job) error {
 		"--nx", strconv.Itoa(r.config.NX),
 		"--ny", strconv.Itoa(r.config.NY),
 		"--max-iter", strconv.Itoa(j.MaxIterations),
-		"--tol", strconv.FormatFloat(r.config.Tolerance, 'g', -1, 64),
+		"--tol", strconv.FormatFloat(func() float64 {
+			if j.Tolerance > 0 {
+				return j.Tolerance
+			}
+			return r.config.Tolerance
+		}(), 'g', -1, 64),
 		"--output", outputDir,
 	}
 	if r.config.Mode != "" {
