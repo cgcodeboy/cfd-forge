@@ -66,6 +66,7 @@ int main() {
 
     // Deferred non-orthogonal correction on x-faces.
     transport.non_orthogonality = 0.5;
+    transport.non_orthogonality_y = 0.3;
     const ScalarSystem skewed_system = assemble_scalar_transport(transport, initial);
     std::vector<double> skewed_solution(static_cast<std::size_t>(mesh.cell_count()), 0.0);
     const auto skewed_result = cfdforge::linalg::bicgstab(
@@ -73,6 +74,7 @@ int main() {
     if (!skewed_result.converged) return 10;
     for (double value : skewed_solution) if (!std::isfinite(value)) return 11;
     transport.non_orthogonality = 0.0;
+    transport.non_orthogonality_y = 0.0;
 
     // Convection-diffusion with a uniform velocity must assemble and solve
     // without losing the boundary conditions.

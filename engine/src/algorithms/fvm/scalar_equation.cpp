@@ -103,7 +103,8 @@ ScalarSystem assemble_scalar_transport(const ScalarTransport& transport, const s
     linalg::Vector right_hand_side(count, 0.0);
     std::vector<double> deferred(count, 0.0);
     std::vector<Gradient2D> gradients;
-    if (std::abs(transport.non_orthogonality) > 1e-30) {
+    if (std::abs(transport.non_orthogonality) > 1e-30 ||
+        std::abs(transport.non_orthogonality_y) > 1e-30) {
         gradients = least_squares_gradient(mesh, phi);
     }
     const auto cell = [&mesh](int i, int j) {
@@ -195,6 +196,24 @@ ScalarSystem assemble_scalar_transport(const ScalarTransport& transport, const s
                     const double conductance = diffusivity * dx / dy;
                     diagonal += conductance;
                     add(row, north, -conductance);
+                    if (!gradients.empty()) {
+                        const double skew = transport.non_orthogonality_y;
+                        const double area = dx * std::sqrt(1.0 + skew * skew);
+                        const FaceGeometry face{area, skew, 1.0, dy};
+                        const Gradient2D gradient{
+                            0.5 * (gradients[static_cast<std::size_t>(p)].dx +
+                                   gradients[static_cast<std::size_t>(north)].dx),
+                            0.5 * (gradients[static_cast<std::size_t>(p)].dy +
+                                   gradients[static_cast<std::size_t>(north)].dy)};
+                        const double total = non_orthogonal_diffusive_flux(
+                            diffusivity, face, phi[static_cast<std::size_t>(p)],
+                            phi[static_cast<std::size_t>(north)], gradient.dx, gradient.dy);
+                        const double orthogonal = diffusivity * dx / dy *
+                            (phi[static_cast<std::size_t>(north)] - phi[static_cast<std::size_t>(p)]);
+                        const double correction = total - orthogonal;
+                        deferred[static_cast<std::size_t>(p)] += correction;
+                        deferred[static_cast<std::size_t>(north)] -= correction;
+                    }
                 } else {
                     add_boundary_convection(row, rhs, p, flux, 1.0, transport.boundaries.north, value);
                     add_boundary_diffusion(row, rhs, p, transport.gamma[static_cast<std::size_t>(p)],

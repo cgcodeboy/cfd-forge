@@ -21,6 +21,7 @@ struct ScalarTransport {
     std::vector<double> source;             // Sc per unit volume
     std::vector<double> source_derivative;  // Sp per unit volume
     double non_orthogonality = 0.0;         // x-face skew slope for deferred correction
+    double non_orthogonality_y = 0.0;       // y-face skew slope for deferred correction
 };
 
 struct ScalarSystem {
