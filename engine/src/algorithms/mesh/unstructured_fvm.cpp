@@ -98,6 +98,41 @@ linalg::CsrMatrix assemble_unstructured_convection(
     return linalg::from_triplets(cells, cells, triplets);
 }
 
+std::vector<UnstructuredGradient> unstructured_gradient(
+    const UnstructuredFVM& fvm, const std::vector<double>& field) {
+    const auto& mesh = fvm.mesh();
+    const int cells = mesh.cell_count();
+    if (field.size() != static_cast<std::size_t>(cells)) {
+        throw std::invalid_argument("field size does not match mesh");
+    }
+    std::vector<std::vector<int>> neighbors(static_cast<std::size_t>(cells));
+    for (const auto& face : fvm.faces()) {
+        if (face.cell_b < 0) continue;
+        neighbors[static_cast<std::size_t>(face.cell_a)].push_back(face.cell_b);
+        neighbors[static_cast<std::size_t>(face.cell_b)].push_back(face.cell_a);
+    }
+    std::vector<UnstructuredGradient> gradients(static_cast<std::size_t>(cells));
+    for (int cell = 0; cell < cells; ++cell) {
+        double a = 0.0, b = 0.0, c = 0.0, rx = 0.0, ry = 0.0;
+        for (int neighbor : neighbors[static_cast<std::size_t>(cell)]) {
+            const double dx = mesh.cell_center_x(neighbor) - mesh.cell_center_x(cell);
+            const double dy = mesh.cell_center_y(neighbor) - mesh.cell_center_y(cell);
+            const double delta = field[static_cast<std::size_t>(neighbor)] -
+                                 field[static_cast<std::size_t>(cell)];
+            a += dx * dx;
+            b += dx * dy;
+            c += dy * dy;
+            rx += dx * delta;
+            ry += dy * delta;
+        }
+        const double determinant = a * c - b * b;
+        if (std::abs(determinant) < 1e-30) continue;
+        gradients[static_cast<std::size_t>(cell)].dx = (c * rx - b * ry) / determinant;
+        gradients[static_cast<std::size_t>(cell)].dy = (a * ry - b * rx) / determinant;
+    }
+    return gradients;
+}
+
 UnstructuredScalarSystem assemble_unstructured_scalar(
     const UnstructuredFVM& fvm,
     const std::vector<double>& conductivity,

@@ -29,6 +29,15 @@ private:
     std::vector<UnstructuredFace> faces_;
 };
 
+struct UnstructuredGradient {
+    double dx = 0.0;
+    double dy = 0.0;
+};
+
+// Least-squares cell gradient on an unstructured mesh.
+std::vector<UnstructuredGradient> unstructured_gradient(
+    const UnstructuredFVM& fvm, const std::vector<double>& field);
+
 struct UnstructuredDiffusionSystem {
     linalg::CsrMatrix matrix;
     linalg::Vector rhs;
