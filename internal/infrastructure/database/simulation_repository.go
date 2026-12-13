@@ -90,6 +90,22 @@ func (r simulationRow) toDomain() *simulation.Simulation {
 	}
 }
 
+func caseRowFromCase(c simulation.Case) caseRow {
+	boundaries := make(map[string]boundaryRow, len(c.Boundaries))
+	for name, boundary := range c.Boundaries {
+		boundaries[name] = boundaryRow{
+			Type: boundary.Type, Value: boundary.Value, Coefficient: boundary.Coefficient,
+		}
+	}
+	return caseRow{
+		Mesh: c.Mesh, Material: c.Material, Boundaries: boundaries,
+		Solver: solverRow{
+			MaxIterations: c.Solver.MaxIterations, Tolerance: c.Solver.Tolerance,
+			Scheme: c.Solver.Scheme, Mode: c.Solver.Mode,
+		},
+	}
+}
+
 func simulationRowFrom(s *simulation.Simulation) simulationRow {
 	boundaries := make(map[string]boundaryRow, len(s.Case.Boundaries))
 	for name, boundary := range s.Case.Boundaries {

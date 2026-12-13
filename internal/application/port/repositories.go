@@ -13,10 +13,11 @@ import (
 
 // Repositories is the set of persistence ports used by application services.
 type Repositories struct {
-	Simulations simulation.Repository
-	Jobs        job.Repository
-	Sweeps      parametersweep.Repository
-	Plugins     plugin.Repository
+	Simulations  simulation.Repository
+	CaseVersions simulation.CaseVersionRepository
+	Jobs         job.Repository
+	Sweeps       parametersweep.Repository
+	Plugins      plugin.Repository
 }
 
 // UnitOfWork runs a function inside a database transaction and supplies

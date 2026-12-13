@@ -106,6 +106,16 @@ func (h *SimulationHandler) UpdateCase(w http.ResponseWriter, r *http.Request) {
 	response.JSON(w, http.StatusOK, dto.NewSimulationResponse(item))
 }
 
+// CaseVersions returns the immutable case history.
+func (h *SimulationHandler) CaseVersions(w http.ResponseWriter, r *http.Request) {
+	items, err := h.service.ListCaseVersions(r.Context(), middleware.TenantFrom(r.Context()), r.PathValue("id"))
+	if err != nil {
+		response.FromError(w, err)
+		return
+	}
+	response.JSON(w, http.StatusOK, dto.NewCaseVersionResponses(items))
+}
+
 // Get returns one simulation.
 func (h *SimulationHandler) Get(w http.ResponseWriter, r *http.Request) {
 	item, err := h.service.Get(r.Context(), middleware.TenantFrom(r.Context()), r.PathValue("id"))

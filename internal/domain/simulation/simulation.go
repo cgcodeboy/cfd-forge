@@ -63,6 +63,16 @@ func DefaultCase(mesh string) Case {
 	}
 }
 
+// CaseVersion is an immutable snapshot of a case definition.
+type CaseVersion struct {
+	ID           string
+	TenantID     string
+	SimulationID string
+	Version      int
+	Case         Case
+	CreatedAt    time.Time
+}
+
 // Simulation is the aggregate root for one reproducible simulation case.
 type Simulation struct {
 	ID        string
@@ -166,11 +176,17 @@ func (s *Simulation) MarkError() {
 	s.UpdatedAt = time.Now().UTC()
 }
 
-// Repository is the persistence port for Simulation.
+// CaseVersionRepository persists immutable case snapshots.
 type Repository interface {
 	Create(ctx context.Context, s *Simulation) error
 	GetByID(ctx context.Context, tenantID, id string) (*Simulation, error)
 	List(ctx context.Context, tenantID string) ([]*Simulation, error)
 	Delete(ctx context.Context, tenantID, id string) error
 	Update(ctx context.Context, s *Simulation) error
+}
+
+// CaseVersionRepository is the persistence port for CaseVersion.
+type CaseVersionRepository interface {
+	Create(ctx context.Context, version *CaseVersion) error
+	List(ctx context.Context, tenantID, simulationID string) ([]*CaseVersion, error)
 }

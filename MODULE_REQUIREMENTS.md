@@ -102,7 +102,7 @@
 | 模块 | 业界需求 | 用例/证据 | 状态 |
 | --- | --- | --- | --- |
 | 行业包 | 风洞/旋转/搅拌/燃烧流程 | 元数据、Case/KPI/报告模板、`POST /industry-packages/{id}/run` 建 Case+Job | PARTIAL（无行业基准/实验对标） |
-| Case Manager | 保存/加载/版本/重启 | API/领域测试 | PARTIAL（无版本历史/检查点重启） |
+| Case Manager | 保存/加载/版本/重启 | Case 创建/更新/版本历史 API；无检查点重启 | PARTIAL |
 | Solver Driver | 外循环/重启/模式 | Job 继承 Case；无通用外循环 | PARTIAL |
 | Parametric Engine | DOE→求解→优化闭环 | 扫描+DOE/NM 单元 | PARTIAL |
 | Monitor Bus | 探针/告警/早停 | SSE 快照 | PARTIAL |
@@ -133,6 +133,7 @@
 - `engine/tests/req_chimera.cpp`：背景+组件叠合、hole cutting 回退。
 - `engine/tests/req_multiphase.cpp`：1D 双流体静置/曳力/压缩压力投影。
 - `engine/tests/req_motion.cpp`：6DOF 力/力矩积分、IBM 罚力、AMR 2:1 平衡。
+- `GET /simulations/{id}/case-versions`：Case 版本历史。
 - 这些用例发现并修复了：
   - 平行矩形视角因子公式错误（1×1、间距 1 时返回 0，正确约 0.1998）。
   - RBF 不能保持线性场（现加入线性多项式增广）。

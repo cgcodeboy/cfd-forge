@@ -20,9 +20,10 @@ type DBTX interface {
 // NewRepositories binds all repository ports to one database handle.
 func NewRepositories(db DBTX) port.Repositories {
 	return port.Repositories{
-		Simulations: &SimulationRepository{db: db},
-		Jobs:        &JobRepository{db: db},
-		Sweeps:      &ParameterSweepRepository{db: db},
-		Plugins:     &PluginRepository{db: db},
+		Simulations:  &SimulationRepository{db: db},
+		CaseVersions: &CaseVersionRepository{db: db},
+		Jobs:         &JobRepository{db: db},
+		Sweeps:       &ParameterSweepRepository{db: db},
+		Plugins:      &PluginRepository{db: db},
 	}
 }

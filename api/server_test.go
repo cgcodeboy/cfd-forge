@@ -188,6 +188,20 @@ func TestSimulationAndJobHTTPFlow(t *testing.T) {
 	if updatedSim.Case.Material != "air-updated" || updatedSim.Case.Solver.MaxIterations != 130 || updatedSim.Case.Solver.Mode != "projection" {
 		t.Fatalf("updated case not returned: %+v", updatedSim.Case)
 	}
+	versions := doRequest(t, handler, http.MethodGet, "/api/v1/simulations/"+sim.ID+"/case-versions", nil)
+	if versions.Code != http.StatusOK {
+		t.Fatalf("case versions status = %d body=%s", versions.Code, versions.Body.String())
+	}
+	var versionList []struct {
+		Version int `json:"version"`
+		Case    struct {
+			Material string `json:"material"`
+		} `json:"case"`
+	}
+	decodeBody(t, versions, &versionList)
+	if len(versionList) != 2 || versionList[1].Version != 2 || versionList[1].Case.Material != "air-updated" {
+		t.Fatalf("unexpected case versions: %+v", versionList)
+	}
 
 	submitted := doRequest(t, handler, http.MethodPost, "/api/v1/simulations/"+sim.ID+"/jobs", map[string]any{})
 	if submitted.Code != http.StatusCreated {

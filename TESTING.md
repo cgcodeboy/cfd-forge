@@ -64,7 +64,7 @@ ctest --test-dir build/engine --output-on-failure
 - 引擎 CLI 模式：diffusion/simple/projection/k-epsilon/sst/euler/energy/reacting
 - 引擎输出 field.csv / summary.json 结构检查
 - 规格测试：解析解扩散、Euler 质量/能量守恒、静止投影、SIMPLE 顶盖驱动、FVM MMS 二阶收敛
-- 需求测试：限制器、边界条件、网格/AMR/Overset/Chimera、视角因子、RBF 线性保持、CHT/FSI、源项插件实际效果、1D 双流体压力耦合、行业包运行工作流
+- 需求测试：限制器、边界条件、网格/AMR/Overset/Chimera、视角因子、RBF 线性保持、CHT/FSI、源项插件实际效果、1D 双流体压力耦合、行业包运行工作流、Case 版本历史
 
 ## 规格驱动测试与实现驱动测试的区别
 
