@@ -84,7 +84,7 @@
 | 详细化学 | 多步 Arrhenius 机理/0D 积分 | `req_chemistry` | PARTIAL（无 CHEMKIN 解析/多维输运） |
 | 火焰面 | 插值/端点 | `req_physics` | PASS（表插值） |
 | PSR/EDC | 反应率/耦合 | `reactor_test`、`reacting_test` | PARTIAL（单步） |
-| 完整多相求解器 | 相分数+两相速度+压力修正 | `req_multiphase` 仅静置/曳力稳定；压缩初值会让 1D 压力耦合发散 | GAP |
+| 多相求解器 | 相分数+两相速度+压力修正 | `req_multiphase` 静置/曳力/压缩压力投影；1D 参考 | PARTIAL（无 2D/3D） |
 
 ## L5 多物理耦合
 
@@ -101,7 +101,7 @@
 
 | 模块 | 业界需求 | 用例/证据 | 状态 |
 | --- | --- | --- | --- |
-| 行业包 | 完整风洞/旋转/搅拌/燃烧流程 | 元数据、Case/KPI/报告模板 | GAP（流程未实现） |
+| 行业包 | 风洞/旋转/搅拌/燃烧流程 | 元数据、Case/KPI/报告模板、`POST /industry-packages/{id}/run` 建 Case+Job | PARTIAL（无行业基准/实验对标） |
 | Case Manager | 保存/加载/版本/重启 | API/领域测试 | PARTIAL（无版本历史/检查点重启） |
 | Solver Driver | 外循环/重启/模式 | Job 继承 Case；无通用外循环 | PARTIAL |
 | Parametric Engine | DOE→求解→优化闭环 | 扫描+DOE/NM 单元 | PARTIAL |
@@ -131,7 +131,7 @@
 - `engine/tests/req_partitioned.cpp`：分区 CHT 界面迭代/FSI 弹簧-质量。
 - `engine/tests/req_cad.cpp`：三角面片去退化/去重、平板边界层生成。
 - `engine/tests/req_chimera.cpp`：背景+组件叠合、hole cutting 回退。
-- `engine/tests/req_multiphase.cpp`：1D 双流体静置/曳力稳定路径；压缩初值仍失败。
+- `engine/tests/req_multiphase.cpp`：1D 双流体静置/曳力/压缩压力投影。
 - 这些用例发现并修复了：
   - 平行矩形视角因子公式错误（1×1、间距 1 时返回 0，正确约 0.1998）。
   - RBF 不能保持线性场（现加入线性多项式增广）。

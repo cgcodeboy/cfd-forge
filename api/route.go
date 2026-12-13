@@ -12,6 +12,7 @@ func registerRoutes(mux *http.ServeMux, deps Dependencies) {
 	plugins := handlers.NewPluginHandler(deps.Plugins)
 	sweeps := handlers.NewParameterSweepHandler(deps.Sweeps)
 	industry := handlers.NewIndustryHandler(deps.Industry)
+	industryRun := handlers.NewIndustryRunHandler(deps.Industry, deps.Simulations, deps.Jobs)
 
 	mux.HandleFunc("GET /healthz", handlers.Health)
 
@@ -45,6 +46,7 @@ func registerRoutes(mux *http.ServeMux, deps Dependencies) {
 	mux.HandleFunc("POST /api/v1/industry-packages/{id}/kpis", industry.Evaluate)
 	mux.HandleFunc("GET /api/v1/industry-packages/{id}/report-template", industry.ReportTemplate)
 	mux.HandleFunc("GET /api/v1/industry-packages/{id}/case-template", industry.CaseTemplate)
+	mux.HandleFunc("POST /api/v1/industry-packages/{id}/run", industryRun.Run)
 
 	if deps.Web != nil {
 		mux.Handle("/", deps.Web)

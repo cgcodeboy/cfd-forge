@@ -89,6 +89,28 @@ func TestSimulationAndJobHTTPFlow(t *testing.T) {
 	if !strings.Contains(caseTemplate.Body.String(), `"mode":"simple"`) {
 		t.Fatalf("industry case template body = %s", caseTemplate.Body.String())
 	}
+	industryRun := doRequest(t, handler, http.MethodPost, "/api/v1/industry-packages/external_aero/run", map[string]any{
+		"mesh": "1M hex", "cores": 2, "backend": "CPU",
+	})
+	if industryRun.Code != http.StatusCreated {
+		t.Fatalf("industry run status = %d body=%s", industryRun.Code, industryRun.Body.String())
+	}
+	var industryRunBody struct {
+		PackageID  string `json:"package_id"`
+		Simulation struct {
+			ID string `json:"id"`
+		} `json:"simulation"`
+		Job struct {
+			ID   string `json:"id"`
+			Mode string `json:"mode"`
+		} `json:"job"`
+	}
+	decodeBody(t, industryRun, &industryRunBody)
+	if industryRunBody.PackageID != "external_aero" || industryRunBody.Job.Mode != "simple" {
+		t.Fatalf("unexpected industry run: %+v", industryRunBody)
+	}
+	_ = doRequest(t, handler, http.MethodPost, "/api/v1/jobs/"+industryRunBody.Job.ID+"/cancel", nil)
+	_ = doRequest(t, handler, http.MethodDelete, "/api/v1/simulations/"+industryRunBody.Simulation.ID, nil)
 
 	presetCreated := doRequest(t, handler, http.MethodPost, "/api/v1/simulations", map[string]any{
 		"name": "preset_test", "pack": "外流气动", "mesh": "0.1M hex", "cores": 8, "backend": "CPU",

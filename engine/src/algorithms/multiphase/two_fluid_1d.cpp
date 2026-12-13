@@ -77,7 +77,8 @@ TwoFluid1DResult advance_two_fluid_1d(TwoFluid1DState& state,
         for (int i = 1; i + 1 < n; ++i) {
             const double div = (q[static_cast<std::size_t>(i + 1)] -
                                 q[static_cast<std::size_t>(i - 1)]) / (2.0 * options.dx);
-            rhs[static_cast<std::size_t>(i)] = div / options.dt;
+            rhs[static_cast<std::size_t>(i)] =
+                -div * options.dx * options.dx / options.dt;
         }
         std::vector<double> lower(static_cast<std::size_t>(n), -1.0);
         std::vector<double> diagonal(static_cast<std::size_t>(n), 2.0);

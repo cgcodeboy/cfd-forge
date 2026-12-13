@@ -37,5 +37,18 @@ int main() {
     if (coupled.minimum_alpha < -1e-12 || coupled.maximum_alpha > 1.0 + 1e-12) return 5;
     const double final_slip = std::abs(state.gas_velocity[0] - state.liquid_velocity[0]);
     if (final_slip >= initial_slip) return 6;
+
+    // A compressive initial velocity field must be made nearly volume
+    // conservative by the pressure projection while alpha stays bounded.
+    for (int i = 0; i < n; ++i) {
+        state.alpha[static_cast<std::size_t>(i)] = 0.3;
+        state.gas_velocity[static_cast<std::size_t>(i)] = (i < n / 2) ? 0.1 : -0.1;
+        state.liquid_velocity[static_cast<std::size_t>(i)] = 0.0;
+    }
+    options.steps = 20;
+    const auto compressed = advance_two_fluid_1d(state, options);
+    if (!compressed.completed) return 7;
+    if (compressed.minimum_alpha < -1e-12 || compressed.maximum_alpha > 1.0 + 1e-12) return 8;
+    if (compressed.maximum_divergence > 0.5) return 9;
     return 0;
 }
