@@ -76,9 +76,13 @@ void add_boundary_diffusion(std::map<int, double>& row, double& rhs, int cell,
     } else if (boundary.type == BoundaryType::Neumann || boundary.type == BoundaryType::Outlet) {
         rhs += boundary.value * area;
     } else if (boundary.type == BoundaryType::Robin) {
-        const double coefficient = boundary.coefficient * area;
-        add(row, cell, coefficient);
-        rhs += coefficient * boundary.value;
+        // -k dT/dn = h (T - T_inf) at the boundary, discretized at the
+        // half-cell distance. The effective conductance is h/(1 + h d/(2k)).
+        const double h = boundary.coefficient;
+        const double denominator = 1.0 + h * half_distance / std::max(conductivity, 1e-30);
+        const double conductance = h * area / std::max(denominator, 1e-30);
+        add(row, cell, conductance);
+        rhs += conductance * boundary.value;
     } else if (!zero_flux_boundary(boundary.type)) {
         // Unknown boundary type: retain zero flux.
     }

@@ -8,12 +8,16 @@ namespace cfdforge::algorithms {
 double parallel_plate_view_factor(double width, double height, double distance) {
     const double x = std::max(width, 1e-12) / std::max(distance, 1e-12);
     const double y = std::max(height, 1e-12) / std::max(distance, 1e-12);
-    const double a = std::sqrt(1.0 + x * x);
-    const double b = std::sqrt(1.0 + y * y);
-    const double term = (x * y / std::sqrt(1.0 + x * x + y * y)) *
-        std::atan(x * y / std::sqrt(1.0 + x * x + y * y));
-    return std::clamp(2.0 / (3.14159265358979323846 * x * y) *
-                      (std::log(a * b / (1.0 + std::sqrt(1.0 + x * x + y * y))) + term), 0.0, 1.0);
+    if (x <= 0.0 || y <= 0.0) return 0.0;
+    const double root = std::sqrt(1.0 + x * x + y * y);
+    const double term_x = x / std::sqrt(1.0 + y * y);
+    const double term_y = y / std::sqrt(1.0 + x * x);
+    const double value = (2.0 / (3.14159265358979323846 * x * y)) *
+        (std::log(std::sqrt((1.0 + x * x) * (1.0 + y * y) / (1.0 + x * x + y * y))) +
+         x * std::sqrt(1.0 + y * y) * std::atan(term_x) +
+         y * std::sqrt(1.0 + x * x) * std::atan(term_y) -
+         x * std::atan(x) - y * std::atan(y));
+    return std::clamp(value, 0.0, 1.0);
 }
 
 double gray_surface_exchange(double emissivity, double sigma, double area,

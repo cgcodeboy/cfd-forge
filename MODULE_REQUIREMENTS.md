@@ -1,0 +1,127 @@
+# 模块需求覆盖矩阵
+
+本表按**业界 CFD 常见需求**检查模块能力，不按现有函数反推断言。
+
+状态：
+
+- **PASS**：有独立需求用例，当前通过。
+- **PARTIAL**：能跑，但只覆盖简化模型或定性行为，不能视为工业级完成。
+- **GAP**：需求存在，但模块没有实现或没有可验证能力。
+- **BLOCKED**：依赖当前环境不可用的第三方库。
+
+## L1 线性代数/并行
+
+| 模块 | 业界需求 | 用例/证据 | 状态 |
+| --- | --- | --- | --- |
+| CSR | SpMV、残差、稀疏装配正确 | `algorithms_test` 精确 Poisson 解 | PASS |
+| Jacobi/SOR | 对称正定系统收敛 | `algorithms_test` | PASS |
+| CG | SPD 系统达到已知解析解 | `algorithms_test` 逐点误差 | PASS |
+| BiCGStab | 非对称/对流扩散系统稳健收敛 | `algorithms_test`；`req_fvm` 发现入口/出口对流矩阵上 BiCGStab 残差停在 0.09，GMRES 收敛 | PARTIAL |
+| GMRES | 非对称系统收敛 | `algorithms_test`、`req_fvm` | PASS |
+| ILU(0) | 预条件后接近直接解 | `algorithms_test` 与解析解比较 | PASS |
+| 几何 MG | Poisson 解析解、网格缩放 | `multigrid_test` | PASS |
+| 聚合 AMG | 大规模 Poisson 收敛 | `amg_test` | PARTIAL（仅二维/串行参考） |
+| 分区 | 覆盖全部单元、负载均衡 | `req_mesh` 覆盖/负载 | PASS（串行） |
+| Halo | 最近邻交换正确 | `infra_test` + `req_mesh` | PARTIAL（无真实 MPI） |
+| MPI/PETSc/Hypre | 分布式并行 | 环境未安装 | BLOCKED |
+| GPU/SoA | 加速后端 | 无实现 | GAP |
+
+## L2 几何/网格/区域/运动
+
+| 模块 | 业界需求 | 用例/证据 | 状态 |
+| --- | --- | --- | --- |
+| 结构化网格 | 体积/中心/边界一致 | `req_mesh` 体积和中心 | PASS |
+| 网格质量 | 长宽比/偏斜/正交性 | `req_mesh`、`refine` | PARTIAL（仅笛卡尔） |
+| 刚体/6DOF | 平移旋转正确、能量一致 | `infra_test`、`coupling` | PARTIAL（无完整六自由度积分） |
+| 浸没边界 | 罚力方向/无滑移趋势 | `infra_test` | PARTIAL |
+| AMR | 标记、延拓、限制、守恒 | `req_mesh` 常值保持；无 2:1 平衡/误差估计 | PARTIAL |
+| Overset | 最近 donor、线性插值 | `req_mesh` 线性场 | PARTIAL（无 hole cutting/多块生命周期） |
+| 非正交 | 斜网格扩散修正 | `fvm_test` x/y deferred；无任意非正交 | PARTIAL |
+| CAD/非结构边界层 | 工业几何修复/边界层生成 | 无实现 | GAP |
+| 完整 Chimera | 多体相对运动 | 无实现 | GAP |
+
+## L3 数值内核
+
+| 模块 | 业界需求 | 用例/证据 | 状态 |
+| --- | --- | --- | --- |
+| 稳态扩散 | 解析温度场 | `spec_diffusion` | PASS |
+| 对流-扩散 | MMS 二阶收敛 | `spec_fvm_mms` 观测阶 ≥1.7 | PASS |
+| 梯度 | 线性场精确 | `fvm_test` | PASS |
+| 限制器 | 无过冲、无符号反转 | `req_fvm` | PASS |
+| 对流格式 | 一致性与有界性 | `fvm_test` 常值保持；无格式阶数对比 | PARTIAL |
+| 边界条件 | Dirichlet/Neumann/Robin/Inlet/Outlet/Wall/Symmetry | `req_fvm` Robin 解析、进出口保持；壁面/对称仅零通量 | PARTIAL |
+| 瞬态 | Euler/BDF2/CN 正确、保稳态 | `transient_test`；无时间阶数验证 | PARTIAL |
+| 投影 | 无散、静止场不扰动 | `spec_flow` | PASS |
+| PISO | 双压力修正后无散 | `flow_test` | PASS |
+| SIMPLE | 顶盖驱动产生流动、连续 | `simple_test`；未对 Ghia 基准 | PARTIAL |
+| 1D Euler | Sod 正性、质量/能量守恒 | `euler_test` | PASS |
+| 2D/3D 可压缩 | 工业可压缩外流 | 无实现 | GAP |
+| 密度基 2D/3D | 激波/膨胀波 | 无实现 | GAP |
+
+## L4 物理模型
+
+| 模块 | 业界需求 | 用例/证据 | 状态 |
+| --- | --- | --- | --- |
+| Spalart-Allmaras | 源项符号/涡粘趋势 | `physics_test` 仅间接 | PARTIAL（无独立求解器） |
+| k-ε | 衰减/正性/源项 | `turbulence_test` 衰减；无壁面律/分离流 | PARTIAL |
+| SST | 正性/混合函数 | `sst_test`；无对数层/逆压梯度 | PARTIAL |
+| LES | Smagorinsky/WALE 标度 | `physics_test` 正值；无衰减率 | PARTIAL |
+| DES | 长度尺度切换 | `physics_test` | PARTIAL |
+| 壁面函数 | 对数律 | `physics_test` 仅 y+=5 | PARTIAL |
+| 转捩 | 间歇因子/起始 | `transition_test` | PARTIAL（经验相关式） |
+| γ-Reθ | 双方程转捩 | `transition_transport_test` 有界；简化 | PARTIAL |
+| 能量 | 导热解析、Robin | `energy_test` + `req_fvm` | PASS |
+| P1 辐射 | 线性/黑体极限 | `req_physics` 线性 | PASS（灰体理想化） |
+| DO/S2S | 非负、视角因子 | `physics_test`、`req_physics` 视角因子 | PARTIAL |
+| VOF | 有界、自由流保持、压缩 | `req_physics` 自由流保持 | PARTIAL（一般流动质量守恒未证） |
+| Euler-Euler | 曳力方向/混合密度 | `infra_test` | PARTIAL |
+| 两相 0D | 滑移衰减 | `twofluid_test` | PASS（0D） |
+| 颗粒 | 终端速度/蒸发/破碎趋势 | `physics_test` | PARTIAL |
+| 非牛顿/ Sutherland/多孔/旋转 | 本构趋势 | `req_physics` | PASS（代数） |
+| 详细化学 | 多组分机理 | 无实现 | GAP |
+| 火焰面 | 插值/端点 | `req_physics` | PASS（表插值） |
+| PSR/EDC | 反应率/耦合 | `reactor_test`、`reacting_test` | PARTIAL（单步） |
+| 完整多相求解器 | 相分数+动量+压力 | 无实现 | GAP |
+
+## L5 多物理耦合
+
+| 模块 | 业界需求 | 用例/证据 | 状态 |
+| --- | --- | --- | --- |
+| nearest/RBF | 常数/线性保持 | `req_coupling` RBF 线性、CHT 解析 | PASS |
+| Aitken | 有界松弛 | `req_coupling` | PASS |
+| CHT | 串联热阻解析 | `req_coupling` | PASS |
+| FSI | 弹簧-质量/附加质量 | `req_coupling`、`infra_test` | PARTIAL（无工业 FSI） |
+| 外部耦合 | 界面值收敛 | `external_test` | PARTIAL |
+| 完整 FSI/CHT | 双向工业耦合 | 无实现 | GAP |
+
+## L6/L7/L0/插件
+
+| 模块 | 业界需求 | 用例/证据 | 状态 |
+| --- | --- | --- | --- |
+| 行业包 | 完整风洞/旋转/搅拌/燃烧流程 | 元数据、Case/KPI/报告模板 | GAP（流程未实现） |
+| Case Manager | 保存/加载/版本/重启 | API/领域测试 | PARTIAL（无版本历史/检查点重启） |
+| Solver Driver | 外循环/重启/模式 | Job 继承 Case；无通用外循环 | PARTIAL |
+| Parametric Engine | DOE→求解→优化闭环 | 扫描+DOE/NM 单元 | PARTIAL |
+| Monitor Bus | 探针/告警/早停 | SSE 快照 | PARTIAL |
+| DOE/LHS/Nelder-Mead | 采样/优化正确 | `coupling_test` | PASS |
+| MMS/Richardson/GCI | 代码验证 | `infra_test` | PASS |
+| Checkpoint | 二进制场往返 | `infra_test` | PASS |
+| HDF5/ADIOS2 | 工业 I/O | 环境未安装 | BLOCKED |
+| 完整 field/parallel I/O | 并行场输出 | 无实现 | GAP |
+| 插件 ABI/加载 | 源项/模型可加载且源项改变解 | `plugin_loader`、`spec_plugin_effect` | PASS |
+| 源项参与所有物理 | 通用源项 | 仅扩散核验证 | PARTIAL |
+| 模型粘性逐单元 | 物理模型注入 | 仅代表值 | PARTIAL |
+| 插件签名/打包 | 供应链安全 | 无实现 | GAP |
+
+## 本轮新增需求测试
+
+- `engine/tests/req_fvm.cpp`：限制器、对称/Neumann、inlet/outlet、Robin 解析。
+- `engine/tests/req_mesh.cpp`：体积/中心、质量、分区、AMR、Overset。
+- `engine/tests/req_physics.cpp`：非牛顿/Sutherland/多孔/旋转、Arrhenius、火焰面、P1 线性、视角因子、VOF 自由流、两相滑移。
+- `engine/tests/req_coupling.cpp`：RBF 线性保持、CHT 解析、Aitken、FSI。
+- `engine/tests/spec_plugin_effect.cpp`：源项插件必须改变扩散解，而不只是加载成功。
+- 这些用例发现并修复了：
+  - 平行矩形视角因子公式错误（1×1、间距 1 时返回 0，正确约 0.1998）。
+  - RBF 不能保持线性场（现加入线性多项式增广）。
+  - Robin 边界缺少 `1+h d/(2k)` 修正（现通过解析解）。
+- 已知未修复缺口见 `MODULE_GAPS.md`。

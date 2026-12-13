@@ -211,3 +211,28 @@ add_test(NAME engine_diffusion_output COMMAND ${CMAKE_COMMAND}
     -DNX=8 -DNY=8
     -P ${CMAKE_CURRENT_SOURCE_DIR}/check_engine_output.cmake)
 set_tests_properties(engine_diffusion_output PROPERTIES DEPENDS engine_diffusion_mode)
+
+add_executable(cfdforge_req_fvm_test req_fvm.cpp)
+target_link_libraries(cfdforge_req_fvm_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_fvm_test PRIVATE cxx_std_17)
+add_test(NAME req_fvm COMMAND cfdforge_req_fvm_test)
+
+add_executable(cfdforge_req_mesh_test req_mesh.cpp)
+target_link_libraries(cfdforge_req_mesh_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_mesh_test PRIVATE cxx_std_17)
+add_test(NAME req_mesh COMMAND cfdforge_req_mesh_test)
+
+add_executable(cfdforge_req_physics_test req_physics.cpp)
+target_link_libraries(cfdforge_req_physics_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_physics_test PRIVATE cxx_std_17)
+add_test(NAME req_physics COMMAND cfdforge_req_physics_test)
+
+add_executable(cfdforge_req_coupling_test req_coupling.cpp)
+target_link_libraries(cfdforge_req_coupling_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_coupling_test PRIVATE cxx_std_17)
+add_test(NAME req_coupling COMMAND cfdforge_req_coupling_test)
+
+add_executable(cfdforge_spec_plugin_effect_test spec_plugin_effect.cpp)
+target_link_libraries(cfdforge_spec_plugin_effect_test PRIVATE cfdforge_numeric)
+target_compile_features(cfdforge_spec_plugin_effect_test PRIVATE cxx_std_17)
+add_test(NAME spec_plugin_effect COMMAND cfdforge_spec_plugin_effect_test)

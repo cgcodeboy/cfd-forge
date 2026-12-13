@@ -7,7 +7,7 @@
 - ⬜ 未实现
 - ⛔ 依赖当前环境不可用的第三方库
 
-本文件是工程状态，不是工业认证声明。所有 ✅ 项均为参考实现，尚未完成网格无关性、实验数据或工业 Case 验证。测试组织与覆盖范围见 `TESTING.md`。
+本文件是工程状态，不是工业认证声明。所有 ✅ 项均为参考实现，尚未完成网格无关性、实验数据或工业 Case 验证。测试组织与覆盖范围见 `TESTING.md`；需求覆盖矩阵见 `MODULE_REQUIREMENTS.md`，缺口见 `MODULE_GAPS.md`。
 
 ## L1 线性代数与并行
 
@@ -162,7 +162,7 @@
 
 ## 测试基线
 
-当前 CTest 共 45 个测试，覆盖：
+当前 CTest 共 50 个测试，覆盖：
 
 - 线性求解器/ILU0/MG/AMG
 - FVM 梯度/限制器/对流/边界/瞬态
@@ -178,3 +178,5 @@
 - 引擎 CLI 模式（diffusion/simple/projection/k-epsilon/sst/euler/energy/reacting）
 - 解析解/守恒/Dirichlet/MMS 收敛阶规格测试（扩散、Euler、静止投影、FVM）
 - 引擎输出 field/summary 结构检查
+- 需求驱动模块测试（限制器/边界/网格/AMR/Overset/辐射/材料/耦合）
+- 需求缺口报告：`MODULE_GAPS.md`

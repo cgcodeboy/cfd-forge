@@ -82,25 +82,34 @@ std::vector<double> rbf_interpolate(const std::vector<Point2D>& source_points,
     if (n == 0 || source_values.size() != source_points.size()) {
         throw std::invalid_argument("invalid RBF source");
     }
-    const int size = n + 1;
+    // Augment the Gaussian RBF with a linear polynomial so that constant and
+    // linear fields are reproduced exactly (rigid-body / uniform mapping).
+    const int polynomial = 3;  // 1, x, y
+    const int size = n + polynomial;
     std::vector<double> matrix(static_cast<std::size_t>(size * size), 0.0);
     std::vector<double> rhs(static_cast<std::size_t>(size), 0.0);
     for (int row = 0; row < n; ++row) {
+        const auto& point = source_points[static_cast<std::size_t>(row)];
         for (int col = 0; col < n; ++col) {
-            const double r2 = distance_squared(source_points[static_cast<std::size_t>(row)],
-                                               source_points[static_cast<std::size_t>(col)]);
+            const double r2 = distance_squared(point, source_points[static_cast<std::size_t>(col)]);
             matrix[static_cast<std::size_t>(row * size + col)] = std::exp(-epsilon * epsilon * r2);
         }
         matrix[static_cast<std::size_t>(row * size + row)] += 1e-12;
         matrix[static_cast<std::size_t>(row * size + n)] = 1.0;
+        matrix[static_cast<std::size_t>(row * size + n + 1)] = point.x;
+        matrix[static_cast<std::size_t>(row * size + n + 2)] = point.y;
         matrix[static_cast<std::size_t>(n * size + row)] = 1.0;
+        matrix[static_cast<std::size_t>((n + 1) * size + row)] = point.x;
+        matrix[static_cast<std::size_t>((n + 2) * size + row)] = point.y;
         rhs[static_cast<std::size_t>(row)] = source_values[static_cast<std::size_t>(row)];
     }
     const std::vector<double> coefficients = solve_dense(matrix, rhs, size);
     std::vector<double> result;
     result.reserve(target_points.size());
     for (const Point2D& target : target_points) {
-        double value = coefficients[static_cast<std::size_t>(n)];
+        double value = coefficients[static_cast<std::size_t>(n)] +
+                       coefficients[static_cast<std::size_t>(n + 1)] * target.x +
+                       coefficients[static_cast<std::size_t>(n + 2)] * target.y;
         for (int i = 0; i < n; ++i) {
             const double r2 = distance_squared(source_points[static_cast<std::size_t>(i)], target);
             value += coefficients[static_cast<std::size_t>(i)] * std::exp(-epsilon * epsilon * r2);
