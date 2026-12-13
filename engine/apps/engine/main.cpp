@@ -338,7 +338,7 @@ int run_compressible(const Arguments& arguments) {
     return result.completed ? 0 : 1;
 }
 
-int run_turbulence(const Arguments& arguments) {
+int run_turbulence(const Arguments& arguments, const cfdforge_plugin_v1* plugin) {
     const auto& config = arguments.config;
     const cfdforge::algorithms::StructuredMesh2D mesh(config.nx, config.ny);
     const std::size_t count = static_cast<std::size_t>(mesh.cell_count());
@@ -372,6 +372,7 @@ int run_turbulence(const Arguments& arguments) {
         cfdforge::algorithms::KEpsilonOptions options;
         options.molecular_viscosity = arguments.viscosity;
         options.max_iterations = config.max_iterations;
+        options.plugin = plugin;
         const auto result = cfdforge::algorithms::solve_k_epsilon(mesh, u, v, k, epsilon, options);
         std::cout << "iter " << result.iterations << " residual " << result.residual << '\n';
         write_flow_summary(config.output_dir, config.job_id, arguments.mode, result.iterations,
@@ -392,6 +393,7 @@ int run_turbulence(const Arguments& arguments) {
     cfdforge::algorithms::SSTOptions options;
     options.molecular_viscosity = arguments.viscosity;
     options.max_iterations = config.max_iterations;
+    options.plugin = plugin;
     const auto result = cfdforge::algorithms::solve_sst(mesh, u, v, k, omega, options);
     std::cout << "iter " << result.iterations << " residual " << result.residual << '\n';
     write_flow_summary(config.output_dir, config.job_id, arguments.mode, result.iterations,
@@ -454,7 +456,7 @@ int main(int argc, char** argv) {
             return run_flow(arguments, model_loader.Get());
         }
         if (arguments.mode == "k-epsilon" || arguments.mode == "sst") {
-            return run_turbulence(arguments);
+            return run_turbulence(arguments, loader.Get());
         }
         if (arguments.mode == "euler") {
             return run_compressible(arguments);

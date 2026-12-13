@@ -380,3 +380,8 @@ add_test(NAME engine_reacting_restart_b COMMAND $<TARGET_FILE:cfdforge_engine>
     --restart ${CMAKE_CURRENT_BINARY_DIR}/engine-react-restart/checkpoint.bin
     --output ${CMAKE_CURRENT_BINARY_DIR}/engine-react-restart-b)
 set_tests_properties(engine_reacting_restart_b PROPERTIES DEPENDS engine_reacting_restart_a)
+
+add_executable(cfdforge_spec_plugin_turbulence_test spec_plugin_turbulence.cpp)
+target_link_libraries(cfdforge_spec_plugin_turbulence_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_spec_plugin_turbulence_test PRIVATE cxx_std_17)
+add_test(NAME spec_plugin_turbulence COMMAND cfdforge_spec_plugin_turbulence_test)

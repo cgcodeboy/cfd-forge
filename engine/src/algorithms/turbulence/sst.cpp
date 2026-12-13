@@ -1,5 +1,7 @@
 #include "algorithms/turbulence/sst.hpp"
 
+#include "cfdforge/plugin/plugin.h"
+
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -86,6 +88,10 @@ SSTSolveResult solve_sst(const StructuredMesh2D& mesh,
             gamma_k[p] = options.molecular_viscosity + diagnostics.mu_t / sigma_k;
             gamma_w[p] = options.molecular_viscosity + diagnostics.mu_t / sigma_w;
             source_k[p] = sources.k_production;
+            if (options.plugin != nullptr && options.plugin->volumetric_source != nullptr) {
+                source_k[p] += options.plugin->volumetric_source(
+                    mesh.x_center(p % mesh.nx), mesh.y_center(p / mesh.nx), 0.0, k[p]);
+            }
             derivative_k[p] = -sources.k_destruction / std::max(k[p], options.minimum);
             source_w[p] = sources.omega_production + sources.cross_diffusion;
             derivative_w[p] = -2.0 * sources.omega_destruction / std::max(omega[p], options.minimum);

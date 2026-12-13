@@ -1,5 +1,7 @@
 #include "algorithms/turbulence/k_epsilon.hpp"
 
+#include "cfdforge/plugin/plugin.h"
+
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -88,6 +90,10 @@ KEpsilonResult solve_k_epsilon(const StructuredMesh2D& mesh,
             gamma_k[p] = options.molecular_viscosity + mu_t[p] / options.sigma_k;
             gamma_e[p] = options.molecular_viscosity + mu_t[p] / options.sigma_epsilon;
             source_k[p] = production[p];
+            if (options.plugin != nullptr && options.plugin->volumetric_source != nullptr) {
+                source_k[p] += options.plugin->volumetric_source(
+                    mesh.x_center(p % mesh.nx), mesh.y_center(p / mesh.nx), 0.0, k[p]);
+            }
             deriv_k[p] = -options.density * epsilon[p] / std::max(k[p], options.minimum);
             source_e[p] = options.c1 * (epsilon[p] / std::max(k[p], options.minimum)) * production[p];
             deriv_e[p] = -options.c2 * options.density * epsilon[p] / std::max(k[p], options.minimum);

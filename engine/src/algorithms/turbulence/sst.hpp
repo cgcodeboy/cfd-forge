@@ -4,6 +4,8 @@
 
 #include "algorithms/mesh/structured_mesh.hpp"
 
+struct cfdforge_plugin_v1;
+
 namespace cfdforge::algorithms {
 
 struct SSTOptions {
@@ -14,6 +16,7 @@ struct SSTOptions {
     int max_iterations = 20;
     double relaxation = 0.4;
     double minimum = 1e-10;
+    const cfdforge_plugin_v1* plugin = nullptr;
 };
 
 struct SSTSolveResult {

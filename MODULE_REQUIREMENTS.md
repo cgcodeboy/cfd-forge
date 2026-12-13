@@ -148,6 +148,7 @@
 - `engine/tests/spec_restart_simple.cpp`：SIMPLE u/v/p checkpoint 写入/续算。
 - `engine_projection_restart_a/b`：projection checkpoint 写入/续算。
 - `engine_turbulence_restart_a/b`、`engine_reacting_restart_a/b`：湍流/反应 checkpoint 续算。
+- `spec_plugin_turbulence`：源项插件进入 k-ε 湍流方程。
 - `POST /jobs/{id}/watch?stop_below=`：残差阈值早停。
 - `engine/tests/req_simple_ghia.cpp`：Ghia Re=100 基准诊断，当前为已知失败（CTest WILL_FAIL）。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。

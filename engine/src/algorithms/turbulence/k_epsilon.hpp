@@ -4,6 +4,8 @@
 
 #include "algorithms/mesh/structured_mesh.hpp"
 
+struct cfdforge_plugin_v1;
+
 namespace cfdforge::algorithms {
 
 struct KEpsilonOptions {
@@ -17,6 +19,7 @@ struct KEpsilonOptions {
     int max_iterations = 20;
     double relaxation = 0.5;
     double minimum = 1e-10;
+    const cfdforge_plugin_v1* plugin = nullptr;
 };
 
 struct KEpsilonResult {
