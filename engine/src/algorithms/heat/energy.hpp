@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <vector>
 
 #include "algorithms/mesh/boundary.hpp"
@@ -17,6 +18,8 @@ struct EnergyOptions {
     std::vector<double> v;
     std::vector<double> source;  // optional volumetric source
     const cfdforge_plugin_v1* plugin = nullptr;  // optional source plugin
+    std::string restart_path;   // optional checkpoint
+    std::string checkpoint_path;  // optional checkpoint output
     BoundarySet boundaries;
 };
 

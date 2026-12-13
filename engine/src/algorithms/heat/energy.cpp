@@ -1,5 +1,7 @@
 #include "algorithms/heat/energy.hpp"
 
+#include "algorithms/io/checkpoint.hpp"
+
 #include "cfdforge/plugin/plugin.h"
 
 #include <stdexcept>
@@ -39,14 +41,31 @@ std::vector<double> solve_energy(const StructuredMesh2D& mesh,
             }
         }
     }
-    const ScalarSystem system = assemble_scalar_transport(transport, initial_temperature);
+    std::vector<double> temperature = initial_temperature;
+    if (!options.restart_path.empty()) {
+        std::vector<FieldSnapshot> snapshots;
+        if (!read_checkpoint(options.restart_path, snapshots) || snapshots.empty()) {
+            throw std::runtime_error("cannot read energy checkpoint: " + options.restart_path);
+        }
+        if (snapshots[0].nx != mesh.nx || snapshots[0].ny != mesh.ny ||
+            snapshots[0].values.size() != count) {
+            throw std::runtime_error("energy checkpoint dimensions do not match mesh");
+        }
+        temperature = snapshots[0].values;
+    }
+    const ScalarSystem system = assemble_scalar_transport(transport, temperature);
     linalg::SolverOptions solver_options;
     solver_options.max_iterations = 5000;
     solver_options.tolerance = 1e-11;
-    std::vector<double> temperature = initial_temperature;
     const auto result = linalg::bicgstab(system.matrix, system.rhs, temperature, solver_options);
     if (!result.converged) {
         throw std::runtime_error("energy solve did not converge");
+    }
+    if (!options.checkpoint_path.empty()) {
+        FieldSnapshot snapshot{"temperature", mesh.nx, mesh.ny, temperature};
+        if (!write_checkpoint(options.checkpoint_path, {snapshot})) {
+            throw std::runtime_error("cannot write energy checkpoint: " + options.checkpoint_path);
+        }
     }
     return temperature;
 }

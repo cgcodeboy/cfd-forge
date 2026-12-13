@@ -190,6 +190,10 @@ int run_energy(const Arguments& arguments, const cfdforge_model_v1* model,
     options.u.assign(count, 0.0);
     options.v.assign(count, 0.0);
     options.plugin = plugin;
+    options.restart_path = config.restart_path;
+    if (!config.output_dir.empty()) {
+        options.checkpoint_path = (std::filesystem::path(config.output_dir) / "checkpoint.bin").string();
+    }
     options.boundaries.west = {cfdforge::algorithms::BoundaryType::Dirichlet, 0.0};
     options.boundaries.east = {cfdforge::algorithms::BoundaryType::Dirichlet, 1.0};
     std::vector<double> initial(count, 0.0);

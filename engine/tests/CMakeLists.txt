@@ -347,3 +347,8 @@ add_executable(cfdforge_spec_restart_test spec_restart.cpp)
 target_link_libraries(cfdforge_spec_restart_test PRIVATE cfdforge_numeric)
 target_compile_features(cfdforge_spec_restart_test PRIVATE cxx_std_17)
 add_test(NAME spec_restart COMMAND cfdforge_spec_restart_test)
+
+add_executable(cfdforge_spec_restart_energy_test spec_restart_energy.cpp)
+target_link_libraries(cfdforge_spec_restart_energy_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_spec_restart_energy_test PRIVATE cxx_std_17)
+add_test(NAME spec_restart_energy COMMAND cfdforge_spec_restart_energy_test)
