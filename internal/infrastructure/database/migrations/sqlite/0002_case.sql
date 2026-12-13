@@ -1,0 +1,1 @@
+ALTER TABLE simulations ADD COLUMN case_json TEXT NOT NULL DEFAULT '{}';

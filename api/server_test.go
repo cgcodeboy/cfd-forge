@@ -52,14 +52,31 @@ func TestSimulationAndJobHTTPFlow(t *testing.T) {
 
 	created := doRequest(t, handler, http.MethodPost, "/api/v1/simulations", map[string]any{
 		"name": "api_test", "pack": "外流气动", "mesh": "0.1M hex", "cores": 8, "backend": "CPU",
+		"case": map[string]any{
+			"mesh": "0.1M hex", "material": "air",
+			"boundaries": map[string]any{
+				"west": map[string]any{"type": "inlet", "value": 1.0},
+				"east": map[string]any{"type": "outlet", "value": 0.0},
+			},
+			"solver": map[string]any{"max_iterations": 120, "tolerance": 1e-6, "scheme": "upwind"},
+		},
 	})
 	if created.Code != http.StatusCreated {
 		t.Fatalf("create simulation status = %d body=%s", created.Code, created.Body.String())
 	}
 	var sim struct {
-		ID string `json:"id"`
+		ID   string `json:"id"`
+		Case struct {
+			Material string `json:"material"`
+			Solver   struct {
+				MaxIterations int `json:"max_iterations"`
+			} `json:"solver"`
+		} `json:"case"`
 	}
 	decodeBody(t, created, &sim)
+	if sim.Case.Material != "air" || sim.Case.Solver.MaxIterations != 120 {
+		t.Fatalf("case was not persisted: %+v", sim.Case)
+	}
 
 	submitted := doRequest(t, handler, http.MethodPost, "/api/v1/simulations/"+sim.ID+"/jobs", map[string]any{
 		"max_iterations": 12,

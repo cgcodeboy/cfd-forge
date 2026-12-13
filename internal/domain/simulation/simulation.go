@@ -30,6 +30,38 @@ var (
 	ErrActiveJobs     = errors.New("simulation has active jobs")
 )
 
+// BoundarySpec is one named boundary condition in a case.
+type BoundarySpec struct {
+	Type        string
+	Value       float64
+	Coefficient float64
+}
+
+// SolverSpec is the numerical control block of a case.
+type SolverSpec struct {
+	MaxIterations int
+	Tolerance     float64
+	Scheme        string
+}
+
+// Case is the structured, reproducible input set bound to a simulation.
+type Case struct {
+	Mesh       string
+	Material   string
+	Boundaries map[string]BoundarySpec
+	Solver     SolverSpec
+}
+
+// DefaultCase returns the initial case built from the simulation mesh.
+func DefaultCase(mesh string) Case {
+	return Case{
+		Mesh:       mesh,
+		Material:   "default",
+		Boundaries: map[string]BoundarySpec{},
+		Solver:     SolverSpec{MaxIterations: 300, Tolerance: 1e-6, Scheme: "upwind"},
+	}
+}
+
 // Simulation is the aggregate root for one reproducible simulation case.
 type Simulation struct {
 	ID        string
@@ -39,6 +71,7 @@ type Simulation struct {
 	Mesh      string
 	Cores     int
 	Backend   string
+	Case      Case
 	Status    Status
 	Version   int
 	CreatedAt time.Time
@@ -57,6 +90,7 @@ func New(tenantID, name, pack, mesh string, cores int, backend string) (*Simulat
 		Mesh:      strings.TrimSpace(mesh),
 		Cores:     cores,
 		Backend:   strings.ToUpper(strings.TrimSpace(backend)),
+		Case:      DefaultCase(strings.TrimSpace(mesh)),
 		Status:    StatusDraft,
 		Version:   1,
 		CreatedAt: now,

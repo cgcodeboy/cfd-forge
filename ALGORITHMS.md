@@ -117,7 +117,7 @@
 
 | 模块/算法 | 状态 | 入口/说明 |
 | --- | --- | --- |
-| Case Manager | 🟡 | Go Simulation/Job 元数据；缺完整 Case schema/重启 |
+| Case Manager | 🟡 | Simulation 结构化 Case（mesh/material/boundaries/solver）+ 持久化 + API；缺重启 |
 | Solver Driver | 🟡 | 引擎模式与 Job runner；缺通用外循环与重启 |
 | Parametric Engine | 🟡 | 参数扫描 + DOE/Nelder-Mead；未与优化外环完整集成 |
 | Monitor Bus | 🟡 | `GET /api/v1/jobs/{id}/events` SSE 推送 Job 快照；尚无探针/告警早停 |

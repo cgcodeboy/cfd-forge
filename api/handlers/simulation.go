@@ -7,6 +7,7 @@ import (
 	"github.com/cgcodeboy/cfd-forge/api/middleware"
 	"github.com/cgcodeboy/cfd-forge/api/response"
 	simapp "github.com/cgcodeboy/cfd-forge/internal/application/simulation"
+	domainsimulation "github.com/cgcodeboy/cfd-forge/internal/domain/simulation"
 )
 
 // SimulationHandler serves simulation-definition endpoints.
@@ -35,12 +36,34 @@ func (h *SimulationHandler) Create(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &body) {
 		return
 	}
+	var caseSpec *domainsimulation.Case
+	if body.Case != nil {
+		boundaries := make(map[string]domainsimulation.BoundarySpec, len(body.Case.Boundaries))
+		for name, boundary := range body.Case.Boundaries {
+			boundaries[name] = domainsimulation.BoundarySpec{
+				Type:        boundary.Type,
+				Value:       boundary.Value,
+				Coefficient: boundary.Coefficient,
+			}
+		}
+		caseSpec = &domainsimulation.Case{
+			Mesh:       body.Case.Mesh,
+			Material:   body.Case.Material,
+			Boundaries: boundaries,
+			Solver: domainsimulation.SolverSpec{
+				MaxIterations: body.Case.Solver.MaxIterations,
+				Tolerance:     body.Case.Solver.Tolerance,
+				Scheme:        body.Case.Solver.Scheme,
+			},
+		}
+	}
 	item, err := h.service.Create(r.Context(), middleware.TenantFrom(r.Context()), simapp.CreateInput{
 		Name:    body.Name,
 		Pack:    body.Pack,
 		Mesh:    body.Mesh,
 		Cores:   body.Cores,
 		Backend: body.Backend,
+		Case:    caseSpec,
 	})
 	if err != nil {
 		response.FromError(w, err)

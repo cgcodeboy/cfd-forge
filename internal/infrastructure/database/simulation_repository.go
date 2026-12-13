@@ -3,13 +3,33 @@ package database
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 
 	"github.com/cgcodeboy/cfd-forge/internal/domain/simulation"
 )
 
-const simulationColumns = `id, tenant_id, name, pack, mesh, cores, backend, status, version, created_at, updated_at`
+const simulationColumns = `id, tenant_id, name, pack, mesh, cores, backend, case_json, status, version, created_at, updated_at`
+
+type boundaryRow struct {
+	Type        string  `json:"type"`
+	Value       float64 `json:"value"`
+	Coefficient float64 `json:"coefficient,omitempty"`
+}
+
+type solverRow struct {
+	MaxIterations int     `json:"max_iterations"`
+	Tolerance     float64 `json:"tolerance"`
+	Scheme        string  `json:"scheme"`
+}
+
+type caseRow struct {
+	Mesh       string                 `json:"mesh"`
+	Material   string                 `json:"material"`
+	Boundaries map[string]boundaryRow `json:"boundaries"`
+	Solver     solverRow              `json:"solver"`
+}
 
 type simulationRow struct {
 	ID        string
@@ -19,6 +39,7 @@ type simulationRow struct {
 	Mesh      string
 	Cores     int
 	Backend   string
+	CaseJSON  string
 	Status    string
 	Version   int
 	CreatedAt int64
@@ -26,6 +47,31 @@ type simulationRow struct {
 }
 
 func (r simulationRow) toDomain() *simulation.Simulation {
+	var persisted caseRow
+	if r.CaseJSON != "" {
+		_ = json.Unmarshal([]byte(r.CaseJSON), &persisted)
+	}
+	boundaries := make(map[string]simulation.BoundarySpec, len(persisted.Boundaries))
+	for name, boundary := range persisted.Boundaries {
+		boundaries[name] = simulation.BoundarySpec{
+			Type:        boundary.Type,
+			Value:       boundary.Value,
+			Coefficient: boundary.Coefficient,
+		}
+	}
+	caseSpec := simulation.Case{
+		Mesh:       persisted.Mesh,
+		Material:   persisted.Material,
+		Boundaries: boundaries,
+		Solver: simulation.SolverSpec{
+			MaxIterations: persisted.Solver.MaxIterations,
+			Tolerance:     persisted.Solver.Tolerance,
+			Scheme:        persisted.Solver.Scheme,
+		},
+	}
+	if caseSpec.Mesh == "" {
+		caseSpec = simulation.DefaultCase(r.Mesh)
+	}
 	return &simulation.Simulation{
 		ID:        r.ID,
 		TenantID:  r.TenantID,
@@ -34,6 +80,7 @@ func (r simulationRow) toDomain() *simulation.Simulation {
 		Mesh:      r.Mesh,
 		Cores:     r.Cores,
 		Backend:   r.Backend,
+		Case:      caseSpec,
 		Status:    simulation.Status(r.Status),
 		Version:   r.Version,
 		CreatedAt: fromMillis(r.CreatedAt),
@@ -42,6 +89,24 @@ func (r simulationRow) toDomain() *simulation.Simulation {
 }
 
 func simulationRowFrom(s *simulation.Simulation) simulationRow {
+	boundaries := make(map[string]boundaryRow, len(s.Case.Boundaries))
+	for name, boundary := range s.Case.Boundaries {
+		boundaries[name] = boundaryRow{
+			Type:        boundary.Type,
+			Value:       boundary.Value,
+			Coefficient: boundary.Coefficient,
+		}
+	}
+	encoded, _ := json.Marshal(caseRow{
+		Mesh:       s.Case.Mesh,
+		Material:   s.Case.Material,
+		Boundaries: boundaries,
+		Solver: solverRow{
+			MaxIterations: s.Case.Solver.MaxIterations,
+			Tolerance:     s.Case.Solver.Tolerance,
+			Scheme:        s.Case.Solver.Scheme,
+		},
+	})
 	return simulationRow{
 		ID:        s.ID,
 		TenantID:  s.TenantID,
@@ -50,6 +115,7 @@ func simulationRowFrom(s *simulation.Simulation) simulationRow {
 		Mesh:      s.Mesh,
 		Cores:     s.Cores,
 		Backend:   s.Backend,
+		CaseJSON:  string(encoded),
 		Status:    string(s.Status),
 		Version:   s.Version,
 		CreatedAt: millis(s.CreatedAt),
@@ -71,6 +137,7 @@ func scanSimulation(scanner rowScanner) (*simulation.Simulation, error) {
 		&row.Mesh,
 		&row.Cores,
 		&row.Backend,
+		&row.CaseJSON,
 		&row.Status,
 		&row.Version,
 		&row.CreatedAt,
@@ -94,8 +161,8 @@ type SimulationRepository struct {
 func (r *SimulationRepository) Create(ctx context.Context, s *simulation.Simulation) error {
 	row := simulationRowFrom(s)
 	_, err := r.db.ExecContext(ctx,
-		`INSERT INTO simulations (`+simulationColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		row.ID, row.TenantID, row.Name, row.Pack, row.Mesh, row.Cores, row.Backend, row.Status, row.Version, row.CreatedAt, row.UpdatedAt,
+		`INSERT INTO simulations (`+simulationColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		row.ID, row.TenantID, row.Name, row.Pack, row.Mesh, row.Cores, row.Backend, row.CaseJSON, row.Status, row.Version, row.CreatedAt, row.UpdatedAt,
 	)
 	if err != nil {
 		return fmt.Errorf("insert simulation: %w", err)
