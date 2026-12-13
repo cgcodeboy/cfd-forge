@@ -256,3 +256,28 @@ func TestHandlerErrorPaths(t *testing.T) {
 	}
 	_ = simulation
 }
+
+func TestJobHandlerRunSequence(t *testing.T) {
+	fixture := newHandlerFixture(t)
+	simulation, err := fixture.simulations.Create(context.Background(), "t-aero", simapp.CreateInput{
+		Name: "seq", Pack: "外流气动", Mesh: "m", Cores: 2, Backend: "CPU",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := NewJobHandler(fixture.jobs)
+	recorder := httptest.NewRecorder()
+	request := requestWithPath(http.MethodPost, "/", `{"steps":[{"mode":"projection"},{"mode":"energy"}]}`,
+		map[string]string{"id": simulation.ID})
+	handler.RunSequence(recorder, request)
+	if recorder.Code != http.StatusCreated {
+		t.Fatalf("run sequence = %d %s", recorder.Code, recorder.Body.String())
+	}
+	var jobs []struct {
+		Mode string `json:"mode"`
+	}
+	decodeHandlerBody(t, recorder, &jobs)
+	if len(jobs) != 2 || jobs[0].Mode != "projection" || jobs[1].Mode != "energy" {
+		t.Fatalf("unexpected sequence: %+v", jobs)
+	}
+}

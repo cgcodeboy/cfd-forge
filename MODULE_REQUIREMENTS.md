@@ -103,7 +103,7 @@
 | --- | --- | --- | --- |
 | 行业包 | 风洞/旋转/搅拌/燃烧流程 | 元数据、Case/KPI/报告模板、`POST /industry-packages/{id}/run` 建 Case+Job | PARTIAL（无行业基准/实验对标） |
 | Case Manager | 保存/加载/版本/重启 | Case 版本历史 + diffusion/energy/simple/projection/turbulence/reacting checkpoint | PASS（参考） |
-| Solver Driver | 外循环/重启/模式 | Job 继承 Case；无通用外循环 | PARTIAL |
+| Solver Driver | 多模式序列提交/重启/模式 | `POST /simulations/{id}/run-sequence`；无严格顺序执行 | PARTIAL |
 | Parametric Engine | DOE→求解→优化闭环 | 扫描+DOE/NM 单元 | PARTIAL |
 | Monitor Bus | 探针/告警/早停 | SSE 快照 + `alert_below` 告警 + `watch` 自动取消 | PASS（参考） |
 | DOE/LHS/Nelder-Mead | 采样/优化正确 | `coupling_test` | PASS |
@@ -150,6 +150,7 @@
 - `engine_turbulence_restart_a/b`、`engine_reacting_restart_a/b`：湍流/反应 checkpoint 续算。
 - `spec_plugin_turbulence`：源项插件进入 k-ε 湍流方程。
 - `POST /jobs/{id}/watch?stop_below=`：残差阈值早停。
+- `POST /simulations/{id}/run-sequence`：projection/energy 步骤序列提交。
 - `engine/tests/req_simple_ghia.cpp`：Ghia Re=100 基准诊断，当前为已知失败（CTest WILL_FAIL）。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。
 - 这些用例发现并修复了：

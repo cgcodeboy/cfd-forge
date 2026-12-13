@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	jobapp "github.com/cgcodeboy/cfd-forge/internal/application/job"
 	domainjob "github.com/cgcodeboy/cfd-forge/internal/domain/job"
 	domainsweep "github.com/cgcodeboy/cfd-forge/internal/domain/parametersweep"
 	domainplugin "github.com/cgcodeboy/cfd-forge/internal/domain/plugin"
@@ -63,7 +64,8 @@ func FromError(w http.ResponseWriter, err error) {
 		errors.Is(err, domainplugin.ErrNameRequired),
 		errors.Is(err, domainjob.ErrInvalidIterations),
 		errors.Is(err, domainjob.ErrInvalidTolerance),
-		errors.Is(err, domainjob.ErrInvalidMode):
+		errors.Is(err, domainjob.ErrInvalidMode),
+		errors.Is(err, jobapp.ErrEmptySequence):
 		Error(w, http.StatusBadRequest, "E_INVALID", err.Error())
 
 	case errors.Is(err, domainjob.ErrInvalidTransition),

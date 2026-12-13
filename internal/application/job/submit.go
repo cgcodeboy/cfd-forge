@@ -11,6 +11,7 @@ import (
 type SubmitInput struct {
 	MaxIterations int
 	Tolerance     float64
+	Mode          string
 }
 
 // Submit creates a queued job for a simulation in the tenant.
@@ -29,7 +30,10 @@ func (s *Service) Submit(ctx context.Context, tenantID, simulationID string, inp
 		if tolerance <= 0 {
 			tolerance = sim.Case.Solver.Tolerance
 		}
-		mode := sim.Case.Solver.Mode
+		mode := input.Mode
+		if mode == "" {
+			mode = sim.Case.Solver.Mode
+		}
 		if mode == "" {
 			mode = "diffusion"
 		}

@@ -23,6 +23,7 @@ func registerRoutes(mux *http.ServeMux, deps Dependencies) {
 	mux.HandleFunc("PUT /api/v1/simulations/{id}/case", simulations.UpdateCase)
 	mux.HandleFunc("GET /api/v1/simulations/{id}/case-versions", simulations.CaseVersions)
 	mux.HandleFunc("POST /api/v1/simulations/{id}/jobs", jobs.Submit)
+	mux.HandleFunc("POST /api/v1/simulations/{id}/run-sequence", jobs.RunSequence)
 
 	mux.HandleFunc("GET /api/v1/jobs", jobs.List)
 	mux.HandleFunc("GET /api/v1/jobs/{id}", jobs.Get)
