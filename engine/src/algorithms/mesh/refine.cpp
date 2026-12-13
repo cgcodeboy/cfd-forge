@@ -26,6 +26,39 @@ StructuredBlock2D refine_block(const StructuredBlock2D& block, int factor) {
     return refined;
 }
 
+StructuredBlock2D repair_aspect_ratio(const StructuredBlock2D& block, double maximum_aspect_ratio) {
+    if (!(maximum_aspect_ratio >= 1.0)) throw std::invalid_argument("maximum aspect ratio must be at least 1");
+    StructuredBlock2D repaired = block;
+    int guard = 0;
+    while (block_quality(repaired, maximum_aspect_ratio).maximum_aspect_ratio > maximum_aspect_ratio &&
+           guard < 20) {
+        if (repaired.dx >= repaired.dy) {
+            repaired.nx *= 2;
+            repaired.dx *= 0.5;
+        } else {
+            repaired.ny *= 2;
+            repaired.dy *= 0.5;
+        }
+        ++guard;
+    }
+    return repaired;
+}
+
+MultiBlockQuality multiblock_quality(const MultiBlockMesh2D& mesh, double maximum_aspect_ratio) {
+    MultiBlockQuality quality;
+    quality.blocks = mesh.block_count();
+    if (mesh.blocks().empty()) return quality;
+    quality.minimum_aspect_ratio = 1e30;
+    quality.maximum_aspect_ratio = 0.0;
+    for (const auto& block : mesh.blocks()) {
+        const auto block_quality_value = block_quality(block, maximum_aspect_ratio);
+        quality.minimum_aspect_ratio = std::min(quality.minimum_aspect_ratio, block_quality_value.minimum_aspect_ratio);
+        quality.maximum_aspect_ratio = std::max(quality.maximum_aspect_ratio, block_quality_value.maximum_aspect_ratio);
+        quality.acceptable = quality.acceptable && block_quality_value.acceptable;
+    }
+    return quality;
+}
+
 StructuredBlock2D coarsen_block(const StructuredBlock2D& block, int factor) {
     if (factor < 1) throw std::invalid_argument("coarsening factor must be positive");
     if (block.nx % factor != 0 || block.ny % factor != 0) {
