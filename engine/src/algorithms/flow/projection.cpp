@@ -168,8 +168,12 @@ FlowField2D projection_step(const StructuredMesh2D& mesh,
             const double lap_v = (v_e - 2.0 * v_p + v_w) / (dx * dx) +
                                  (v_at(mesh, state, i, j + 1) - 2.0 * v_p +
                                   v_at(mesh, state, i, j - 1)) / (dy * dy);
-            next.u[static_cast<std::size_t>(p)] = u_p + dt * (-conv_u + options.viscosity * lap_u);
-            next.v[static_cast<std::size_t>(p)] = v_p + dt * (-conv_v + options.viscosity * lap_v);
+            const double force_x = options.body_force_x.empty()
+                ? 0.0 : options.body_force_x[static_cast<std::size_t>(p)];
+            const double force_y = options.body_force_y.empty()
+                ? 0.0 : options.body_force_y[static_cast<std::size_t>(p)];
+            next.u[static_cast<std::size_t>(p)] = u_p + dt * (-conv_u + options.viscosity * lap_u + force_x);
+            next.v[static_cast<std::size_t>(p)] = v_p + dt * (-conv_v + options.viscosity * lap_v + force_y);
         }
     }
     apply_velocity_boundaries(mesh, next, options);

@@ -34,7 +34,7 @@
 | 结构化网格 | 体积/中心/边界一致 | `req_mesh` 体积和中心 | PASS |
 | 网格质量 | 长宽比/边长比/面积 | `req_mesh` 结构化+非结构 | PASS（参考） |
 | 刚体/6DOF | 力/力矩积分、平移旋转 | `req_motion` | PASS（参考） |
-| 浸没边界 | 罚力方向/无滑移趋势 | `infra_test` | PARTIAL |
+| 浸没边界 | 罚力 + 体积力驱动 | `req_ibm` 投影体积力/罚力 | PASS（参考） |
 | AMR | 标记、误差指示、延拓、限制、2:1 | `req_amr`、`req_motion` | PASS（参考） |
 | Overset | 最近 donor、线性插值、hole cutting、组件移动/重叠合 | `req_mesh`、`req_chimera` | PASS（参考） |
 | 非正交 | 任意面法向 + 非结构梯度 | `req_nonorth`、`req_unstructured_gradient`；主装配仍 x/y skew | PARTIAL |
@@ -155,6 +155,7 @@
 - `engine/tests/req_parallel.cpp`：分区覆盖/负载、Halo、全局归约。
 - `engine/tests/req_nonorth.cpp`：任意面法向非正交扩散通量。
 - `engine/tests/req_unstructured_gradient.cpp`：非结构最小二乘梯度。
+- `engine/tests/req_ibm.cpp`：投影体积力驱动/罚力方向。
 - `engine/tests/req_simple_ghia.cpp`：Ghia Re=100 基准诊断，当前为已知失败（CTest WILL_FAIL）。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。
 - 这些用例发现并修复了：
