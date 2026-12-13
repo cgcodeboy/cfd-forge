@@ -114,7 +114,7 @@
 | 完整并行 field I/O | 并行场输出 | 依赖 MPI | BLOCKED |
 | 插件 ABI/加载 | 源项/模型可加载且源项改变解 | `plugin_loader`、`spec_plugin_effect` | PASS |
 | 源项参与所有物理 | 通用源项 | 仅扩散核验证 | PARTIAL |
-| 模型粘性逐单元 | 物理模型注入 | 仅代表值 | PARTIAL |
+| 模型粘性逐单元 | 物理模型注入 | `SimpleOptions.viscosity_field` + `req_simple_viscosity` | PASS（参考） |
 | 插件签名/打包 | 供应链安全 | `plugin/package.go` Ed25519 签名 + SHA-256 + `.cfpkg` 往返 | PASS（参考） |
 
 ## 本轮新增需求测试
@@ -142,6 +142,7 @@
 - `engine/tests/spec_plugin_energy.cpp`：源项插件进入能量方程。
 - `engine/tests/spec_plugin_reacting.cpp`：源项插件进入反应能量方程。
 - `engine/tests/req_species.cpp`：多步机理耦合多维组分输运/质量分数归一。
+- `engine/tests/req_simple_viscosity.cpp`：逐单元粘性改变 SIMPLE 动量解。
 - `POST /jobs/{id}/watch?stop_below=`：残差阈值早停。
 - `engine/tests/req_simple_ghia.cpp`：Ghia Re=100 基准诊断，当前为已知失败（CTest WILL_FAIL）。
 - `GET /simulations/{id}/case-versions`：Case 版本历史。

@@ -156,7 +156,11 @@ int run_flow(const Arguments& arguments, const cfdforge_model_v1* model) {
     cfdforge::algorithms::SimpleOptions options;
     options.viscosity = arguments.viscosity;
     if (model != nullptr && model->effective_viscosity != nullptr) {
-        options.viscosity = std::max(1e-12, model->effective_viscosity(1.0, arguments.viscosity, 1.0, 1.0, 1.0));
+        options.viscosity_field.resize(static_cast<std::size_t>(mesh.cell_count()));
+        for (std::size_t p = 0; p < options.viscosity_field.size(); ++p) {
+            options.viscosity_field[p] = std::max(
+                1e-12, model->effective_viscosity(1.0, arguments.viscosity, 1.0, 1.0, 1.0));
+        }
     }
     options.max_iterations = config.max_iterations;
     options.tolerance = config.tolerance;

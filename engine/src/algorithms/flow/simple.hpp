@@ -15,6 +15,7 @@ struct StaggeredFlow2D {
 struct SimpleOptions {
     double density = 1.0;
     double viscosity = 0.01;
+    std::vector<double> viscosity_field;  // optional per-cell effective viscosity
     double alpha_u = 0.3;
     double alpha_p = 0.1;
     double lid_velocity = 1.0;

@@ -114,8 +114,11 @@ void assemble_momentum(const StructuredMesh2D& mesh, const StaggeredFlow2D& stat
                 } else {
                     b += flux_n * 0.0;  // north wall value is zero
                 }
-                const double diffusion_x = options.viscosity * dx / dy;
-                const double diffusion_y = options.viscosity * dy / dx;
+                const double viscosity_p = options.viscosity_field.empty()
+                    ? options.viscosity
+                    : options.viscosity_field[static_cast<std::size_t>(row)];
+                const double diffusion_x = viscosity_p * dx / dy;
+                const double diffusion_y = viscosity_p * dy / dx;
                 aP += 2.0 * diffusion_x + 2.0 * diffusion_y;
                 add(triplets, row, v_index(mesh, i, j), 2.0 * diffusion_x + 2.0 * diffusion_y);
                 add(triplets, row, v_index(mesh, i, j - 1), -diffusion_x);
@@ -177,8 +180,11 @@ void assemble_momentum(const StructuredMesh2D& mesh, const StaggeredFlow2D& stat
                     aP -= flux_s;
                     add(triplets, row, row, -flux_s);
                 }
-                const double diffusion_x = options.viscosity * dy / dx;
-                const double diffusion_y = options.viscosity * dx / dy;
+                const double viscosity_p = options.viscosity_field.empty()
+                    ? options.viscosity
+                    : options.viscosity_field[static_cast<std::size_t>(row)];
+                const double diffusion_x = viscosity_p * dy / dx;
+                const double diffusion_y = viscosity_p * dx / dy;
                 aP += 2.0 * diffusion_x + 2.0 * diffusion_y;
                 add(triplets, row, row, 2.0 * diffusion_x + 2.0 * diffusion_y);
                 add(triplets, row, u_index(mesh, i - 1, j), -diffusion_x);

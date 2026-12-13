@@ -337,3 +337,8 @@ add_executable(cfdforge_req_species_test req_species.cpp)
 target_link_libraries(cfdforge_req_species_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_req_species_test PRIVATE cxx_std_17)
 add_test(NAME req_species COMMAND cfdforge_req_species_test)
+
+add_executable(cfdforge_req_simple_viscosity_test req_simple_viscosity.cpp)
+target_link_libraries(cfdforge_req_simple_viscosity_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_simple_viscosity_test PRIVATE cxx_std_17)
+add_test(NAME req_simple_viscosity COMMAND cfdforge_req_simple_viscosity_test)
