@@ -13,6 +13,8 @@ struct UnstructuredFace {
     double length = 0.0;
     double center_x = 0.0;
     double center_y = 0.0;
+    double normal_x = 0.0;
+    double normal_y = 0.0;
 };
 
 class UnstructuredFVM {
@@ -72,6 +74,15 @@ UnstructuredDiffusionSystem assemble_unstructured_diffusion(
     const UnstructuredFVM& fvm,
     const std::vector<double>& conductivity,
     const std::vector<double>& dirichlet,
+    const std::vector<double>& source = {});
+
+// Non-orthogonal deferred-correction variant; phi is the current iterate used
+// to evaluate the face gradients.
+UnstructuredScalarSystem assemble_unstructured_diffusion_nonorth(
+    const UnstructuredFVM& fvm,
+    const std::vector<double>& conductivity,
+    const std::vector<double>& dirichlet,
+    const std::vector<double>& phi,
     const std::vector<double>& source = {});
 
 }  // namespace cfdforge::algorithms

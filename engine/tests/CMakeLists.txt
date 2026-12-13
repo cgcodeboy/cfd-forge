@@ -405,3 +405,8 @@ add_executable(cfdforge_req_ibm_test req_ibm.cpp)
 target_link_libraries(cfdforge_req_ibm_test PRIVATE cfdforge_algorithms)
 target_compile_features(cfdforge_req_ibm_test PRIVATE cxx_std_17)
 add_test(NAME req_ibm COMMAND cfdforge_req_ibm_test)
+
+add_executable(cfdforge_req_unstructured_nonorth_test req_unstructured_nonorth.cpp)
+target_link_libraries(cfdforge_req_unstructured_nonorth_test PRIVATE cfdforge_algorithms)
+target_compile_features(cfdforge_req_unstructured_nonorth_test PRIVATE cxx_std_17)
+add_test(NAME req_unstructured_nonorth COMMAND cfdforge_req_unstructured_nonorth_test)

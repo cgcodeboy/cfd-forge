@@ -34,10 +34,26 @@ UnstructuredFVM::UnstructuredFVM(const UnstructuredMesh2D& mesh) : mesh_(&mesh) 
                 face.length = std::hypot(pb.x - pa.x, pb.y - pa.y);
                 face.center_x = 0.5 * (pa.x + pb.x);
                 face.center_y = 0.5 * (pa.y + pb.y);
+                face.normal_x = -(pb.y - pa.y) / std::max(face.length, 1e-30);
+                face.normal_y = (pb.x - pa.x) / std::max(face.length, 1e-30);
+                const double outward = face.normal_x * (face.center_x - mesh.cell_center_x(cell_id)) +
+                                       face.normal_y * (face.center_y - mesh.cell_center_y(cell_id));
+                if (outward < 0.0) {
+                    face.normal_x = -face.normal_x;
+                    face.normal_y = -face.normal_y;
+                }
                 edge_to_face.emplace(key, static_cast<int>(faces_.size()));
                 faces_.push_back(face);
             } else {
-                faces_[static_cast<std::size_t>(it->second)].cell_b = cell_id;
+                auto& face = faces_[static_cast<std::size_t>(it->second)];
+                face.cell_b = cell_id;
+                const double direction = face.normal_x *
+                    (mesh.cell_center_x(cell_id) - mesh.cell_center_x(face.cell_a)) +
+                    face.normal_y * (mesh.cell_center_y(cell_id) - mesh.cell_center_y(face.cell_a));
+                if (direction < 0.0) {
+                    face.normal_x = -face.normal_x;
+                    face.normal_y = -face.normal_y;
+                }
             }
         }
     }
@@ -131,6 +147,56 @@ std::vector<UnstructuredGradient> unstructured_gradient(
         gradients[static_cast<std::size_t>(cell)].dy = (a * ry - b * rx) / determinant;
     }
     return gradients;
+}
+
+UnstructuredScalarSystem assemble_unstructured_diffusion_nonorth(
+    const UnstructuredFVM& fvm,
+    const std::vector<double>& conductivity,
+    const std::vector<double>& dirichlet,
+    const std::vector<double>& phi,
+    const std::vector<double>& source) {
+    const auto& mesh = fvm.mesh();
+    const int cells = mesh.cell_count();
+    if (phi.size() != static_cast<std::size_t>(cells)) {
+        throw std::invalid_argument("phi size does not match mesh");
+    }
+    const auto base = assemble_unstructured_diffusion(fvm, conductivity, dirichlet, source);
+    const auto gradients = unstructured_gradient(fvm, phi);
+    linalg::Vector rhs = base.rhs;
+    for (const auto& face : fvm.faces()) {
+        const int a = face.cell_a;
+        const int b = face.cell_b;
+        const double target_x = b >= 0 ? mesh.cell_center_x(b) : face.center_x;
+        const double target_y = b >= 0 ? mesh.cell_center_y(b) : face.center_y;
+        const double dx = target_x - mesh.cell_center_x(a);
+        const double dy = target_y - mesh.cell_center_y(a);
+        const double distance = std::max(std::hypot(dx, dy), 1e-12);
+        const double dhat_x = dx / distance;
+        const double dhat_y = dy / distance;
+        const double gamma = b >= 0
+            ? 2.0 * conductivity[static_cast<std::size_t>(a)] *
+              conductivity[static_cast<std::size_t>(b)] /
+              std::max(conductivity[static_cast<std::size_t>(a)] +
+                       conductivity[static_cast<std::size_t>(b)], 1e-30)
+            : conductivity[static_cast<std::size_t>(a)];
+        const double nx = face.normal_x;
+        const double ny = face.normal_y;
+        const double normal_dot_direction = nx * dhat_x + ny * dhat_y;
+        const double gx = b >= 0
+            ? 0.5 * (gradients[static_cast<std::size_t>(a)].dx +
+                     gradients[static_cast<std::size_t>(b)].dx)
+            : gradients[static_cast<std::size_t>(a)].dx;
+        const double gy = b >= 0
+            ? 0.5 * (gradients[static_cast<std::size_t>(a)].dy +
+                     gradients[static_cast<std::size_t>(b)].dy)
+            : gradients[static_cast<std::size_t>(a)].dy;
+        const double correction = gamma * face.length *
+            (gx * (nx - normal_dot_direction * dhat_x) +
+             gy * (ny - normal_dot_direction * dhat_y));
+        rhs[static_cast<std::size_t>(a)] += correction;
+        if (b >= 0) rhs[static_cast<std::size_t>(b)] -= correction;
+    }
+    return {base.matrix, rhs};
 }
 
 UnstructuredScalarSystem assemble_unstructured_scalar(
